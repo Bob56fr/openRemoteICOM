@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 RF-DIY.COM
+package com.rfdiy.openremotetrxlan.logic
+
+/**
+ * Relit le poste en continu, pour que [EtatPoste] reste frais (CAHIER-DES-CHARGES.md § 6.2, règle 8 :
+ * l'état d'émission est toujours relu). Au plus [parTic] commandes par tic, pour ne pas saturer le CI-V.
+ */
+class Scrutateur(private val modele: ModelePoste, private val commandeur: Commandeur, private val parTic: Int = 2) {
+    private class Lecture(val corps: IntArray, val periodeRx: Long, val periodeTx: Long) {
+        var derniere = Long.MIN_VALUE / 2
+    }
+
+    private val lectures = listOf(
+        Lecture(intArrayOf(0x1C, 0x00), 200, 200),
+        Lecture(intArrayOf(0x03), 1000, 400),
+        Lecture(intArrayOf(0x0F), 1000, 400),
+        Lecture(intArrayOf(0x25, 0x01), 1000, 400),
+        Lecture(intArrayOf(0x04), 1000, 500),
+        Lecture(intArrayOf(0x1A, 0x06), 1000, 500),
+        Lecture(intArrayOf(0x14, 0x0A), 2000, 1000),
+        Lecture(intArrayOf(0x1A, 0x05, 0x00, modele.menuTot), 5000, 5000),
+        Lecture(intArrayOf(0x1A, 0x05, 0x00, modele.menuDataOffMod), 3000, 3000),
+        Lecture(intArrayOf(0x16, 0x46), 3000, 3000),
+    )
+
+    /** Tout relire au prochain tic (connexion, retour au premier plan). */
+    fun toutRelire() = lectures.forEach { it.derniere = Long.MIN_VALUE / 2 }
+
+    fun tic(t: Long, enEmission: Boolean) {
+        var n = 0
+        for (l in lectures.sortedBy { it.derniere }) {
+            if (n >= parTic) break
+            val periode = if (enEmission) l.periodeTx else l.periodeRx
+            if (t - l.derniere >= periode) {
+                commandeur.lire(*l.corps)
+                l.derniere = t
+                n++
+            }
+        }
+    }
+}

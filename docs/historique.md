@@ -35,3 +35,19 @@
   flux refusés, pertes réparées, session de 10 minutes, fermeture, client tué en émission, silence réseau,
   aller-retour UDP réel.
 - Son reçu sur 7 MHz : PCM 16 bits petit-boutiste confirmé, 10 s sans perte.
+
+## 0.2.0 du 2026-11-30 : lot L2, sécurité d'émission
+
+- Module `:logic` (Kotlin pur) : `ModelePoste` lu dans `modeles/IC-7300MK2.properties` (aucun code propre
+  au modèle), `EtatPoste` (valeurs relues et datées, fréquence d'émission avec split, duplex refusé),
+  `ListeFermee` + `Commandeur` (toute autre commande CI-V refusée ; PTT à 1 réservé à la sécurité ;
+  extinction, accord de boîte d'accord, CW refusés), `Scrutateur` (relecture continue),
+  `ReglagesConnexion` (DATA OFF MOD sur LAN, VOX coupé, TOT 3 min ; valeurs d'origine gardées et remises),
+  `SecuriteEmission` (§ 6.2), `PilotePoste`.
+- `:icomlan` : reconnexion automatique après 10 s de silence du poste ; faux poste enrichi (split, DATA,
+  écritures, émission lancée en façade).
+- 28 tests de `:logic`, dont les tests de panne : PTT à 0 en premier, source pas LAN, plafond FM 25 W,
+  BLU sans plafond, bascule, TOT 90 s avec bip, micro perdu, hors bande, split, duplex, bandes vides,
+  modes DATA et CW, TOT du poste OFF, VOX, arrière-plan, appel, écran verrouillé, changement de réseau,
+  émission lancée ailleurs + STOP, 30 % de pertes, coupure courte, coupure longue + reconnexion,
+  application tuée (TOT du poste). 48 tests en tout, réussis sur tour radio.

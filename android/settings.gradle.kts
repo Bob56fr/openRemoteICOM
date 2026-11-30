@@ -16,5 +16,6 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "openRemoteTRXlan"
-// Kotlin pur, testé sur PC : protocole réseau Icom (RS-BA1), CI-V, faux poste.
-include(":icomlan")
+// Kotlin pur, testé sur PC : protocole réseau Icom (RS-BA1), CI-V, faux poste (:icomlan) ; état du poste et
+// sécurité d'émission (:logic).
+include(":icomlan", ":logic")

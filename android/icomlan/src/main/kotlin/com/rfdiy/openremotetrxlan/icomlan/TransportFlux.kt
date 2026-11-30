@@ -59,6 +59,18 @@ class TransportFlux(
     private val manquants = LinkedHashMap<Int, Int>()
     private val pingsEnVol = HashMap<Int, Long>()
 
+    /** Repart de zéro (reconnexion) : rien de l'ancienne session n'est gardé. */
+    fun reinitialiser() {
+        etat = EtatFlux.FERME
+        sidDistant = 0
+        seq = 1
+        historique.clear()
+        attendu = -1
+        manquants.clear()
+        pingsEnVol.clear()
+        dernierRecu = -1L
+    }
+
     /** Client : commence l'ouverture (« es-tu là ? » toutes les 500 ms jusqu'à la réponse). */
     fun ouvrir(t: Long) {
         check(cote == Cote.CLIENT) { "seul le client ouvre un flux" }
@@ -137,7 +149,7 @@ class TransportFlux(
                 TypePaquet.PRET -> {
                     if (cote == Cote.POSTE) {
                         sortie(nouveauPaquet(Taille.CONTROLE, TypePaquet.PRET, 1, sidLocal, sidDistant))
-                        if (etat != EtatFlux.OUVERT) ouvert()
+                        ouvert() // nouvelle ouverture (reconnexion d'un client) : séquences remises à zéro
                     } else if (etat == EtatFlux.ATTENTE_PRET) {
                         ouvert()
                     }

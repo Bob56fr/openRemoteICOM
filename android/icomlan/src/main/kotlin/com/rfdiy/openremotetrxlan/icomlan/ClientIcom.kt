@@ -52,7 +52,11 @@ class ClientIcom(
     val controle = TransportFlux("contrôle", sid, Cote.CLIENT, { sortie(Canal.CONTROLE, it) })
     val civ = TransportFlux("CI-V", sid, Cote.CLIENT, { sortie(Canal.CIV, it) })
     val son = TransportFlux("son", sid, Cote.CLIENT, { sortie(Canal.SON, it) }, inactifs = false)
-    private val session = SessionClient(
+    private val portsLocaux = portsLocaux
+    private val alea = alea
+    private var session = nouvelleSession()
+
+    private fun nouvelleSession() = SessionClient(
         config.compte, config.motDePasse, config.nomOrdinateur, config.son, controle, portsLocaux,
         ::surEvenementSession, alea,
     )
@@ -113,6 +117,7 @@ class ClientIcom(
         civ.tic(t)
         son.tic(t)
         if (etat == EtatClient.FERMETURE && t >= finFermeture) terminer()
+        if ((etat == EtatClient.PRET || etat == EtatClient.ATTENTE_POSTE) && silenceMs(t) > PERTE_LIAISON_MS) relancer(t)
         verifierPret(t)
     }
 
@@ -166,6 +171,25 @@ class ClientIcom(
     fun silenceMs(t: Long): Long {
         val dernier = maxOf(controle.dernierRecu, civ.dernierRecu, son.dernierRecu)
         return if (dernier < 0) t - t0 else t - dernier
+    }
+
+    /**
+     * Le poste se tait depuis plus de [PERTE_LIAISON_MS] : liaison perdue (réseau coupé, poste éteint).
+     * On repart de zéro, « es-tu là ? » toutes les 500 ms jusqu'au retour du poste.
+     */
+    private fun relancer(t: Long) {
+        civ.reinitialiser()
+        son.reinitialiser()
+        controle.reinitialiser()
+        civOuvert = false
+        portCivPoste = 0
+        portSonPoste = 0
+        seqCiv = 0
+        seqSon = 0
+        session = nouvelleSession()
+        t0 = t
+        changer(EtatClient.CONNEXION, "liaison perdue, reconnexion")
+        controle.ouvrir(t)
     }
 
     private fun terminer() {
@@ -229,5 +253,6 @@ class ClientIcom(
     companion object {
         const val MORCEAU_SON = 1364
         const val DELAI_FERMETURE_MS = 600L
+        const val PERTE_LIAISON_MS = 10_000L
     }
 }

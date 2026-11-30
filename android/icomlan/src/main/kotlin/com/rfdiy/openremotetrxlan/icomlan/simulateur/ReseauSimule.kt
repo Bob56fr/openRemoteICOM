@@ -39,6 +39,9 @@ class ReseauSimule(
     /** Filtre de perte ciblée : renvoie vrai pour jeter ce paquet. */
     var jeter: (versPoste: Boolean, canal: Canal, d: ByteArray) -> Boolean = { _, _, _ -> false }
 
+    /** Appelé après chaque pas, pour faire tourner ce qui est au-dessus du client (logique, sécurité). */
+    var apresTic: (Long) -> Unit = {}
+
     var paquetsVersPoste = 0L
         private set
 
@@ -66,7 +69,10 @@ class ReseauSimule(
                 else if (!clientMort) client.recevoir(p.canal, p.d, t)
             }
             poste.tic(t)
-            if (!clientMort) client.tic(t)
+            if (!clientMort) {
+                client.tic(t)
+                apresTic(t)
+            }
         }
     }
 

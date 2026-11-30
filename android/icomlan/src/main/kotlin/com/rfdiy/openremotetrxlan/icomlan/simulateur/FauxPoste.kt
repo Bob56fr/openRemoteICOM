@@ -63,6 +63,13 @@ class FauxPoste(
     var debutEmission = 0L
         private set
     var vox = 0
+    var autreVfo = 28_500_000L
+    /** Valeur de la commande 0F : 00 simplex, 01 split, 11 / 12 duplex. */
+    var split = 0x00
+    var modeData = false
+    /** Heure du dernier son d'émission reçu du client (-1 : jamais). */
+    var dernierSonRecu = -1L
+        private set
     val menus = mutableMapOf(0x84 to 4, 0x85 to 1, 0x83 to 255, 0x89 to 1, 0x32 to 1)
     var puissance = 255
     val tramesRecues = mutableListOf<ByteArray>()
@@ -87,7 +94,7 @@ class FauxPoste(
         when (canal) {
             Canal.CONTROLE -> controle.recevoir(d, t)?.let { session(it, t) }
             Canal.CIV -> civ.recevoir(d, t)?.let { trameCiv(it, t) }
-            Canal.SON -> son.recevoir(d, t)
+            Canal.SON -> son.recevoir(d, t)?.let { if (it.size > Taille.EN_TETE_SON) dernierSonRecu = t }
         }
     }
 
@@ -104,6 +111,12 @@ class FauxPoste(
             envoyerSon(t)
             dernierSon = t
         }
+    }
+
+    /** Émission lancée depuis la façade du poste (ou par un autre logiciel). */
+    fun emettreDepuisLaFacade(t: Long) {
+        emission = true
+        debutEmission = t
     }
 
     /** Ce que fait le vrai poste quand le client se tait : il lâche la session mais PAS l'émission. */
@@ -227,7 +240,31 @@ class FauxPoste(
                 if (emission && !avant) debutEmission = t
                 byteArrayOf(Civ.OK.toByte())
             }
-            c == listOf(0x1A, 0x06) -> byteArrayOf(0x1A, 0x06, 0, 0)
+            c == listOf(0x1A, 0x06) -> byteArrayOf(0x1A, 0x06, if (modeData) 1 else 0, if (modeData) 1 else 0)
+            c.size == 4 && c[0] == 0x1A && c[1] == 0x06 -> {
+                modeData = c[2] != 0
+                byteArrayOf(Civ.OK.toByte())
+            }
+            c == listOf(0x0F) -> byteArrayOf(0x0F, split.toByte())
+            c.size == 2 && c[0] == 0x0F -> {
+                split = c[1]
+                byteArrayOf(Civ.OK.toByte())
+            }
+            c == listOf(0x25, 0x00) -> byteArrayOf(0x25, 0x00) + Civ.frequenceBcd(frequence)
+            c == listOf(0x25, 0x01) -> byteArrayOf(0x25, 0x01) + Civ.frequenceBcd(autreVfo)
+            c.size == 6 && c[0] == 0x05 -> {
+                frequence = Civ.lireFrequence(tr.corps, 1)
+                byteArrayOf(Civ.OK.toByte())
+            }
+            c.size == 3 && c[0] == 0x06 -> {
+                mode = c[1]
+                filtre = c[2]
+                byteArrayOf(Civ.OK.toByte())
+            }
+            c.size == 3 && c[0] == 0x16 && c[1] == 0x46 -> {
+                vox = c[2]
+                byteArrayOf(Civ.OK.toByte())
+            }
             c.size == 4 && c[0] == 0x1A && c[1] == 0x05 && c[2] == 0x00 && menus.containsKey(c[3]) ->
                 byteArrayOf(0x1A, 0x05, 0x00, c[3].toByte()) + valeurMenu(c[3])
             c.size >= 5 && c[0] == 0x1A && c[1] == 0x05 && c[2] == 0x00 && menus.containsKey(c[3]) -> {
