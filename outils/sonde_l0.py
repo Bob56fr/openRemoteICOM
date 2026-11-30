@@ -322,6 +322,8 @@ def main():
             print(f"  erreur {hexa(r[0x30:0x34])}, déconnecté {r[0x40]}, ports CI-V {port_civ}, son {port_son}")
             if port_civ and port_son and r[0x30:0x34] == b"\x00\x00\x00\x00":
                 etat = "flux"
+        elif n == 0x10:
+            pass  # inactifs du poste
         else:
             print(f"[contrôle] autre paquet {n} octets type {struct.unpack_from('<H', r, 4)[0]:02x}")
 
