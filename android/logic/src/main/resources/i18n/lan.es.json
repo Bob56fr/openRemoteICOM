@@ -49,5 +49,7 @@
   "lan.reglages.vox": "VOX: desactivado.",
   "lan.reglages.tot_poste": "TOT del transceptor: 3 min. Es la única protección si el teléfono falla en plena emisión.",
   "lan.reglages.corriger": "Corregir",
-  "lan.reglages.plus_tard": "Más tarde (solo recepción)"
+  "lan.reglages.plus_tard": "Más tarde (solo recepción)",
+  "lan.reconnexion": "Reconectando con el transceptor… (tras un corte, el transceptor puede tardar hasta un minuto).",
+  "lan.reconnexion_tx": "Se perdió el enlace durante la emisión: el transceptor puede seguir emitiendo. Cortará en su TOT; pulsa TRANSMIT en el panel frontal para cortar ya."
 }

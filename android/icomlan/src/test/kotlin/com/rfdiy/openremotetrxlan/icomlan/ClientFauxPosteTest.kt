@@ -204,4 +204,36 @@ class ClientFauxPosteTest {
         assertTrue(r.avancerJusqua(40_000) { r.client.etat == EtatClient.PRET }, "repris après la réservation du poste")
         assertTrue(r.t < 30_000 + 66_000 + 3 + 10_000 + 3_000 + 1_000 + 6_000, "au plus 5 s après la fin de la réservation")
     }
+
+    @Test
+    fun reseau_revenu_apres_abandon_reprise_rapide_jeton_rendu() {
+        // Coupure de 40 s : le poste a abandonné la session (30 s) et réserve ~66 s. Au retour du réseau, l'ancienne
+        // session se tait ; 2 s plus tard le client repart, rend l'ancien jeton (réservation levée) : prêt en quelques s.
+        val j = Journal()
+        val r = reseau(j)
+        connecte(r)
+        val sidAvant = r.client.controle.sidLocal
+        r.coupe = true
+        r.avancer(40_000, pasMs = 10)
+        r.coupe = false
+        r.client.reseauRevenu(r.t)
+        val t0 = r.t
+        assertTrue(r.avancerJusqua(10_000) { r.client.etat == EtatClient.PRET && r.client.controle.sidLocal != sidAvant })
+        assertTrue(r.t - t0 < 6_000, "prêt ${r.t - t0} ms après le retour du réseau")
+    }
+
+    @Test
+    fun reseau_revenu_session_encore_vivante_on_la_garde() {
+        val j = Journal()
+        val r = reseau(j)
+        connecte(r)
+        val sidAvant = r.client.controle.sidLocal
+        r.coupe = true
+        r.avancer(20_000, pasMs = 10)
+        r.coupe = false
+        r.client.reseauRevenu(r.t)
+        r.avancer(5_000)
+        assertEquals(EtatClient.PRET, r.client.etat)
+        assertEquals(sidAvant, r.client.controle.sidLocal, "même session : pas de reprise")
+    }
 }

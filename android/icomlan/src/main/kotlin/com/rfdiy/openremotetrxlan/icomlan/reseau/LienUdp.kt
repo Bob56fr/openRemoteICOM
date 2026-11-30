@@ -41,6 +41,11 @@ class LienUdp(
     private val debut = System.nanoTime()
     @Volatile private var arret = false
 
+    /** Anciens ports (et ports du poste) de la session abandonnée, gardés 2 min pour ses adieux. */
+    private var anciens: Map<Canal, DatagramChannel> = emptyMap()
+    private var anciensPortsPoste: Map<Canal, Int> = emptyMap()
+    private var finAncien = 0L
+
     /** Essais : coupure réseau simulée (plus rien n'entre ni ne sort, comme un Wi-Fi coupé). */
     @Volatile var coupureSimulee = false
 
@@ -66,9 +71,18 @@ class LienUdp(
         canaux.forEach { (canal, c) -> c.register(selecteur, SelectionKey.OP_READ, canal) }
         // Reprise de zéro : nouveaux ports (client neuf pour le poste). Appelé sur le fil du client.
         client.surRelance = {
-            canaux.values.forEach { runCatching { it.close() } }
+            // Les anciens ports restent ouverts 2 min pour les adieux de l'ancienne session.
+            anciens.values.forEach { runCatching { it.close() } }
+            anciens = canaux.onEach { (_, c) -> c.keyFor(selecteur)?.cancel() }
+            anciensPortsPoste = mapOf(Canal.CONTROLE to portControle, Canal.CIV to client.portCivPoste, Canal.SON to client.portSonPoste)
+            finAncien = maintenant() + 130_000
             canaux = nouveauxCanaux()
             canaux.forEach { (canal, c) -> c.register(selecteur, SelectionKey.OP_READ, canal) }
+        }
+        client.sortieAdieu = { a ->
+            val c = anciens[a.canal]
+            val port = anciensPortsPoste[a.canal] ?: 0
+            if (!coupureSimulee && c != null && port != 0) runCatching { c.send(ByteBuffer.wrap(a.donnees), InetSocketAddress(hote, port)) }
         }
     }
 
@@ -138,6 +152,10 @@ class LienUdp(
                 while (true) {
                     val a = commandes.poll() ?: break
                     a(client, t)
+                }
+                if (anciens.isNotEmpty() && t >= finAncien) {
+                    anciens.values.forEach { runCatching { it.close() } }
+                    anciens = emptyMap()
                 }
                 if (t >= prochainTic) {
                     client.tic(t)

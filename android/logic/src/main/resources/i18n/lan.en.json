@@ -49,5 +49,7 @@
   "lan.reglages.vox": "VOX: off.",
   "lan.reglages.tot_poste": "Transceiver TOT: 3 min. It is the only protection if the phone fails while transmitting.",
   "lan.reglages.corriger": "Correct",
-  "lan.reglages.plus_tard": "Later (receive only)"
+  "lan.reglages.plus_tard": "Later (receive only)",
+  "lan.reconnexion": "Reconnecting to the transceiver… (after an outage, the transceiver may take up to a minute).",
+  "lan.reconnexion_tx": "The link was lost while transmitting: the transceiver may still be transmitting. It will stop at its TOT; press TRANSMIT on the front panel to stop now."
 }

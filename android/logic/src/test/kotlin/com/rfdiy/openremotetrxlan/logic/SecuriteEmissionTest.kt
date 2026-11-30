@@ -346,6 +346,21 @@ class SecuriteEmissionTest {
     }
 
     @Test
+    fun coupure_de_40_s_reseau_revenu_ptt_a_zero_en_quelques_secondes() {
+        // Correctif du 2026-12-01 : au retour du réseau, reprise sans attendre 60 s, jeton rendu (réservation levée).
+        val b = pret()
+        b.emettre()
+        b.r.coupe = true
+        b.r.avancer(40_000, pasMs = 10)
+        assertTrue(b.poste.emission)
+        b.r.coupe = false
+        b.r.client.reseauRevenu(b.r.t)
+        val t0 = b.r.t
+        assertTrue(b.r.avancerJusqua(10_000) { !b.poste.emission }, "poste repassé en réception")
+        assertTrue(b.r.t - t0 < 7_000, "${b.r.t - t0} ms après le retour du réseau")
+    }
+
+    @Test
     fun application_tuee_c_est_le_tot_du_poste_qui_coupe() {
         val b = pret()
         b.emettre()

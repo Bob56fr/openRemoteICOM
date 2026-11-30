@@ -49,5 +49,7 @@
   "lan.reglages.vox": "VOX: aus.",
   "lan.reglages.tot_poste": "TOT des Transceivers: 3 min. Das ist der einzige Schutz, wenn das Telefon beim Senden ausfällt.",
   "lan.reglages.corriger": "Korrigieren",
-  "lan.reglages.plus_tard": "Später (nur Empfang)"
+  "lan.reglages.plus_tard": "Später (nur Empfang)",
+  "lan.reconnexion": "Neue Verbindung zum Transceiver… (nach einer Unterbrechung kann der Transceiver bis zu einer Minute brauchen).",
+  "lan.reconnexion_tx": "Die Verbindung ging beim Senden verloren: der Transceiver sendet möglicherweise noch. Er schaltet bei seinem TOT ab; TRANSMIT an der Front beendet sofort."
 }

@@ -85,3 +85,16 @@ Corrections (0.4.1) : session gardée 60 s ; au-delà, jeton rendu puis reprise 
 
 Vérification sur le poste après correction (2026-12-01) : cas B (reprise après perte de liaison) → **CI-V récupéré
 en 66,4 s** (13 refus, redemande toutes les 5 s), au lieu de jamais ; A, A2, C, D inchangés.
+
+### Reprise après coupure, version 0.4.2 (2026-12-01, réception seule, `EssaiCivReprise`)
+
+Constats intermédiaires : après une reprise, le poste accordait les flux mais ignorait le CI-V 5,5 s (capture
+`l4-civ-reprise`), puis 41 s quand seuls les adieux du flux de contrôle étaient renvoyés : il garde l'ancien flux
+CI-V vers l'ancien port. Correction : adieux COMPLETS de l'ancienne session (fermeture du CI-V, jeton rendu, au revoir
+sur les trois flux, depuis et vers les anciens ports), renvoyés au retour du réseau (signalé par Android) puis toutes
+les 5 s ; vie de la liaison jugée sur les DONNÉES (CI-V, son), pas sur les pings.
+
+| Coupure | CI-V après le retour du réseau |
+|---|---|
+| 40 s | 0,3 s (même session reprise) |
+| 70 s | 0,5 s (session neuve, réservation levée par les adieux) |

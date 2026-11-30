@@ -277,6 +277,7 @@ class RigService : Service() {
             override fun onAvailable(network: Network) {
                 if (reseauActuel != null && network != reseauActuel) onRig { s, t -> s.surChangementReseau(t) }
                 reseauActuel = network
+                lien?.executer { c, t -> c.reseauRevenu(t) }       // reprise rapide après une coupure
             }
             override fun onLost(network: Network) {
                 if (network == reseauActuel) onRig { s, t -> s.surChangementReseau(t) }

@@ -85,6 +85,7 @@ class RigSession(
     fun surEtatClient(now: Long, etat: EtatClient, detail: String) {
         when (etat) {
             EtatClient.PRET -> {
+                if (status == LinkStatus.RECONNECTING) notice = ""
                 status = LinkStatus.CONNECTED
                 if (dejaPret) onAlerte?.invoke(LinkAlert.RESTORED)
                 dejaPret = true
@@ -97,6 +98,10 @@ class RigSession(
             EtatClient.CONNEXION -> if (dejaPret) {
                 status = LinkStatus.RECONNECTING
                 pilote.surLiaisonPerdue()
+                pilote.tic(now, Long.MAX_VALUE)                 // phase à jour avant de choisir le texte
+                val enEmission = pilote.securite.phase == Phase.LIAISON_PERDUE_EN_EMISSION
+                notice = if (enEmission) Tr.t("lan.reconnexion") + "\n" + Tr.t("lan.reconnexion_tx") else Tr.t("lan.reconnexion")
+                noticeBad = true
                 onAlerte?.invoke(LinkAlert.LOST)
                 log(Tr.t("lan.lost"), LogLevel.WARN)
             }
@@ -349,7 +354,8 @@ class RigSession(
     )
 
     private fun etatAffiche(): State? {
-        if (status != LinkStatus.CONNECTED && status != LinkStatus.RECONNECTING) return null
+        // Sans liaison, rien n'est relu : aucun état du poste affiché (règle 8 : jamais supposé). Le bandeau dit le reste.
+        if (status != LinkStatus.CONNECTED) return null
         val e = pilote.etat
         val s = pilote.securite
         val mode = nomMode()

@@ -49,5 +49,7 @@
   "lan.reglages.vox": "VOX : coupé.",
   "lan.reglages.tot_poste": "TOT du poste : 3 min. C’est la seule protection si le téléphone tombe en pleine émission.",
   "lan.reglages.corriger": "Corriger",
-  "lan.reglages.plus_tard": "Plus tard (réception seule)"
+  "lan.reglages.plus_tard": "Plus tard (réception seule)",
+  "lan.reconnexion": "Reconnexion au poste… (après une coupure, le poste peut demander jusqu’à une minute).",
+  "lan.reconnexion_tx": "La liaison a été perdue pendant l’émission : le poste peut encore émettre. Il coupera à son TOT ; TRANSMIT en façade pour couper tout de suite."
 }

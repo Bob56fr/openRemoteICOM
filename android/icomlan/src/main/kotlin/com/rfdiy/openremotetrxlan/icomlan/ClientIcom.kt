@@ -51,9 +51,17 @@ class ClientIcom(
     private val perteLiaisonMs: Long = PERTE_LIAISON_MS,
 ) {
     private var sid = alea.nextInt()
-    val controle = TransportFlux("contrôle", sid, Cote.CLIENT, { sortie(Canal.CONTROLE, it) })
-    val civ = TransportFlux("CI-V", sid, Cote.CLIENT, { sortie(Canal.CIV, it) })
-    val son = TransportFlux("son", sid, Cote.CLIENT, { sortie(Canal.SON, it) }, inactifs = false)
+    val controle = TransportFlux("contrôle", sid, Cote.CLIENT, { emettre(Canal.CONTROLE, it) })
+    val civ = TransportFlux("CI-V", sid, Cote.CLIENT, { emettre(Canal.CIV, it) })
+    val son = TransportFlux("son", sid, Cote.CLIENT, { emettre(Canal.SON, it) }, inactifs = false)
+
+    private fun emettre(canal: Canal, d: ByteArray) {
+        captureAdieu?.add(Adieu(canal, d.copyOf()))
+        sortie(canal, d)
+    }
+
+    /** Paquet d'adieu de l'ancienne session, à renvoyer sur son flux d'origine (ancien port, ancien port du poste). */
+    class Adieu(val canal: Canal, val donnees: ByteArray)
     private val portsLocaux = portsLocaux
     private val alea = alea
     private var session = nouvelleSession()
@@ -100,6 +108,7 @@ class ClientIcom(
             Canal.CIV -> {
                 val r = civ.recevoir(d, t) ?: return
                 if (r.size > Taille.EN_TETE_CIV && r.u8(0x10) == 0xC1) {
+                    derniereDonnee = t
                     val n = minOf(r.le16(0x11), r.size - Taille.EN_TETE_CIV)
                     ecouteur.surCiv(r.copyOfRange(Taille.EN_TETE_CIV, Taille.EN_TETE_CIV + n))
                 }
@@ -107,6 +116,7 @@ class ClientIcom(
             Canal.SON -> {
                 val r = son.recevoir(d, t) ?: return
                 if (r.size > Taille.EN_TETE_SON && r.typePaquet() == 0) {
+                    derniereDonnee = t
                     val n = minOf(r.be16(0x16), r.size - Taille.EN_TETE_SON)
                     ecouteur.surSon(r.copyOfRange(Taille.EN_TETE_SON, Taille.EN_TETE_SON + n))
                 }
@@ -123,7 +133,30 @@ class ClientIcom(
         son.tic(t)
         if (etat == EtatClient.FERMETURE && t >= finFermeture) terminer()
         if ((etat == EtatClient.PRET || etat == EtatClient.ATTENTE_POSTE) && silenceMs(t) > perteLiaisonMs) relancer(t)
+        // Réseau revenu : si l'ancienne session ne s'est pas manifestée dans les 2 s, on repart tout de suite (le
+        // jeton rendu par la relance passe alors, et lève la réservation du poste : mesure D du 2026-12-01).
+        if (etat == EtatClient.PRET) adieu = emptyList()
+        if (adieu.isNotEmpty() && t < adieuJusqua && t >= prochainAdieu) {
+            adieu.forEach(sortieAdieu)
+            prochainAdieu = t + 5_000
+        }
+        val rev = reseauRevenuA
+        if (rev != null && t - rev >= ATTENTE_RESEAU_REVENU_MS) {
+            reseauRevenuA = null
+            if ((etat == EtatClient.PRET || etat == EtatClient.ATTENTE_POSTE) && derniereVie() < rev) relancer(t)
+        }
         verifierPret(t)
+    }
+
+    private var reseauRevenuA: Long? = null
+
+    /**
+     * Android signale un réseau de nouveau disponible. Si le poste se taisait, on lui laisse 2 s pour reprendre
+     * l'ancienne session ; sinon reprise immédiate, sans attendre [perteLiaisonMs].
+     */
+    fun reseauRevenu(t: Long) {
+        if (silenceMs(t) > ATTENTE_RESEAU_REVENU_MS) reseauRevenuA = t
+        if (adieu.isNotEmpty()) prochainAdieu = t                     // adieux renvoyés tout de suite
     }
 
     /** Envoie une trame CI-V complète (FE FE … FD). */
@@ -172,11 +205,33 @@ class ClientIcom(
         changer(EtatClient.FERMETURE, "fermeture")
     }
 
-    /** Temps depuis le dernier paquet reçu du poste, tous flux confondus. */
+    /**
+     * Temps depuis le dernier signe de vie du poste. Prêt : dernière trame CI-V ou tranche de son reçue (le poste
+     * envoie le son en continu et répond au scrutateur) — après l'abandon d'une session, ses flux peuvent encore
+     * répondre aux pings alors que le CI-V est mort. Sinon : tout paquet reçu.
+     */
     fun silenceMs(t: Long): Long {
-        val dernier = maxOf(controle.dernierRecu, civ.dernierRecu, son.dernierRecu)
+        val dernier = derniereVie()
         return if (dernier < 0) t - t0 else t - dernier
     }
+
+    private fun derniereVie(): Long =
+        if (etat == EtatClient.PRET) maxOf(derniereDonnee, tPret)
+        else maxOf(controle.dernierRecu, civ.dernierRecu, son.dernierRecu)
+
+    /** Dernière DONNÉE reçue (trame CI-V ou son) : les pings et inactifs ne prouvent pas que le CI-V vit. */
+    private var derniereDonnee = -1L
+
+    // « Adieux » de l'ancienne session (jeton rendu, au revoir) gardés après une reprise de zéro : renvoyés au retour
+    // du réseau puis toutes les 5 s jusqu'à la nouvelle session (2 min au plus). Le poste lève alors sa réservation.
+    private var captureAdieu: MutableList<Adieu>? = null
+    private var adieu: List<Adieu> = emptyList()
+    private var adieuJusqua = 0L
+    private var prochainAdieu = 0L
+
+    /** Envoi des adieux de l'ancienne session ; la couche UDP les fait partir des ANCIENS ports, vers les anciens ports du poste. */
+    var sortieAdieu: (Adieu) -> Unit = { sortie(it.canal, it.donnees) }
+    private var tPret = -1L
 
     /**
      * Le poste se tait depuis plus de [PERTE_LIAISON_MS] : liaison perdue (réseau coupé, poste éteint).
@@ -187,8 +242,16 @@ class ClientIcom(
         // pendant des minutes) ; un client NEUF (nouvel identifiant, nouveaux ports) précédé d'une fermeture propre
         // de l'ancienne session est accepté tout de suite. On rend donc le jeton (au cas où le réseau serait revenu),
         // puis on repart sous une nouvelle identité ; la couche UDP change de ports ([surRelance]).
+        // Mêmes adieux qu'une fermeture propre (mesure D : CI-V rendu en 0,9 s) : fermeture du CI-V, jeton rendu,
+        // « au revoir » sur les trois flux.
+        captureAdieu = mutableListOf()
+        if (civOuvert) civ.envoyerSuivi(paquetOuvertureCiv(ouvrir = false), t)
         session.fermer(t)
         civ.fermer(); son.fermer(); controle.fermer()
+        adieu = captureAdieu.orEmpty()
+        captureAdieu = null
+        adieuJusqua = t + 120_000
+        prochainAdieu = t + 5_000
         sid = alea.nextInt()
         surRelance()
         civ.reinitialiser(sid)
@@ -197,8 +260,9 @@ class ClientIcom(
         civOuvert = false
         portCivPoste = 0
         portSonPoste = 0
-        seqCiv = 0
-        seqSon = 0
+        // seqCiv et seqSon CONTINUENT (essai du 2026-12-01) : après une session abandonnée, le poste ignore les trames
+        // CI-V et le son dont la numérotation est « plus ancienne » que la sienne ; repartir à 0 rendait le CI-V
+        // muet une dizaine de secondes après la reprise (état illisible, émission refusée).
         session = nouvelleSession()
         t0 = t
         changer(EtatClient.CONNEXION, "liaison perdue, reconnexion")
@@ -218,6 +282,7 @@ class ClientIcom(
                 civ.envoyerSuivi(paquetOuvertureCiv(ouvrir = true), t)
                 civOuvert = true
             }
+            tPret = t
             changer(EtatClient.PRET, "flux ouverts")
         }
         if (etat == EtatClient.PRET && (civ.etat == EtatFlux.CLOS || son.etat == EtatFlux.CLOS)) {
@@ -271,5 +336,6 @@ class ClientIcom(
          * client se manifeste ; on la garde donc 60 s (le « PTT à 0 » répété passe au retour du réseau).
          */
         const val PERTE_LIAISON_MS = 60_000L
+        const val ATTENTE_RESEAU_REVENU_MS = 2_000L
     }
 }

@@ -184,4 +184,28 @@ class RigSessionTest {
         assertEquals(4, b.r.poste.menus[0x84])
         assertEquals(LinkStatus.DISCONNECTED, b.etat.status)
     }
+
+    @Test
+    fun pendant_la_reconnexion_aucun_etat_suppose() {
+        val b = Banc()
+        b.connecter()
+        b.session.corrigerReglages(b.r.t)
+        b.r.avancer(4000)
+        b.session.setArmed(b.r.t, true)
+        b.micro = true
+        b.session.pressPtt(b.r.t)
+        b.r.avancer(1500)
+        assertTrue(b.r.poste.emission)
+        b.r.coupe = true
+        b.r.avancer(65_000, pasMs = 10)
+        assertEquals(LinkStatus.RECONNECTING, b.etat.status)
+        assertNull(b.etat.state, "rien n'est relu : aucun état du poste affiché")
+        assertNull(b.etat.ptt)
+        assertTrue(b.etat.rigNotice.isNotEmpty() && b.etat.rigNoticeBad, "bandeau de reconnexion (et d'émission possible)")
+        b.r.coupe = false
+        b.r.client.reseauRevenu(b.r.t)
+        assertTrue(b.r.avancerJusqua(15_000) { b.etat.status == LinkStatus.CONNECTED && b.etat.state?.ptt?.state == "RX" })
+        assertFalse(b.r.poste.emission)
+        assertEquals("", b.etat.rigNotice)
+    }
 }
