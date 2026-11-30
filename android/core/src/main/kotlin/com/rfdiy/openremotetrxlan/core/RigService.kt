@@ -49,7 +49,10 @@ import java.util.concurrent.Executors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Service au premier plan, SEUL propriétaire de la connexion avec le POSTE (protocole réseau Icom, :icomlan).
@@ -59,7 +62,8 @@ import kotlinx.coroutines.cancel
  *
  * Garde la réception écran éteint (verrous de veille et Wi-Fi), affiche une notification permanente avec STOP,
  * et applique la sécurité d'émission (CAHIER-DES-CHARGES.md § 6) par [RigSession] et sa [com.rfdiy.openremotetrxlan.logic.SecuriteEmission].
- * Le son (réception, micro) arrive au lot L4 : d'ici là, sans son d'émission, toute émission est coupée en 500 ms.
+ * Son (lot L4) : [SonReception] joue le son reçu ; [SonEmission] n'ouvre le micro que pendant l'émission. Si le micro se
+ * tait, plus rien ne part et le chien de garde de la sécurité d'émission remet le poste en réception en 500 ms.
  */
 class RigService : Service() {
     private val executor = Executors.newSingleThreadExecutor { r -> Thread(r, "rig") }
@@ -84,6 +88,17 @@ class RigService : Service() {
     private val headsetCall = HeadsetMic()
     private var headsetName = ""
     private var reseau: ConnectivityManager.NetworkCallback? = null
+    private var reception: SonReception? = null
+    private var prise: AudioTap? = null
+    /** Micro : chaque tranche part sur le fil du lien, seulement si la sécurité veut encore du son. */
+    private val emission = SonEmission { tranche ->
+        lien?.executer { c, t ->
+            if (session.doitEnvoyerSon && c.envoyerSon(tranche, t)) session.surSonEmis(t)
+        }
+    }
+    private var micVoulu = false                                  // fil du lien
+    private var micOuverture: Job? = null                         // fil « rig »
+    private var prochainCasque = 0L                               // fil du lien
     private var reseauActuel: Network? = null
     private val devices = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>?) {
@@ -171,6 +186,9 @@ class RigService : Service() {
             runCatching { l.fermer(1500) }
         }
         lien = null
+        closeMic()
+        reception?.arreter()
+        reception = null
         scope.cancel()
         executor.shutdown()
         releaseLocks()
@@ -196,7 +214,13 @@ class RigService : Service() {
         }
     }
 
-    internal fun setAudioSink(sink: AudioTap?) = Unit           // son : lot L4
+    /** Waterfall audio affiché (prise) ou non (null). */
+    internal fun setAudioSink(sink: AudioTap?) {
+        executor.execute {
+            prise = sink
+            reception?.prise = sink
+        }
+    }
 
     internal fun setMuted(on: Boolean) {
         executor.execute {
@@ -214,6 +238,7 @@ class RigService : Service() {
                 if (etat == EtatClient.REFUSE) executor.execute { lien = null; request = null; finish() }
             }
             override fun surCiv(trame: ByteArray) = session.surCiv(now(), trame)
+            override fun surSon(echantillons: ByteArray) { reception?.ajouter(echantillons) }
         }
         val config = ConfigClient(req.account.user, req.password, "openRemoteTRXlan", ParametresSon(emission = req.useMic))
         val l = try {
@@ -222,7 +247,23 @@ class RigService : Service() {
             session.note(now(), e.message ?: e.toString(), warn = true)
             return
         }
-        l.apresTic = { c, t -> session.tick(t, c.silenceMs(t)) }
+        l.apresTic = { c, t ->
+            session.tick(t, c.silenceMs(t))
+            val voulu = session.doitEnvoyerSon && req.useMic
+            if (voulu != micVoulu) {
+                micVoulu = voulu
+                executor.execute { setMicOpen(voulu) }
+            }
+            if (headsetMic && t >= prochainCasque) {
+                prochainCasque = t + 400
+                executor.execute { if (foreground) headsetStep(headsetCall.tick(now())) }
+            }
+        }
+        reception = SonReception().also {
+            it.muet = userMuted || focusLost
+            it.prise = prise
+            it.demarrer()
+        }
         lien = l
         l.demarrer()
         surveillerReseau()
@@ -261,6 +302,9 @@ class RigService : Service() {
 
     private fun finish() {
         oublierReseau()
+        closeMic()
+        reception?.arreter()
+        reception = null
         releaseLocks()
         abandonFocus()
         releaseHeadsetMic()
@@ -310,9 +354,30 @@ class RigService : Service() {
         return null
     }
 
-    // Micro du téléphone ou du casque : lot L4 (son).
-    private fun openMicAfterBeep() = Unit
-    private fun closeMic() = Unit
+    /** Fil « rig » : micro voulu par la sécurité d'émission (casque Bluetooth en mode appel si ce réglage est pris). */
+    private fun setMicOpen(open: Boolean) {
+        if (headsetMic) headsetStep(headsetCall.micWanted(open, now())) else if (open) openMicAfterBeep() else closeMic()
+    }
+
+    /**
+     * Fil « rig ». Le bip de prise sort du haut-parleur au début de l'émission : le micro ne s'ouvre que
+     * MIC_AFTER_BEEP_MS plus tard (sinon on l'entendrait sur l'air). Bien avant la fin de la grâce du chien de
+     * garde (500 + 500 ms). Fermeture toujours immédiate.
+     */
+    private fun openMicAfterBeep() {
+        if (emission.ouvert || micOuverture?.isActive == true) return
+        micOuverture = scope.launch {
+            delay(MIC_AFTER_BEEP_MS)
+            micOuverture = null
+            emission.ouvrir()
+        }
+    }
+
+    private fun closeMic() {
+        micOuverture?.cancel()
+        micOuverture = null
+        emission.fermer()
+    }
 
     // ------------------------------------------------------------------ casque et volant
 
@@ -566,7 +631,7 @@ class RigService : Service() {
 
     private fun applyMute() {
         val muted = userMuted || focusLost
-        // Coupure du son reçu : lot L4 (son).
+        reception?.muet = muted
         RigHub.publish { it.copy(muted = userMuted) }
     }
 
@@ -632,6 +697,6 @@ class RigService : Service() {
         private const val CHANNEL = "rig"
         private const val NOTIFICATION_ID = 1
         /** Bip de prise 90 ms + latence de sortie et écho du haut-parleur : marge large, à peine perceptible. */
-        private const val MIC_AFTER_BEEP_MS = 400L
+        private const val MIC_AFTER_BEEP_MS = 300L
     }
 }

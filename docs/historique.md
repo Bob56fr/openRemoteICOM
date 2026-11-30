@@ -81,3 +81,15 @@
 - **Lot L3 validé par l'utilisateur le 2026-11-30** sur S25 Ultra (installation par adb depuis tour radio) : connexion,
   correction et remise de DATA OFF MOD, fréquence, mode, bandes, FIL, NB / NR / ATT / P.AMP, S-mètre, mémoires.
   Journal du téléphone sans erreur de l'application. À venir : waterfall audio (avec le son, L4), waterfall HF (L5).
+- Correction : la modification du cahier des charges mise dans le dépôt au commit `278b826` (image de lancement et
+  icône en L3, logo en pochette dans Android Auto en L6) n'a été faite ni par l'utilisateur ni par cette session ;
+  origine inconnue (autre session ?). Gardée ou retirée selon la réponse de l'utilisateur.
+
+## 0.4.0 du 2026-11-30 : lot L4, son
+
+- `TamponGigue` (`:logic`, 3 tests) : amorce de 80 ms, latence plafonnée à 300 ms, trous comptés.
+- `SonReception` (`:core`) : son reçu 16 kHz, PCM 16 bits, lu par `AudioTrack` (fil à priorité audio), sourdine,
+  prise pour le waterfall audio. `SonEmission` : micro 8 kHz (comme RS-BA1), source « communication » (écho et
+  bruit traités par Android), ouvert 300 ms après le début de l'émission (bip de prise), seulement pendant
+  l'émission ; chaque tranche part seulement si la sécurité veut encore du son, et nourrit le chien de garde.
+- Casque Bluetooth en mode appel : logique d'openRemoteTRX (`HeadsetMic`) rebranchée sur le micro.
