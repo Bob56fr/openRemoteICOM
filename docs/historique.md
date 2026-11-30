@@ -55,3 +55,13 @@
   bascule, chien de garde du son (retour relu en 569 ms) ; voir `docs/essai-p0.md`.
 - Correction : notre propre émission n'est plus signalée comme « lancée ailleurs ».
 - Essai en FM, 28,5 MHz, 100 W au départ : puissance ramenée à 25 W et relue AVANT le PTT (capture) ; lot L2 terminé.
+
+## 0.3.0 du 2026-11-30 : lot L3, import de l'interface
+
+- Import unique d'openRemoteTRX au commit **7438e74c** (application 0.99.5, plus récent que le `ee8d316c`
+  prévu) : modules `app`, `core`, `protocol`, et `logic` fusionné dans notre `:logic` ; catalogues de textes
+  communs de la station (`client.*.json`, `shared.*.json`) copiés dans `logic/src/main/resources/i18n`.
+- Paquet renommé `com.rfdiy.openremotetrx` → `com.rfdiy.openremotetrxlan` ; application
+  `com.rfdiy.openremotetrxlan` 0.3.0 (code 1) ; nom affiché « openRemoteTRXlan ».
+- Point de départ : construit tel quel (APK de débogage) sur tour radio. Aucun lien avec le dépôt
+  openRemoteTRX : les fichiers sont copiés, plus rien ne pointe vers lui.

@@ -5,6 +5,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
     application
 }
 
@@ -19,6 +20,10 @@ kotlin {
 
 dependencies {
     api(project(":icomlan"))
+    // Repris d'openRemoteTRX (lot L3), à réduire : types du protocole de la station, textes, QR code.
+    api(project(":protocol"))
+    implementation(libs.serialization.json)
+    implementation(libs.zxing.core)
     testImplementation(kotlin("test"))
 }
 

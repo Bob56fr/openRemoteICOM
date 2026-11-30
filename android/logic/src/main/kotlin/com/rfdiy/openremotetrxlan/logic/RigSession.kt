@@ -1,0 +1,1917 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 RF-DIY.COM
+package com.rfdiy.openremotetrxlan.logic
+
+import com.rfdiy.openremotetrxlan.protocol.Beeps
+import com.rfdiy.openremotetrxlan.protocol.BreizhEvent
+import com.rfdiy.openremotetrxlan.protocol.RigNotice
+import com.rfdiy.openremotetrxlan.protocol.FreedvEvent
+import com.rfdiy.openremotetrxlan.protocol.Bye
+import com.rfdiy.openremotetrxlan.protocol.Command
+import com.rfdiy.openremotetrxlan.protocol.ErrorMessage
+import com.rfdiy.openremotetrxlan.protocol.Hello
+import com.rfdiy.openremotetrxlan.protocol.Memory
+import com.rfdiy.openremotetrxlan.protocol.Memories
+import com.rfdiy.openremotetrxlan.protocol.ModuleMessage
+import com.rfdiy.openremotetrxlan.protocol.NetEvent
+import com.rfdiy.openremotetrxlan.protocol.NetPing
+import com.rfdiy.openremotetrxlan.protocol.NetPong
+import com.rfdiy.openremotetrxlan.protocol.PowerProgress
+import com.rfdiy.openremotetrxlan.protocol.Protocol
+import com.rfdiy.openremotetrxlan.protocol.ProtocolException
+import com.rfdiy.openremotetrxlan.protocol.Result
+import com.rfdiy.openremotetrxlan.protocol.Selcall
+import com.rfdiy.openremotetrxlan.protocol.ServerMessages
+import com.rfdiy.openremotetrxlan.protocol.State
+import com.rfdiy.openremotetrxlan.protocol.SwrMessage
+import com.rfdiy.openremotetrxlan.protocol.WolDevice
+import com.rfdiy.openremotetrxlan.protocol.WolDevices
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.longOrNull
+
+enum class LinkStatus { DISCONNECTED, CONNECTING, CONNECTED, RECONNECTING }
+
+/** Sons de liaison (mêmes notes que la page) : perdue, rétablie, perdue pour de bon. */
+enum class LinkAlert { LOST, RESTORED, FAILED, SELCALL_CALL,
+    /** Breizh Audio Box perdu pendant MON émission : repli en direct (bip court du téléphone, jamais de la station). */
+    BREIZH_FALLBACK,
+    /** TOS élevé pendant MON émission (rig_notice swr_high) : bip triple ; la station ne coupe pas. */
+    SWR_HIGH }
+
+enum class LogLevel { INFO, WARN, BAD }
+
+data class LogLine(val atMs: Long, val text: String, val level: LogLevel)
+
+data class ReconnectInfo(val remainingS: Int, val attempts: Int, val windowS: Int, val lastError: String)
+
+/** Ce que l'écran, la notification et (plus tard) la voiture affichent. Une seule source : RigSession. */
+data class RigState(
+    val status: LinkStatus = LinkStatus.DISCONNECTED,
+    val hello: Hello? = null,
+    val state: State? = null,
+    val ptt: PttView? = null,
+    val armed: Boolean = false,
+    /** Faux si la station parle une autre version du protocole : réception et STOP seulement. */
+    val protocolOk: Boolean = true,
+    val reconnect: ReconnectInfo? = null,
+    val rttMs: Int? = null,
+    val log: List<LogLine> = emptyList(),
+    /** Mémoires partagées de la station, favorites d'abord. */
+    val memories: List<Memory> = emptyList(),
+    /** Dernière fréquence et dernier mode par bande (gardés sur le téléphone). */
+    val bandSpots: Map<String, BandSpot> = emptyMap(),
+    /** Spots du Cluster DX reçus (vue du spectre ouverte), triés par fréquence. */
+    val spots: List<Spot> = emptyList(),
+    /** Santé des sources du Cluster DX (« green », « orange », « red », « off »), null = module muet. */
+    val clusterHealth: String? = null,
+    /** Dernier état des flux du Cluster DX (`cluster_status`) et son heure de réception (ms, horloge murale). */
+    val clusterStatus: JsonObject? = null,
+    val clusterStatusAtMs: Long = 0,
+    /** 30 derniers spots toutes bandes (message « recent » du cluster, vue du spectre ou liste ouverte), le plus récent en tête. */
+    val recentSpots: List<Spot> = emptyList(),
+    /** SELCALL de la station (null : station sans SELCALL). */
+    val selcall: SelcallStatus? = null,
+    /** Compte VISITEUR (hello.role) : réception seule, commandes inertes. */
+    val listener: Boolean = false,
+    /** Visiteurs connectés, attente de l'opérateur, surcharge (state.presence) ; null = rien de la station. */
+    val presence: PresenceUi? = null,
+    /** Bips de fin d'émission de la station (null : station sans bips). */
+    val beeps: BeepSettings? = null,
+    /** Santé de la machine de la station (state.host) : petit bargraph ; null = visiteur ou station plus ancienne. */
+    val host: HostHealth? = null,
+    /** Synthèse du matériel (host_info) : null = pas demandée ou en cours ; vide = indisponible. */
+    val hostSections: List<HostSection>? = null,
+    /** Profils d'égaliseur du compte rangés sur la station ; null = station sans cette fonction (ou visiteur). */
+    val voiceProfiles: List<VoiceProfile>? = null,
+    /** Mesure de TOS : progression de MA mesure (messages « swr »), plan de la station, derniers choix, dernière mesure. */
+    val swr: SwrProgress? = null,
+    val swrPlan: SwrPlanView? = null,
+    val swrChoices: Pair<Double, Int>? = null,
+    val swrLast: SwrResult? = null,
+    /** Équipements à réveiller (Wake-on-LAN, étape 428) : null = station sans cette fonction ou visiteur. */
+    val wol: List<WolDevice>? = null,
+    /** Résultat du dernier réveil demandé à la station (`wolNoticeBad` = refus). */
+    val wolNotice: String = "",
+    val wolNoticeBad: Boolean = false,
+    /** État de chaque équipement sondé par la station (`wol_probe`) : MAC -> on / off / unknown ; null = pas encore. */
+    val wolStates: Map<String, String>? = null,
+    /** Arrêt du PC de la station (étape 429) : annoncé à CE compte (administrateur), résultat de la demande. */
+    val hostShutdownOffered: Boolean = false,
+    val hostShutdownNotice: String = "",
+    val hostShutdownBad: Boolean = false,
+    /** Breizh Audio Box (state.breizh) : null = station sans Breizh, ou visiteur. */
+    val breizh: BreizhView? = null,
+    /** Journal de la liaison avec Breizh (relu à la connexion, complété par breizh_event), le plus ancien en tête. */
+    val breizhEvents: List<BreizhEntry> = emptyList(),
+    /** Sonde réseau : la liaison de CE téléphone (state.net) ; null = station sans sonde. */
+    val net: NetUi.View? = null,
+    /** Statistiques de la sonde (net_stats) ; null = pas demandées ; `netStatus` = texte d'état (lecture, refus, export). */
+    val netStats: NetUi.Stats? = null,
+    val netStatus: String = "",
+    /** Présence de groupe « Amis » (fonction « friends », opérateurs) ; null = pas offerte par la station. */
+    val friends: FriendsState? = null,
+    /** Monitoring inter-stations (fonction « monitoring », opérateurs) ; null = pas offert par la station. */
+    val monitoring: MonitoringState? = null,
+    /** Diffusion en direct (fonction « diffusion », opérateurs) ; null = pas offerte par la station, ou visiteur. */
+    val diffusion: DiffusionState? = null,
+    /** FreeDV RADE V1 en réception (state.freedv, TOUS les comptes) ; null = station sans FreeDV. */
+    val freedv: FreeDvView? = null,
+    /** Dernier refus du mode FreeDV (montré dans sa fenêtre, là où l'on a cliqué) ; vide sinon. */
+    val freedvNotice: String = "",
+    /** Activité FreeDV par fréquence (module « freedv_activity », TOUS les comptes) ; null = aucun message reçu. */
+    val freedvActivity: FreeDvActivityView? = null,
+    /** Dernier refus d'un QSY de la liste d'activité (montré dans la fenêtre FreeDV) ; vide sinon. */
+    val freedvActivityNotice: String = "",
+    /** Dernier avis de la station sur le poste (VOX coupé, coupleur, TOS élevé) : bandeau fermé d'un toucher ; vide sinon. */
+    val rigNotice: String = "",
+    /** L'avis est grave (VOX impossible à couper ou illisible, TOS élevé) : bandeau rouge, sinon orange. */
+    val rigNoticeBad: Boolean = false,
+    /** TOT du poste lu sur OFF à la connexion (rig_notice « rig_tot_off », station 0.245.0+) : fenêtre « J'ai compris » /
+     *  « Quitter » en attente ; jamais montrée en mode conduite (elle attend l'écran du téléphone). */
+    val rigTotOff: Boolean = false,
+    /** Allumage et extinction du poste (fonction « power », lot P3) : fenêtre « Allumage du TRX » (null = rien à
+     *  montrer), bandeau « POSTE ÉTEINT » (null = poste allumé ou inconnu), choix de STOP maintenu 3 s, dernier refus
+     *  de l'arrêt (montré dans sa fenêtre), titre d'Android Auto (null = titre habituel). */
+    val powerDialog: PowerDialogView? = null,
+    val powerBanner: PowerBanner? = null,
+    val stopHold: StopHoldChoices = StopHoldChoices(false, ""),
+    val powerOffNotice: String = "",
+    val powerCarTitle: String? = null,
+    /** Manipulation CW (étape 413) : état montré par l'onglet CW ; `offered` faux = onglet absent. */
+    val cw: CwUi = CwUi(),
+) {
+    /** Station connectée qui connaît `set_lang` (0.243.0+) : un changement de langue lui est annoncé aussitôt. */
+    val stationSetsLang: Boolean get() = status == LinkStatus.CONNECTED && hello?.offers("set_lang") == true
+}
+
+/**
+ * Présence de groupe telle que reçue : `data` = vue de la station (action « view »), lue à `atWallMs` (heure du
+ * téléphone) ; l'interface la met en forme avec [Friends.view]. `back` : un point de retour est retenu (« Retour »).
+ */
+data class FriendsState(
+    val data: JsonObject? = null,
+    val atWallMs: Long = 0,
+    val back: Boolean = false,
+    /** Statistiques de l'administrateur : (groupe, statistiques), après « stats ». */
+    val stats: Pair<String, JsonObject>? = null,
+    /** Invitation créée : (groupe, lien), à montrer ou partager une seule fois. */
+    val invite: Pair<String, String>? = null,
+    /** Dernier message pour l'opérateur (refus, adhésion envoyée…) ; vide = rien. */
+    val notice: String = "",
+)
+
+/**
+ * Monitoring inter-stations tel que reçu : `data` = vue du module (action « view ») ; `code` = code d'invitation à
+ * dicter (après « invite ») ; `joined` = liaison demandée avec un code (empreinte à comparer) ; `events` = (station,
+ * derniers événements reçus) ; `notice` = dernier refus ou message pour l'opérateur.
+ */
+data class MonitoringState(
+    val data: JsonObject? = null,
+    val code: String? = null,
+    val joined: JsonObject? = null,
+    val events: Pair<String, List<JsonObject>>? = null,
+    val notice: String = "",
+)
+
+/** Profil d'égaliseur de l'opérateur, rangé sur la station (étape 102) ; `settings` revalidé à l'application. */
+data class VoiceProfile(val name: String, val settings: JsonObject) {
+    /** Réglages du profil, revalidés comme un fichier importé. */
+    fun voiceSettings(): VoiceSettings = VoiceEq.validate(settings)
+}
+
+/**
+ * Ce que la session demande à la couche Android (WebRTC). Appelé sur le fil de la session uniquement.
+ * `close()` ferme la liaison SANS rappeler `onLinkClosed`.
+ */
+interface SessionLink {
+    fun startAttempt()
+    fun send(text: String): Boolean
+    fun setMicOpen(open: Boolean)
+    /** Paquet du canal « cw » (non ordonné, sans renvoi) ; faux si le canal n'est pas ouvert (Lite : jamais). */
+    fun sendCw(text: String): Boolean = false
+    fun close()
+    fun alert(kind: LinkAlert)
+}
+
+/**
+ * Session avec la station, reprise de la page (client.js, TrxClient) : messages, battements, micro, surveillance
+ * de la liaison, reconnexion automatique, commandes en attente. Kotlin pur, piloté par des appels datés (`now` en
+ * millisecondes monotones) : RigService l'appelle depuis UN seul fil, et les tests de panne la pilotent sans réseau.
+ *
+ * Sécurité : l'émission affichée vient TOUJOURS de `state.ptt` ; le micro n'est ouvert qu'en TX confirmé de ce
+ * téléphone ; après une reconnexion, le téléphone est en réception et désarmé ; STOP est toujours permis.
+ */
+class RigSession(
+    private val link: SessionLink,
+    bandSpots: Map<String, BandSpot> = emptyMap(),
+    /** Type de réseau du téléphone pour la sonde (lan, wifi, 4g, 5g, mobile, unknown) ; null = inconnu. */
+    private val netType: () -> String? = { null },
+    /** Radio du téléphone (lot 6) : lue UNE fois par résumé (les faits « changement » repartent à zéro chez l'appelant). */
+    private val radio: () -> RadioSample? = { null },
+    private val wall: () -> Long = System::currentTimeMillis,
+) {
+    /** Export anonyme de la sonde reçu en entier : (nom du fichier, contenu du zip), à partager par l'application. */
+    var onNetExport: ((String, ByteArray) -> Unit)? = null
+    /** Rapport de dépannage reçu d'une station suivie (monitoring), recollé : à partager par l'écran. */
+    var onMonitoringReport: ((String, ByteArray) -> Unit)? = null
+    var snapshot = RigState()
+        private set
+    var onChange: ((RigState) -> Unit)? = null
+    /** Mémoire des bandes modifiée : à enregistrer par l'application. */
+    var onBandSpots: ((Map<String, BandSpot>) -> Unit)? = null
+    private var bands = BandMemory(bandSpots)
+    private var memories: List<Memory> = emptyList()
+    private var spectrumWanted = false
+    private val spotBook = SpotBook()
+    private var clusterHealth: String? = null
+    private var clusterStatus: JsonObject? = null
+    private var clusterStatusAt = 0L
+    private var beeps: BeepSettings? = null
+    private var recentSpots: List<Spot> = emptyList()
+    private var selcall: SelcallStatus? = null
+    private var hostSections: List<HostSection>? = null
+    private var voiceProfiles: List<VoiceProfile>? = null
+    private var swr: SwrProgress? = null
+    private var swrPlan: SwrPlanView? = null
+    private var swrChoices: Pair<Double, Int>? = null
+    private var swrLast: SwrResult? = null
+    private var breizhEvents: List<BreizhEntry> = emptyList()
+    private var freedvNotice = ""
+    private var freedvActivity: com.rfdiy.openremotetrxlan.protocol.FreedvActivity? = null
+    private var freedvActivityNotice = ""
+    private var rigNotice = ""
+    private var rigNoticeBad = false
+    private var rigTotOff = false
+    private val net = NetClient()
+    private var netOffered = false                   // la station a annoncé « netprobe » à la dernière connexion
+    private var netStats: NetUi.Stats? = null
+    private var netStatus = ""
+    private var netExport: Pair<String, java.io.ByteArrayOutputStream>? = null
+    private var friendsOffered = false                // la station a annoncé « friends » (opérateur) à la dernière connexion
+    private var friendsData: JsonObject? = null
+    private var friendsAt = 0L
+    private var friendsBackPoint: JsonObject? = null
+    private var friendsTarget: Pair<Long, String>? = null    // QSY confirmé, en attente du point de retour (qsy_mark)
+    private var friendsStats: Pair<String, JsonObject>? = null
+    private var friendsInvite: Pair<String, String>? = null
+    private var friendsNotice = ""
+    private var friendsJoinLevel: String? = null
+    private var friendsInviteGroup = ""
+    private var friendsWatching = false
+    private var friendsAskedAt = Long.MIN_VALUE / 2
+    private var monitoringOffered = false               // la station a annoncé « monitoring » (opérateur)
+    private var diffusionOffered = false                // la station a annoncé « diffusion » (opérateur)
+    private var diffusionNotice = ""
+    private var diffusionNoticeBad = false
+    private var diffusionUser: String? = null           // identifiants des auditeurs révélés à la demande
+    private var diffusionPassword: String? = null
+    private var diffusionStartArgs: JsonObject? = null  // dernier lancement demandé (repris avec « confirm »)
+    private var diffusionConfirm = false                // la station demande l'avertissement de responsabilité
+    private var powerOffered = false                    // la station a annoncé « power » (opérateur)
+    private var powerOnConnect = false                  // connexion DEMANDÉE : allumer le poste s'il est éteint (une fois)
+    private var powerRun: PowerRun? = null
+    private var powerOffNotice = ""
+    private var wolDevices: List<WolDevice>? = null
+    private var wolNotice = ""
+    private var wolNoticeBad = false
+    private var wolStates: Map<String, String>? = null
+    private var wolProbeAt = Long.MIN_VALUE / 2
+    private var hostShutdownOffered = false
+    private var hostShutdownNotice = ""
+    private var hostShutdownBad = false
+    private var monitoringData: JsonObject? = null
+    private var monitoringCode: String? = null
+    private var monitoringJoined: JsonObject? = null
+    private var monitoringEvents: Pair<String, List<JsonObject>>? = null
+    private var monitoringNotice = ""
+    private var monitoringWatching = false
+    private var monitoringAskedAt = Long.MIN_VALUE / 2
+    private var monitoringReport: Triple<String, String, java.io.ByteArrayOutputStream>? = null   // (station, nom, octets)
+
+    private var status = LinkStatus.DISCONNECTED
+    private var attemptActive = false
+    private var helloDeadline: Long? = null
+    private var windowS = 0
+    private var reconnect: ReconnectPolicy? = null
+    private var lastReconnectAlert = 0L
+    private var lastAttemptError = ""
+    private val heartbeat = HeartbeatPolicy()
+    private var bye: Bye? = null                     // « bye » reçu : la fermeture qui suit ne relance pas de reconnexion
+    private var lastForbiddenLog = Long.MIN_VALUE / 2
+    private val watch = LinkWatch()
+    private val arming = TxArming()
+    private val cw = CwClient()                          // manipulation CW (étape 413)
+    private var silenceAlerted = false
+    private var hello: Hello? = null
+    private var state: State? = null
+    private var protocolOk = true
+    private var nextId = 1
+    private val pending = LinkedHashMap<Int, Pending>()
+    private var lastPing = Long.MIN_VALUE
+    private var rttMs: Int? = null
+    private val log = ArrayDeque<LogLine>()
+
+    private class Pending(val cmd: String, val sentAt: Long, val tag: String = "")
+    private var fdvaTargetText = ""                    // fréquence du dernier QSY de la liste d'activité (journal)
+
+    val connected: Boolean get() = status == LinkStatus.CONNECTED
+
+    // ------------------------------------------------------------------ connexion
+
+    /**
+     * Connexion demandée par l'utilisateur. `windowS` : fenêtre de reconnexion automatique (0 = aucune) ;
+     * `bandSpots` : mémoire des bandes de CETTE station (null = garder l'actuelle).
+     */
+    fun begin(now: Long, windowS: Int, bandSpots: Map<String, BandSpot>? = null) {
+        if (bandSpots != null) bands = BandMemory(bandSpots)
+        teardown()
+        // Allumage du poste à la connexion (décision de l'utilisateur, 2026-11-19) : connexion DEMANDÉE seulement,
+        // jamais une reconnexion automatique (elle passe par tick, pas par begin) ; décidé au premier « state »
+        powerOnConnect = true
+        reconnect = null
+        this.windowS = windowS.coerceIn(0, ReconnectPolicy.MAX_WINDOW_S)
+        status = LinkStatus.CONNECTING
+        attemptActive = true
+        link.startAttempt()
+        publish()
+    }
+
+    /** La station a accepté l'offre : le canal doit maintenant s'ouvrir (« hello »). */
+    fun answered(now: Long) {
+        if (!attemptActive) return
+        helloDeadline = now + if (reconnect != null) ReconnectPolicy.HELLO_TIMEOUT_MS else HELLO_TIMEOUT_MS
+    }
+
+    /** Essai échoué avant « hello » : code de Texts.LOSSES (auth, busy, network, http, pin, no_hello, client_error…). */
+    fun attemptFailed(now: Long, code: String, detail: String = "") {
+        if (!attemptActive) return
+        attemptActive = false
+        helloDeadline = null
+        link.setMicOpen(false)
+        link.close()
+        val text = Texts.loss(code) + if (detail.isNotBlank()) " ($detail)" else ""
+        val r = reconnect
+        if (r != null) {
+            lastAttemptError = text
+            // identifiants refusés, ou accès refusé (visiteurs) : on n'insiste jamais
+            if (r.attemptFailed(now, authRefused = code == "auth" || code == "refused") == ReconnectOutcome.AUTH) {
+                giveUp(now, if (code == "refused") (if (detail.isNotBlank()) Tr.t("rigsession.giveup_refused_detail", "detail" to detail)
+                                                    else Tr.t("rigsession.giveup_refused"))
+                            else Tr.t("rigsession.giveup_auth"))
+            }
+            publish(now)
+            return
+        }
+        status = LinkStatus.DISCONNECTED
+        log(Tr.t("rigsession.connect_failed", "cause" to text), LogLevel.BAD)
+        publish(now)
+    }
+
+    /** Liaison fermée par le réseau ou la station (canal fermé, ICE échoué, silence…). */
+    fun onLinkClosed(now: Long, code: String) {
+        if (!connected) {
+            if (attemptActive) attemptFailed(now, code)
+            return
+        }
+        val mine = mineActive()
+        val farewell = bye
+        teardown()
+        val title = Texts.loss(code)
+        if (farewell != null) {                                  // la station a dit pourquoi : pas de reconnexion automatique
+            status = LinkStatus.DISCONNECTED
+            log(Tr.t("rigsession.closed_by_station", "reason" to farewell.message.ifBlank { farewell.reason }), LogLevel.BAD)
+            link.alert(LinkAlert.FAILED)
+        } else if (windowS > 0) {
+            reconnect = ReconnectPolicy(windowS, now)
+            lastReconnectAlert = now
+            lastAttemptError = ""
+            status = LinkStatus.RECONNECTING
+            log(Tr.t(if (mine) "rigsession.lost_reconnect_mine" else "rigsession.lost_reconnect",
+                     "cause" to title, "seconds" to windowS), LogLevel.BAD)
+            link.alert(LinkAlert.LOST)
+        } else {
+            status = LinkStatus.DISCONNECTED
+            log(Tr.t("rigsession.lost", "cause" to title), LogLevel.BAD)
+            link.alert(LinkAlert.FAILED)
+        }
+        publish(now)
+    }
+
+    /** Déconnexion voulue : jamais de reconnexion automatique. */
+    fun disconnect(now: Long) {
+        val was = status != LinkStatus.DISCONNECTED
+        teardown()
+        reconnect = null
+        net.forget()
+        netOffered = false
+        status = LinkStatus.DISCONNECTED
+        if (was) log(Tr.t("rigsession.disconnected"), LogLevel.INFO)
+        publish(now)
+    }
+
+    // ------------------------------------------------------------------ messages de la station
+
+    fun onMessage(now: Long, text: String) {
+        if (!attemptActive && !connected) return
+        val msg = try {
+            ServerMessages.decode(text)
+        } catch (e: ProtocolException) {
+            return                                              // message illisible : ignoré, comme la page
+        }
+        watch.onMessage(now)
+        if (silenceAlerted) {
+            silenceAlerted = false
+            log(Tr.t("rigsession.station_back"), LogLevel.INFO)
+            link.alert(LinkAlert.RESTORED)
+        }
+        when (msg) {
+            is Hello -> onHello(now, msg)
+            is State -> {
+                state = msg
+                afterState()
+                powerAfterState(now, msg)
+                if (bands.observe(now, msg.rig.frequencyHz, msg.rig.mode)) onBandSpots?.invoke(bands.spots)
+            }
+            is Result -> onResult(now, msg)
+            is ErrorMessage -> log(if (msg.detail.isNotEmpty()) Tr.t("rigsession.station_error_detail", "code" to msg.code, "detail" to msg.detail)
+                                  else Tr.t("rigsession.station_error", "code" to msg.code), LogLevel.WARN)
+            is Memories -> memories = Radio.sortMemories(msg.items)
+            is Beeps -> beeps = BeepSettings.parse(msg.settings)
+            is Selcall -> onSelcall(SelcallStatus.parse(msg.status))
+            is BreizhEvent -> onBreizhEvent(msg)
+            is RigNotice -> onRigNotice(msg)
+            is FreedvEvent -> onFreedvEvent(msg)
+            is NetPing -> link.send(Command.NetPong(msg.seq, msg.t, now).encode())      // écho immédiat, sans file d'attente
+            is NetPong -> net.pong(msg.seq, msg.t, now)
+            is NetEvent -> onNetEvent(msg)
+            is PowerProgress -> onPowerProgress(msg)
+            is WolDevices -> if (wolDevices != null) wolDevices = msg.devices          // liste changée au menu 8.6
+            is com.rfdiy.openremotetrxlan.protocol.CwMessage -> if (!listener) cw.onMessage(msg.type, msg.raw)
+            is SwrMessage -> {
+                val p = SwrUi.progress(msg.raw)
+                swr = p
+                p.result?.let { if (it.points.any { pt -> pt.swr != null }) swrLast = it }
+            }
+            is Bye -> {
+                bye = msg
+                log(Tr.t("rigsession.bye", "reason" to msg.message.ifBlank { msg.reason }), LogLevel.BAD)
+            }
+            is ModuleMessage -> {                                       // spots et santé du cluster ; autres modules : ignorés ici
+                spotBook.apply(msg.data, wall())
+                com.rfdiy.openremotetrxlan.protocol.FreedvActivity.of(msg.data)?.let { freedvActivity = it }   // toutes les 10 s
+                Spots.recentOf(msg.data, wall())?.let { recentSpots = it }
+                if (msg.module == "presence" && friendsOffered &&
+                    ((msg.data as? JsonObject)?.get("kind") as? JsonPrimitive)?.contentOrNull == "friends_changed") friendsAsk(now)
+                if (msg.module == "cluster") {
+                    val data = msg.data as? JsonObject
+                    (data?.get("health") as? JsonPrimitive)?.contentOrNull?.let { clusterHealth = it }
+                    if ((data?.get("kind") as? JsonPrimitive)?.contentOrNull == "cluster_status") {
+                        clusterStatus = data
+                        clusterStatusAt = wall()
+                    }
+                }
+            }
+            else -> Unit                                         // type inconnu ou non affiché : ignoré
+        }
+        publish(now)
+    }
+
+    private fun onHello(now: Long, msg: Hello) {
+        helloDeadline = null
+        attemptActive = false
+        hello = msg
+        beeps = BeepSettings.parse(msg.beeps)
+        selcall = SelcallStatus.parse(msg.selcall)
+        memories = Radio.sortMemories(msg.memories)
+        status = LinkStatus.CONNECTED
+        // La station oublie l'abonnement avec la connexion : on le redemande si la vue du spectre est ouverte.
+        if (spectrumWanted && msg.spectrum != null && msg.protocol == Protocol.VERSION) send(now, Command.SpectrumWatch(true))
+        // Profils d'égaliseur de ce compte (opérateur) : relus à chaque connexion
+        voiceProfiles = null
+        if (msg.protocol == Protocol.VERSION && !msg.listener && msg.offers("voice_profiles")) send(now, Command.VoiceProfiles)
+        // Journal de la liaison avec Breizh Audio Box : relu sur la station à chaque connexion
+        breizhEvents = emptyList()
+        if (msg.protocol == Protocol.VERSION && !msg.listener && msg.offers("breizh")) send(now, Command.BreizhLog)
+        arming.onConnected()                                     // toujours désarmé à la connexion
+        lastPing = now
+        // Sonde réseau : battement et résumés si la station l'annonce ; résumés d'avant la coupure remis (opérateurs)
+        netOffered = msg.protocol == Protocol.VERSION && msg.offers("netprobe")
+        if (netOffered) {
+            net.start(now)
+            val backlog = net.backlog()
+            if (backlog.isNotEmpty() && !msg.listener) send(now, Command.NetBacklog(kotlinx.serialization.json.JsonArray(backlog)))
+        }
+        protocolOk = msg.protocol == Protocol.VERSION
+        // Présence de groupe : vue relue à chaque connexion (opérateurs seulement)
+        friendsOffered = protocolOk && !msg.listener && msg.offers("friends")
+        friendsData = null; friendsBackPoint = null; friendsTarget = null; friendsStats = null; friendsInvite = null
+        friendsNotice = ""; friendsJoinLevel = null
+        if (friendsOffered) friendsAsk(now)
+        // Monitoring inter-stations : vue relue à chaque connexion (opérateurs seulement)
+        monitoringOffered = protocolOk && !msg.listener && msg.offers("monitoring")
+        monitoringData = null; monitoringCode = null; monitoringJoined = null; monitoringEvents = null
+        monitoringNotice = ""; monitoringReport = null
+        if (monitoringOffered) monitoringAsk(now)
+        // Diffusion en direct : état dans chaque state ; rien de gardé d'une connexion à l'autre (mot de passe compris)
+        diffusionOffered = protocolOk && !msg.listener && msg.offers("diffusion")
+        diffusionNotice = ""; diffusionNoticeBad = false; diffusionUser = null; diffusionPassword = null
+        diffusionStartArgs = null; diffusionConfirm = false
+        // Allumage et extinction du poste : opérateurs seulement
+        powerOffered = protocolOk && !msg.listener && msg.offers("power")
+        powerRun = null; powerOffNotice = ""
+        // Wake-on-LAN (étape 428) : liste de la station, opérateurs seulement ; gardée par l'application (core/WolStore)
+        wolDevices = if (protocolOk && !msg.listener && msg.offers("wol")) msg.wol?.devices.orEmpty() else null   // i18n-ok
+        wolNotice = ""; wolNoticeBad = false; wolStates = null
+        hostShutdownOffered = protocolOk && !msg.listener && msg.offers("host_shutdown")      // i18n-ok
+        hostShutdownNotice = ""; hostShutdownBad = false
+        cw.offered(protocolOk && !msg.listener && msg.offers("cw"))     // i18n-ok
+        if (!protocolOk) {
+            log(Tr.t("rigsession.protocol_mismatch", "station" to msg.protocol, "app" to Protocol.VERSION), LogLevel.BAD)
+        } else {
+            log(if (msg.version.isNotEmpty()) Tr.t("rigsession.connected_version", "version" to msg.version)
+                else Tr.t("rigsession.connected"), LogLevel.INFO)
+        }
+        val r = reconnect
+        if (r != null) {
+            reconnect = null
+            log(Tr.plural("rigsession.reconnected", r.attempts, "seconds" to r.elapsedS(now)), LogLevel.INFO)
+            link.alert(LinkAlert.RESTORED)                       // la station est en RÉCEPTION : rien ne reprend tout seul
+        }
+        afterState()
+    }
+
+    private fun onResult(now: Long, msg: Result) {
+        val entry = msg.id?.let { pending.remove(it) } ?: return
+        if (entry.cmd == "get_state") {
+            rttMs = (now - entry.sentAt).toInt()
+            return
+        }
+        if (entry.cmd == "cw_arm") {                            // manipulation CW : armée seulement sur accord de la station
+            if (msg.ok) {
+                val (carrier, delay) = cwArmInfo(msg.raw)
+                cw.armResult(true, "", carrier, delay)
+            } else {
+                heartbeat.cancelGrace()
+                cw.armResult(false, refusalOf(msg), null, null)
+                log(Tr.t("cw.refused", "detail" to refusalOf(msg)), LogLevel.WARN)
+            }
+            afterState()
+            publish(now)
+            return
+        }
+        if (entry.cmd.startsWith("swr_")) {                     // mesure de TOS : plan, derniers choix, dernière mesure
+            if (msg.ok) {
+                (msg.raw["plan"] as? JsonObject)?.let { if (entry.cmd == "swr_plan") swrPlan = SwrUi.planView(it) }
+                (msg.raw["choices"] as? JsonObject)?.let { c ->
+                    val power = (c["power_pct"] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()
+                    val points = (c["points"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull()
+                    if (power != null && points != null) swrChoices = power to points
+                }
+                if (entry.cmd == "swr_last") SwrUi.result(msg.raw["last"])?.let { swrLast = it }
+            } else {
+                log(Tr.t("rigsession.swr_refused", "detail" to refusalOf(msg)), LogLevel.WARN)
+                if (entry.cmd == "swr_start") swr = null
+            }
+            publish(now)
+            return
+        }
+        if (entry.cmd.startsWith("voice_profile")) {              // liste à jour après lecture, ajout ou suppression
+            if (msg.ok) voiceProfiles = parseVoiceProfiles(msg.raw["profiles"]) ?: voiceProfiles
+            else log(Tr.t("rigsession.voice_profiles_refused", "detail" to msg.detail.ifEmpty { refusalOf(msg) }), LogLevel.WARN)
+            publish(now)
+            return
+        }
+        if (entry.cmd.startsWith("breizh_")) {                  // Breizh Audio Box : journal, réactivation, réglages
+            if (!msg.ok) {
+                log(Tr.t("rigsession.breizh_refused", "detail" to refusalOf(msg)), LogLevel.WARN)
+            } else if (entry.cmd == "breizh_log") {
+                (msg.raw["entries"] as? kotlinx.serialization.json.JsonArray)?.let { list ->
+                    breizhEvents = list.mapNotNull { item ->
+                        val o = item as? JsonObject ?: return@mapNotNull null
+                        fun f(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull
+                        val event = f("event") ?: return@mapNotNull null
+                        BreizhEntry(f("t").orEmpty(), event, f("detail").orEmpty().take(300))
+                    }.takeLast(Breizhs.EVENTS_MAX)
+                }
+            } else if (entry.cmd == "breizh_reactivate") {
+                val pending = (msg.raw["pending"] as? JsonPrimitive)?.contentOrNull == "true"
+                log(Tr.t(if (pending) "rigsession.breizh_pending" else "rigsession.breizh_resumed"), LogLevel.INFO)
+            }
+            publish(now)
+            return
+        }
+        if (entry.cmd == "freedv_set") {                        // mode FreeDV : refus montré dans sa fenêtre
+            if (msg.ok) {
+                freedvNotice = ""
+                log(Tr.t(if (entry.tag == "true") "rigsession.freedv_on" else "rigsession.freedv_off"), LogLevel.INFO)
+            } else {
+                freedvNotice = refusalOf(msg)
+                log(Tr.t("rigsession.freedv_refused", "detail" to freedvNotice), LogLevel.WARN)
+            }
+            publish(now)
+            return
+        }
+        if (entry.cmd == "monitoring") {
+            onMonitoringResult(now, entry.tag, msg)
+            publish(now)
+            return
+        }
+        if (entry.cmd == "diffusion") {
+            onDiffusionResult(entry.tag, msg)
+            publish(now)
+            return
+        }
+        if (entry.cmd == "wol_probe") {
+            if (msg.ok) wolStates = (msg.raw["states"] as? JsonObject)?.mapValues { (it.value as? JsonPrimitive)?.contentOrNull.orEmpty() }
+            publish(now)
+            return
+        }
+        if (entry.cmd == "host_shutdown") {
+            hostShutdownBad = !msg.ok
+            hostShutdownNotice = if (msg.ok) Tr.t("rigsession.host_shutdown_accepted") else refusalOf(msg)
+            log(hostShutdownNotice, if (msg.ok) LogLevel.INFO else LogLevel.WARN)
+            publish(now)
+            return
+        }
+        if (entry.cmd == "wol_wake") {
+            wolNoticeBad = !msg.ok
+            wolNotice = if (msg.ok) Tr.t("rigsession.wol_sent", "name" to ((msg.raw["name"] as? JsonPrimitive)?.contentOrNull.orEmpty()))
+                        else refusalOf(msg)
+            log(wolNotice, if (msg.ok) LogLevel.INFO else LogLevel.WARN)
+            publish(now)
+            return
+        }
+        if (entry.cmd == "power_on" || entry.cmd == "power_off") {
+            onPowerResult(entry.cmd, msg)
+            publish(now)
+            return
+        }
+        if (entry.cmd == "friends") {
+            onFriendsResult(now, entry.tag, msg)
+            publish(now)
+            return
+        }
+        if (entry.cmd.startsWith("net_")) {
+            onNetResult(now, entry.cmd, msg)
+            publish(now)
+            return
+        }
+        if (entry.cmd == "bug_report") {
+            if (msg.ok) {
+                val name = (msg.raw["name"] as? JsonPrimitive)?.contentOrNull.orEmpty()
+                log(if (name.isNotEmpty()) Tr.t("rigsession.bug_report_sent_name", "name" to name)
+                    else Tr.t("rigsession.bug_report_sent"), LogLevel.INFO)
+            } else {
+                log(Tr.t("rigsession.bug_report_refused", "detail" to refusalOf(msg)), LogLevel.WARN)
+            }
+            publish(now)
+            return
+        }
+        if (entry.cmd == "host_info") {                         // synthèse du matériel : affichée telle quelle
+            hostSections = if (msg.ok) HostSection.parse(msg.raw["sections"]).orEmpty() else emptyList()
+            publish(now)
+            return
+        }
+        if (entry.tag == FDVA_TAG) {                                // QSY depuis la liste d'activité FreeDV
+            if (!msg.ok) freedvActivityNotice = refusalOf(msg)
+            else if (entry.cmd == "set_frequency") log(Tr.t("rigsession.freedv_qsy", "freq" to fdvaTargetText), LogLevel.INFO)
+        }
+        if (!msg.ok) {
+            if (entry.cmd == "toggle") heartbeat.cancelGrace()
+            log(refusalOf(msg), LogLevel.WARN)
+        }
+    }
+
+    /** Avis de la station sur le poste : journal, bandeau (comme la page), bip triple pour un TOS élevé. */
+    private fun onRigNotice(msg: RigNotice) {
+        if (msg.event.isEmpty() || msg.detail.isEmpty()) return
+        val text = msg.detail.take(300) + (if (msg.ort.isNotEmpty()) " [" + msg.ort.take(12) + "]" else "")
+        if (msg.event == "rig_tot_off") {                // fenêtre à deux choix au lieu du bandeau (comme la page)
+            rigTotOff = true
+            log(text, LogLevel.WARN)
+            return
+        }
+        val bad = msg.event in setOf("vox_still_on", "vox_unknown", "swr_high")
+        rigNotice = text
+        rigNoticeBad = bad
+        log(text, if (bad) LogLevel.BAD else LogLevel.WARN)
+        if (msg.event == "swr_high") link.alert(LinkAlert.SWR_HIGH)
+    }
+
+    /** Fenêtre du TOT du poste fermée (« J'ai compris » ou « Quitter ») : la station ne le redit pas avant demain. */
+    fun dismissRigTot(now: Long) {
+        if (!rigTotOff) return
+        rigTotOff = false
+        publish(now)
+    }
+
+    /** Bandeau de l'avis fermé par l'opérateur. */
+    fun dismissRigNotice(now: Long) {
+        if (rigNotice.isEmpty()) return
+        rigNotice = ""
+        rigNoticeBad = false
+        publish(now)
+    }
+
+    private fun onBreizhEvent(msg: BreizhEvent) {
+        if (msg.event.isEmpty() || msg.detail.isEmpty()) return
+        val entry = BreizhEntry.of(msg)
+        breizhEvents = (breizhEvents + entry).takeLast(Breizhs.EVENTS_MAX)
+        val alarm = entry.event == "fallback" && mineActive()
+        log(Tr.t("rigsession.breizh_event", "detail" to entry.detail), if (alarm) LogLevel.BAD else if (entry.warn) LogLevel.WARN else LogLevel.INFO)
+        if (alarm) link.alert(LinkAlert.BREIZH_FALLBACK)
+    }
+
+    /** Indicatif décodé et abandon après panne : journal (la séquence notée s'affiche par state.freedv), comme la page. */
+    private fun onFreedvEvent(msg: FreedvEvent) {
+        when (msg.kind) {
+            "callsign" -> if (msg.callsign.isNotEmpty()) {
+                val callsign = msg.callsign.take(12)
+                val snr = msg.snrDb?.takeIf { it.isFinite() }?.let { jsNumber(it) }
+                log(if (snr != null) Tr.t("rigsession.freedv_callsign_snr", "callsign" to callsign, "snr" to snr)
+                    else Tr.t("rigsession.freedv_callsign", "callsign" to callsign), LogLevel.INFO)
+            }
+            "fault" -> log(Tr.t("rigsession.freedv_fault",
+                                "cause" to msg.cause.ifEmpty { Tr.t("rigsession.freedv_fault_default") }.take(200)), LogLevel.WARN)
+        }
+    }
+
+    private fun jsNumber(v: Double): String = if (v == Math.floor(v) && Math.abs(v) < 1e15) v.toLong().toString() else v.toString()
+
+    private fun onNetEvent(msg: NetEvent) {
+        if (msg.event == "outage") {
+            val o = msg.raw["outage"] as? JsonObject ?: return
+            val ms = (o["duration_ms"] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() ?: 0.0
+            val diag = (o["diagnosis"] as? JsonPrimitive)?.contentOrNull
+            val agent = (o["agent"] as? JsonPrimitive)?.contentOrNull.orEmpty()
+            val duration = NetUi.duration(ms / 1000)
+            val diagnosis = NetUi.DIAGNOSES[diag] ?: Tr.t("rigsession.net_diagnosis_unknown")
+            log(if (agent.isNotEmpty()) Tr.t("rigsession.net_outage_agent", "duration" to duration, "agent" to agent, "diagnosis" to diagnosis)
+                else Tr.t("rigsession.net_outage", "duration" to duration, "diagnosis" to diagnosis), LogLevel.WARN)
+        } else if (msg.event == "vpn_shared") {
+            val w = msg.raw["warning"] as? JsonObject ?: return
+            val warning = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+                .decodeFromJsonElement(com.rfdiy.openremotetrxlan.protocol.NetVpnWarning.serializer(), w)
+            log(NetUi.vpnText(warning), LogLevel.BAD)
+        }
+    }
+
+    private fun onNetResult(now: Long, cmd: String, msg: Result) {
+        if (!msg.ok) {
+            netStatus = Tr.t(when (cmd) {
+                "net_stats" -> "rigsession.net_stats_refused"
+                "net_export" -> "rigsession.net_export_refused"
+                else -> "rigsession.net_refused"
+            }, "detail" to refusalOf(msg))
+            if (cmd == "net_export") netExport = null
+            return
+        }
+        when (cmd) {
+            "net_stats" -> {
+                netStats = NetUi.stats(msg.raw["stats"] as? JsonObject)
+                netStatus = Tr.t(if (netStats != null) "rigsession.net_stats_ok" else "rigsession.net_stats_unreadable")
+            }
+            "net_clear" -> { netStatus = Tr.t("rigsession.net_cleared"); netStats(now) }
+            "net_thresholds" -> { netStatus = Tr.t("rigsession.net_thresholds_saved"); netStats(now) }
+            "net_vpn_ignore" -> netStatus = Tr.t("rigsession.net_vpn_ignored")
+            "net_export" -> {
+                val current = netExport ?: return
+                val data = (msg.raw["data"] as? JsonPrimitive)?.contentOrNull ?: return
+                current.second.write(java.util.Base64.getDecoder().decode(data))
+                val part = (msg.raw["part"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull() ?: 0
+                val parts = (msg.raw["parts"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull() ?: 1
+                val name = (msg.raw["name"] as? JsonPrimitive)?.contentOrNull?.replace(Regex("[^\\w.-]"), "_") ?: "openremotetrx-reseau.zip"
+                if (part + 1 < parts && part < 99) {
+                    netExport = name to current.second
+                    send(now, Command.NetExport(part + 1))
+                } else {
+                    netExport = null
+                    netStatus = Tr.t("rigsession.net_export_ready", "name" to name)
+                    onNetExport?.invoke(name, current.second.toByteArray())
+                }
+            }
+        }
+    }
+
+    private fun afterState() {
+        // CW armée : l'émission est celle de la tonalité recréée par la station, le micro reste FERMÉ ; la fin de
+        // l'armement vient TOUJOURS de la station (cw_state « idle », pour toute coupure) ou de la perte de la liaison
+        link.setMicOpen(mineTx() && !cw.active)                 // micro ouvert seulement en TX confirmé de ce téléphone
+    }
+
+    // ------------------------------------------------------------------ manipulation CW (étape 413)
+
+    /** L'onglet CW a besoin d'un rappel fin (quelques ms) : armement en cours ou armé. */
+    val cwActive: Boolean get() = cw.active
+
+    /** Prochain instant (ms) où le manipulateur iambique change de lui-même, pour régler le rappel fin. */
+    val cwNextEventAt: Double? get() = cw.nextEventAt
+
+    fun cwSettings(now: Long, settings: CwSettings) {
+        cw.settings = settings
+        publish(now)
+    }
+
+    /** « Armer CW » : prise d'émission normale demandée à la station (mêmes refus que le PTT) ; battements dès la demande. */
+    fun cwArm(now: Long, net: String? = null) {
+        if (!connected || listener || !protocolOk || !cw.ui.offered || cw.active) return
+        if (!arming.armed) {                                     // même double sécurité que le PTT (décision du 2026-11-26)
+            cw.forget(Tr.t("cw.arm_first"))
+            log(Tr.t("cw.arm_first"), LogLevel.WARN)
+            publish(now)
+            return
+        }
+        val ptt = state?.ptt
+        if (ptt != null && ptt.state != "RX") {
+            log(Tr.t("rigsession.tx_busy", "owner" to (ptt.owner ?: "?")), LogLevel.WARN)
+            publish(now)
+            return
+        }
+        val s = cw.settings
+        cw.requestArm()
+        heartbeat.onToggleSent(now)
+        send(now, com.rfdiy.openremotetrxlan.protocol.Command.CwArm(
+            wpm = s.wpm, toneHz = s.toneHz, align = s.align, keyInterface = s.keyInterface.wire, net = net))
+        publish(now)
+    }
+
+    /** « Désarmer », « Quitter » l'onglet, mode conduite : fermeture adoucie puis réception, côté station. */
+    fun cwDisarm(now: Long) {
+        if (!cw.active) return
+        cw.forget(Tr.t("cw.disarmed"))
+        if (connected) send(now, com.rfdiy.openremotetrxlan.protocol.Command.CwDisarm)
+        publish(now)
+    }
+
+    /** Appui ou relâchement d'une palette à l'instant `at` (ms, même horloge que `now`). */
+    fun cwPress(now: Long, at: Double, paddle: Paddle, pressed: Boolean) {
+        if (!connected) return
+        for (p in cw.press(at, paddle, pressed)) link.sendCw(p.text)
+        publish(now)
+    }
+
+    /** Rappel fin pendant l'armement : éléments iambiques, paquets de 20 ms et de silence. */
+    fun cwPoll(now: Long, at: Double = now.toDouble()) {
+        if (!connected || !cw.armed) return
+        val before = cw.ui
+        for (p in cw.poll(at)) link.sendCw(p.text)
+        if (cw.ui != before) publish(now)
+    }
+
+    // ------------------------------------------------------------------ allumage et extinction du poste (lot P3)
+
+    private fun powerAfterState(now: Long, msg: State) {
+        if (!powerOnConnect) return
+        powerOnConnect = false                                   // une fois par connexion demandée
+        if (powerOffered && msg.rig.power == "off" && powerRun == null) powerOn(now, "connect")
+    }
+
+    private fun onPowerProgress(msg: PowerProgress) {
+        if (msg.step.isEmpty()) return
+        val run = powerRun ?: PowerRun()
+        powerRun = run.copy(steps = run.steps + (msg.step to PowerStep(msg.status, msg.detail, msg.ort, msg.remainingS)))
+    }
+
+    private fun onPowerResult(cmd: String, msg: Result) {
+        fun text(key: String) = (msg.raw[key] as? JsonPrimitive)?.contentOrNull.orEmpty()
+        if (cmd == "power_off") {
+            if (msg.ok) {
+                powerOffNotice = ""
+                log(Tr.t("rigsession.power_off_done"), LogLevel.INFO)
+            } else {
+                powerOffNotice = refusalOf(msg)
+                log(Tr.t("rigsession.power_off_refused", "detail" to powerOffNotice), LogLevel.WARN)
+            }
+            return
+        }
+        val run = powerRun ?: return
+        if (msg.ok) {
+            val done = if (text("result") == "already_on") Tr.t("rigsession.power_already_on")
+                       else Tr.t("rigsession.power_on_done", "rig" to text("rig").take(120))
+            powerRun = run.copy(status = "done", done = done)
+            log(done, LogLevel.INFO)
+        } else {
+            val ort = text("ort")
+            val detail = if (msg.detail.isNotEmpty() && msg.reason != "power_busy")
+                msg.detail.take(300) + (if (ort.isNotEmpty()) " [${ort.take(12)}]" else "") else refusalOf(msg)
+            val step = text("step")
+            var steps = run.steps
+            if (step.isNotEmpty() && steps[step]?.status != "error") steps = steps + (step to PowerStep("error", msg.detail, ort))
+            val failed = Tr.t("rigsession.power_on_failed", "detail" to detail)
+            powerRun = run.copy(status = "error", error = failed, steps = steps)
+            log(failed, LogLevel.BAD)
+        }
+    }
+
+    /** Allume le poste (opérateur, fonction « power ») ; `how` = "connect" (connexion demandée) ou "button". */
+    fun powerOn(now: Long, how: String = "button") {
+        if (!connected || !powerOffered || powerRun?.status == "running") return
+        powerRun = PowerRun(how = if (how == "connect") "connect" else "button")
+        send(now, Command.PowerOn(powerRun!!.how))
+        publish(now)
+    }
+
+    /** Arrêt du poste à distance, CONFIRMÉ par l'opérateur (STOP maintenu 3 s puis confirmation). */
+    fun powerOff(now: Long) {
+        if (!connected || !powerOffered) return
+        powerOffNotice = ""
+        send(now, Command.PowerOff)
+        publish(now)
+    }
+
+    /** « Masquer » pendant l'allumage (il continue) ; « Continuer sans le poste » ou fermeture après la fin. */
+    fun powerHide(now: Long) {
+        val run = powerRun ?: return
+        powerRun = if (run.status == "running") run.copy(hidden = true) else null
+        publish(now)
+    }
+
+    /** Refus de l'arrêt lu par sa fenêtre : effacé à la fermeture. */
+    fun clearPowerOffNotice(now: Long) {
+        if (powerOffNotice.isEmpty()) return
+        powerOffNotice = ""
+        publish(now)
+    }
+
+    // ------------------------------------------------------------------ minuterie (toutes les 400 ms)
+
+    fun tick(now: Long, online: Boolean) {
+        if (friendsOffered && friendsWatching && connected && now - friendsAskedAt >= Friends.REFRESH_MS) friendsAsk(now)
+        if (monitoringOffered && monitoringWatching && connected && now - monitoringAskedAt >= Monitoring.REFRESH_MS) monitoringAsk(now)
+        val r = reconnect
+        if (r != null && netOffered && net.reportDue(now)) {          // résumés hors ligne, remis au retour
+            val radioNow = radio()
+            net.offline(now, wall(), radioNow?.netType ?: netType(), radioNow)
+        }
+        if (r != null && !attemptActive) {
+            if (r.expired(now)) {
+                giveUp(now, Tr.t("rigsession.giveup_timeout", "seconds" to r.windowS))
+                publish(now)
+                return
+            }
+            if (now - lastReconnectAlert >= LINK_ALERT_REPEAT_MS) {
+                lastReconnectAlert = now
+                link.alert(LinkAlert.LOST)                       // rappel : la liaison n'est toujours pas revenue
+            }
+            if (r.due(now, online)) {
+                r.attemptStarted()
+                attemptActive = true
+                link.startAttempt()
+            }
+        }
+        val deadline = helloDeadline
+        if (attemptActive && deadline != null && now > deadline) {
+            attemptFailed(now, "no_hello")
+            return
+        }
+        if (connected) {
+            val mine = mineActive()
+            when (watch.check(now, mine)) {
+                LinkVerdict.STALE -> { onLinkClosed(now, "silence"); return }
+                LinkVerdict.TX_SILENCE -> {
+                    silenceAlerted = true
+                    log(Tr.t("rigsession.tx_silence"), LogLevel.BAD)
+                    link.alert(LinkAlert.LOST)
+                }
+                LinkVerdict.OK -> Unit
+            }
+            if (!listener && heartbeat.shouldBeat(now, mine)) link.send(Command.Heartbeat.encode())
+            if (netOffered) {                                     // sonde réseau : mesure seulement, jamais l'émission
+                net.ping(now, wall())?.let { (seq, t, w) -> link.send(Command.NetPing(seq, t, w).encode()) }
+                if (net.reportDue(now)) {
+                    val r = radio()
+                    net.report(now, wall(), r?.netType ?: netType(), null, true, r)?.let { link.send(Command.NetReport(it).encode()) }
+                }
+            }
+            if (now - lastPing >= PING_EVERY_MS) {
+                lastPing = now
+                send(now, Command.GetState)
+            }
+            val expired = pending.filterValues {
+                now - it.sentAt > if (it.cmd == "power_on") POWER_ON_TIMEOUT_MS else COMMAND_TIMEOUT_MS
+            }
+            for ((id, entry) in expired) {
+                pending.remove(id)
+                if (entry.cmd != "get_state") log(Tr.t("rigsession.no_response", "cmd" to entry.cmd), LogLevel.WARN)
+                if (entry.cmd == "power_on") powerRun = powerRun?.copy(status = "error",
+                    error = Tr.t("rigsession.power_on_no_response"))
+            }
+        }
+        publish(now)
+    }
+
+    // ------------------------------------------------------------------ actions de l'utilisateur
+
+    fun setArmed(now: Long, on: Boolean) {
+        if (on && connected && !listener) arming.arm() else arming.disarm()
+        if (!arming.armed && cw.active) cwDisarm(now)            // « Émission autorisée » retirée : la CW armée se désarme
+        publish(now)
+    }
+
+    /** Appui sur PTT (toggle) : prise d'émission si armé et libre, fin de SON émission sinon. */
+    fun pressPtt(now: Long) {
+        if (!connected) return
+        if (listener) {                                          // visiteur : réception seule, aucune émission
+            send(now, Command.Toggle)                            // refusé (et dit) avant de partir
+            publish(now)
+            return
+        }
+        val mine = mineActive()
+        val ptt = state?.ptt
+        when {
+            !protocolOk -> log(Tr.t("rigsession.protocol_unknown_tx"), LogLevel.WARN)
+            !mine && !arming.armed -> log(Tr.t("rigsession.arm_first"), LogLevel.WARN)
+            !mine && ptt != null && ptt.state != "RX" -> log(Tr.t("rigsession.tx_busy", "owner" to (ptt.owner ?: "?")), LogLevel.WARN)
+            else -> {
+                heartbeat.onToggleSent(now)                      // battements dès la demande, avant la confirmation
+                send(now, Command.Toggle)
+            }
+        }
+        publish(now)
+    }
+
+    /** STOP : toujours envoyé, armé ou non, quelle que soit la version du protocole. */
+    fun stop(now: Long, why: String? = null) {
+        if (!connected) return
+        why?.let { log(it, LogLevel.WARN) }
+        send(now, Command.Stop)
+        heartbeat.cancelGrace()
+        publish(now)
+    }
+
+    /** « Reprendre la main » après une action sur le poste ; la station refuse pendant une émission locale. */
+    /** Ligne du journal venue de la couche Android (bouton du casque, routage audio) : utile aux essais. */
+    fun note(now: Long, text: String, warn: Boolean = false) {
+        log(text, if (warn) LogLevel.WARN else LogLevel.INFO)
+        publish(now)
+    }
+
+    fun releaseLocal(now: Long) {
+        if (!connected) return
+        send(now, Command.LocalRelease)
+        publish(now)
+    }
+
+    /** La station connaît-elle `set_lang` (langue changée sans se reconnecter, station 0.243.0+) ? */
+    val stationSetsLang: Boolean get() = connected && hello?.offers("set_lang") == true
+
+    /**
+     * Langue choisie dans Réglages > Langue : annoncée tout de suite à une station qui connaît `set_lang` (ses refus,
+     * coupures et messages suivent sans reconnexion) ; une station plus ancienne la reçoit à la connexion suivante.
+     * Vrai si la commande est partie.
+     */
+    fun setLang(now: Long, lang: String): Boolean {
+        if (!stationSetsLang) return false
+        send(now, Command.SetLang(lang))
+        return true
+    }
+
+    /** « Signaler un problème » : texte complet, montré AVANT l'envoi (même format que la page). */
+    fun problemReport(now: Long, description: String, device: String, screen: String): String =
+        ProblemReport.format(ProblemReport.Input(now, description, hello, state, connected, device, screen, rttMs, log.toList()))
+
+    /** Envoi du texte RELU par l'utilisateur ; la station le range et le joint au rapport de dépannage (menu 6.3). */
+    fun sendProblemReport(now: Long, text: String) {
+        if (!connected || hello?.offers("bug_report") != true) return
+        send(now, Command.BugReport(text.take(ProblemReport.MAX_CHARS)))
+        publish(now)
+    }
+
+    // ------------------------------------------------------------------ réglages du poste (la station valide tout)
+
+    fun setFrequency(now: Long, hz: Long) = control(now, Command.SetFrequency(hz.coerceIn(Radio.MIN_HZ, Radio.MAX_HZ)))
+
+    fun setMode(now: Long, mode: String) = control(now, Command.SetMode(mode))
+
+    fun recallMemory(now: Long, id: String) = control(now, Command.MemoryRecall(id))
+
+    /** Bande : dernière fréquence et dernier mode utilisés, sinon le point de départ ; mode données si l'émission l'exige. */
+    fun selectBand(now: Long, key: String) {
+        val h = hello ?: return
+        val (hz, mode) = Radio.bandTarget(bands.spots, key, h.txModes, h.capabilities?.modes.orEmpty()) ?: return
+        val commands = buildList {                                  // comme la page : le mode d'abord, puis la fréquence
+            if (mode != null && mode != state?.rig?.mode) add(Command.SetMode(mode))
+            add(Command.SetFrequency(hz))
+        }
+        control(now, *commands.toTypedArray())
+    }
+
+    /** Vue du spectre HF ouverte (`on`) ou fermée : abonnement aux balayages, gardé pour les reconnexions. */
+    fun watchSpectrum(now: Long, on: Boolean) {
+        spectrumWanted = on
+        spotBook.clear()                                             // la station rejoue les spots à l'ouverture (page : idem)
+        if (connected && protocolOk && hello?.spectrum != null) send(now, Command.SpectrumWatch(on))
+        publish(now)
+    }
+
+    /** Réglage du spectre du poste : `mode`, `span`, `ref`, `speed`, `filter` (refusé hors réception, comme la page). */
+    fun spectrumSet(now: Long, name: String, value: JsonPrimitive) = control(now, Command.SpectrumSet(name, value))
+
+    /** Fenêtre FIL ouverte (Icom) : la station relit les largeurs des trois préréglages (étape 395). */
+    fun readFilterWidths(now: Long) {
+        if (Controls.filterPreset(state) != null) control(now, Command.SpectrumSet("filter_widths", kotlinx.serialization.json.JsonNull))
+    }
+
+    /** Largeur choisie dans la fenêtre FIL : préréglage `filter` (Icom, port B) ou palier le plus proche (paliers imposés). */
+    fun setFilterWidth(now: Long, filter: Int?, hz: Int) {
+        val rig = state?.rig ?: return
+        if (Controls.filterPreset(state) != null && filter != null) {
+            control(now, Command.SpectrumSet("filter_width", kotlinx.serialization.json.buildJsonObject {
+                put("filter", JsonPrimitive(filter)); put("hz", JsonPrimitive(hz))
+            }))
+            return
+        }
+        val steps = Filters.steps(hello?.rigSpec, rig.mode) ?: return
+        control(now, Command.SetMode(rig.mode!!, Filters.nearest(steps, hz)))
+    }
+
+    /** QSY sur un spot : son mode (adapté à ce poste, mode données si l'émission l'exige) puis sa fréquence. */
+    fun qsySpot(now: Long, id: Long) {
+        val spot = spotBook.get(id) ?: return
+        val h = hello ?: return
+        val (hz, mode) = Spots.qsyTarget(spot) { Radio.adaptMode(it, h.txModes, h.capabilities?.modes.orEmpty()) }
+        val commands = buildList {
+            if (mode != null && mode != state?.rig?.mode) add(Command.SetMode(mode))
+            add(Command.SetFrequency(hz))
+        }
+        control(now, *commands.toTypedArray())
+    }
+
+    /** Décalage du clarifieur (RIT ou XIT = ΔTX), arrondi à 10 Hz ; refusé pendant l'émission. */
+    /**
+     * Bips de fin (réglage commun de la station) : `roger_enabled`, `link_lost_enabled`, `roger_tone`, `roger_pattern`.
+     * La station répond par le message `beeps` diffusé à tous.
+     */
+    fun setBeeps(now: Long, changes: Map<String, JsonPrimitive>) {
+        if (!connected || !protocolOk || hello?.beeps == null || changes.isEmpty()) return
+        send(now, Command.BeepsSet(changes))
+        publish(now)
+    }
+
+    /** Appel reçu (veille -> ouvert) : noté au journal et bip discret (le son de la station revient). */
+    private fun onSelcall(status: SelcallStatus?) {
+        val before = selcall
+        selcall = status ?: return
+        if (before?.state == SelcallStatus.STANDBY && status.open) {
+            val c = status.lastCall
+            val code = c?.code ?: status.code
+            log(c?.let {
+                val offset = (if (it.deltaHz > 0) "+" else "") + it.deltaHz
+                Tr.t("rigsession.selcall_call_detail", "code" to code, "offset" to offset, "snr" to it.snrDb)
+            } ?: Tr.t("rigsession.selcall_call", "code" to code), LogLevel.INFO)
+            link.alert(LinkAlert.SELCALL_CALL)
+        }
+    }
+
+    /** SELCALL de la station : n'agit que sur le son reçu (jamais sur l'émission) ; permis même pendant une émission. */
+    private fun selcallCommand(now: Long, command: Command) {
+        if (!connected || !protocolOk || hello?.offers("selcall") != true) return
+        send(now, command)
+        publish(now)
+    }
+
+    fun selcallActivate(now: Long, code: String) {
+        if (!SelcallTones.validCode(code)) {
+            log(Tr.t("rigsession.selcall_code_invalid"), LogLevel.WARN)
+            publish(now)
+            return
+        }
+        selcallCommand(now, Command.SelcallActivate(code))
+    }
+
+    fun selcallRearm(now: Long) = selcallCommand(now, Command.SelcallRearm)
+
+    fun selcallDeactivate(now: Long) = selcallCommand(now, Command.SelcallDeactivate)
+
+    fun selcallOptions(now: Long, filterMode: String? = null, attenuationDb: Int? = null, sendOnTxEnd: Boolean? = null,
+                       txLevelDbfs: Double? = null) =
+        selcallCommand(now, Command.SelcallOptions(filterMode, attenuationDb, sendOnTxEnd, txLevelDbfs))
+
+    /** Réglage automatique du niveau de la trame d'après l'ALC : une ÉMISSION (mêmes conditions que l'appel manuel). */
+    fun selcallCalibrate(now: Long) = selcallTransmit(now, "selcall_calibrate", Command.SelcallCalibrate)
+
+    /**
+     * Appel SELCALL manuel : c'est une ÉMISSION de ce téléphone, mêmes conditions que le PTT (« Émission autorisée »,
+     * personne d'autre en émission) ; battements dès la demande. Annuler = `stop`.
+     */
+    fun selcallSend(now: Long) = selcallTransmit(now, "selcall_send", Command.SelcallSend)
+
+    private fun selcallTransmit(now: Long, feature: String, command: Command) {
+        if (!connected || hello?.offers("selcall") != true) return
+        if (hello?.offers(feature) != true) {
+            log(Tr.t("rigsession.selcall_update_station"), LogLevel.WARN)
+            publish(now)
+            return
+        }
+        val ptt = state?.ptt
+        when {
+            !protocolOk -> log(Tr.t("rigsession.protocol_unknown_tx"), LogLevel.WARN)
+            !arming.armed -> log(Tr.t("rigsession.selcall_arm_first"), LogLevel.WARN)
+            ptt != null && ptt.state != "RX" -> log(Tr.t("rigsession.selcall_tx_busy", "owner" to (ptt.owner ?: "?")), LogLevel.WARN)
+            command == Command.SelcallSend && selcall?.disabled != false -> log(Tr.t("rigsession.selcall_not_armed"), LogLevel.WARN)
+            else -> {
+                heartbeat.onToggleSent(now)
+                send(now, command)
+            }
+        }
+        publish(now)
+    }
+
+    fun setOffset(now: Long, name: String, hz: Int) = control(now, Command.SetOffset(name, Math.round(hz / 10.0).toInt() * 10))
+
+    /** Squelch du poste, 0 (ouvert) à 1. */
+    fun setSquelch(now: Long, value: Double) = control(now, Command.SetSquelch(value.coerceIn(0.0, 1.0)))
+
+    /** Niveau d'une fonction (NR, NB) : la station vérifie la plage déclarée par le poste. */
+    fun setLevel(now: Long, name: String, value: Double) = control(now, Command.SetLevel(name, value))
+
+    /**
+     * Mémoire partagée de la station : création (`id` null) ou modification. Ne touche pas au poste : permis aussi
+     * pendant une émission (comme la page). La station renvoie la liste à jour (message `memories`).
+     */
+    fun saveMemory(now: Long, name: String, hz: Long, mode: String, favorite: Boolean, id: String? = null) =
+        memoryCommand(now, Command.MemorySave(name.trim().take(MEMORY_NAME_MAX), hz, mode, favorite, id))
+
+    fun deleteMemory(now: Long, id: String) = memoryCommand(now, Command.MemoryDelete(id))
+
+    private fun memoryCommand(now: Long, command: Command) {
+        if (!connected) return
+        if (!protocolOk) log(Tr.t("rigsession.protocol_unknown_memories"), LogLevel.WARN) else send(now, command)
+        publish(now)
+    }
+
+    /** Bouton d'une fonction du poste (Controls.chips) : NR, NB, P.AMP, ATT, NOTCH, IP+, AGC, COMP, FIL, TUNER, PWR. */
+    fun pressControl(now: Long, key: String) {
+        val commands = Controls.press(key, hello, state)
+        if (commands.isNotEmpty()) control(now, *commands.toTypedArray())
+    }
+
+    /**
+     * Réglage du poste : jamais pendant une émission (page : « tx_active » ; la station refuse aussi), ni avec un
+     * protocole inconnu. Plusieurs commandes partent dans l'ordre (canal ordonné).
+     */
+    private fun control(now: Long, vararg commands: Command) {
+        if (!connected) return
+        when {
+            !protocolOk -> log(Tr.t("rigsession.protocol_unknown_settings"), LogLevel.WARN)
+            (state?.ptt?.state ?: "RX") != "RX" -> log(Texts.refusal("tx_active"), LogLevel.WARN)
+            else -> for (command in commands) send(now, command)
+        }
+        publish(now)
+    }
+
+    // ------------------------------------------------------------------ interne
+
+    // ------------------------------------------------------------------ présence de groupe « Amis » (opérateurs)
+
+    private fun friendsAsk(now: Long) {
+        friendsAskedAt = now
+        send(now, Command.Friends("view"))
+    }
+
+    /** L'interface montre (ou ne montre plus) les amis : vue relue toutes les 30 s tant qu'elle est visible. */
+    fun friendsWatch(now: Long, on: Boolean) {
+        val was = friendsWatching
+        friendsWatching = on
+        if (on && !was && friendsOffered && connected) friendsAsk(now)
+    }
+
+    fun friendsRefresh(now: Long) {
+        if (friendsOffered && connected) friendsAsk(now)
+        publish(now)
+    }
+
+    /** Action de l'opérateur (create, invite, leave, share, pseudo, shack_for…) ; vue relue après un succès. */
+    fun friendsAction(now: Long, action: String, args: JsonObject = JsonObject(emptyMap())) {
+        if (!friendsOffered || !connected) return
+        friendsNotice = ""
+        if (action == "invite") friendsInviteGroup = (args["g"] as? JsonPrimitive)?.contentOrNull.orEmpty()
+        send(now, Command.Friends(action, args))
+        publish(now)
+    }
+
+    /** Rejoindre avec une invitation, APRÈS le consentement ; `level` : partage choisi pour ce groupe. */
+    fun friendsJoin(now: Long, url: String, name: String, level: String) {
+        friendsJoinLevel = level
+        friendsAction(now, "join", JsonObject(mapOf("url" to JsonPrimitive(url), "name" to JsonPrimitive(name))))
+    }
+
+    fun friendsDismiss(now: Long) {
+        friendsStats = null; friendsInvite = null; friendsNotice = ""
+        publish(now)
+    }
+
+    /**
+     * QSY vers un ami, APRÈS confirmation de l'opérateur : jamais pendant l'émission ; la station retient d'abord la
+     * fréquence et le mode actuels (« Retour »), puis mode et fréquence partent comme pour un spot. Jamais d'émission.
+     */
+    fun friendsQsy(now: Long, hz: Long, mode: String) {
+        if (!friendsOffered || !connected) return
+        if ((state?.ptt?.state ?: "RX") != "RX") {
+            log(Texts.refusal("tx_active"), LogLevel.WARN)
+            publish(now)
+            return
+        }
+        friendsTarget = hz to mode
+        send(now, Command.Friends("qsy_mark"))
+        publish(now)
+    }
+
+    /** « Retour » : fréquence et mode d'avant le premier QSY vers un ami (rendus une fois par la station). */
+    fun friendsBack(now: Long) {
+        if (!friendsOffered || !connected) return
+        if ((state?.ptt?.state ?: "RX") != "RX") {
+            log(Texts.refusal("tx_active"), LogLevel.WARN)
+            publish(now)
+            return
+        }
+        send(now, Command.Friends("qsy_back"))
+        publish(now)
+    }
+
+    private fun qsyTo(now: Long, hz: Long, mode: String?) {
+        control(now, *buildList {
+            if (!mode.isNullOrEmpty() && mode != state?.rig?.mode) add(Command.SetMode(mode))
+            add(Command.SetFrequency(hz))
+        }.toTypedArray())
+    }
+
+    private fun onFriendsResult(now: Long, action: String, msg: Result) {
+        val data = msg.raw["data"] as? JsonObject
+        if (!msg.ok) {
+            if (action == "qsy_mark") friendsTarget?.let { (hz, mode) -> friendsTarget = null; qsyTo(now, hz, mode) }   // sans point de retour
+            if (action == "view" && msg.reason == "timeout") return
+            friendsNotice = refusalOf(msg)
+            log(Tr.t("rigsession.friends_refused", "detail" to friendsNotice), LogLevel.WARN)
+            return
+        }
+        when (action) {
+            "view" -> { friendsData = data; friendsAt = wall() }
+            "qsy_mark" -> {
+                (data?.get("back") as? JsonObject)?.let { friendsBackPoint = it }
+                friendsTarget?.let { (hz, mode) -> friendsTarget = null; qsyTo(now, hz, mode) }
+            }
+            "qsy_back" -> {
+                val back = data?.get("back") as? JsonObject
+                friendsBackPoint = null
+                val hz = (back?.get("freq") as? JsonPrimitive)?.longOrNull
+                if (hz == null) log(Texts.refusal("no_back"), LogLevel.WARN)
+                else qsyTo(now, hz, (back["mode"] as? JsonPrimitive)?.contentOrNull)
+            }
+            "stats" -> {
+                val g = (data?.get("g") as? JsonPrimitive)?.contentOrNull
+                val s = data?.get("stats") as? JsonObject
+                if (g != null && s != null) friendsStats = g to s
+            }
+            "invite" -> {
+                val url = (data?.get("url") as? JsonPrimitive)?.contentOrNull
+                if (url != null) friendsInvite = friendsInviteGroup to url
+                friendsAsk(now)
+            }
+            "join" -> {
+                val g = (data?.get("g") as? JsonPrimitive)?.contentOrNull
+                val level = friendsJoinLevel
+                friendsJoinLevel = null
+                if (g != null && level != null && level != "o") {
+                    send(now, Command.Friends("share", JsonObject(mapOf("g" to JsonPrimitive(g), "level" to JsonPrimitive(level)))))
+                }
+                friendsNotice = Tr.t("rigsession.friends_join_sent")
+                friendsAsk(now)
+            }
+            else -> friendsAsk(now)                                     // action réussie : vue relue
+        }
+    }
+
+    // ------------------------------------------------------------------ monitoring inter-stations (opérateurs)
+
+    /** Texte d'un refus, avec le code du catalogue joint par la station (« [ORT-5116] », station 0.163.0+). */
+    private fun refusalOf(msg: Result): String =
+        Texts.withCode(Texts.refusal(msg.reason, msg.detail), (msg.raw["ort"] as? JsonPrimitive)?.contentOrNull)
+
+    // ------------------------------------------------------------------ diffusion en direct (opérateurs)
+    private fun diffusionOk() = diffusionOffered && connected && protocolOk && !listener
+
+    /** Lancer une diffusion (arguments de [Diffusions.startArgs]) ; avertissement au premier lancement (`confirm`). */
+    fun diffusionStart(now: Long, args: JsonObject) {
+        if (!diffusionOk()) return
+        diffusionStartArgs = args
+        diffusionNotice = ""
+        send(now, Command.Diffusion("start", args), "start")
+        publish(now)
+    }
+
+    /** Même chose depuis le formulaire de l'écran (vérifié par [Diffusions.startArgs] ; rien n'est envoyé s'il est faux). */
+    fun diffusionStart(now: Long, form: Diffusions.Form) {
+        Diffusions.startArgs(form).first?.let { diffusionStart(now, it) }
+    }
+
+    /** Réponse à l'avertissement de responsabilité : oui = même lancement avec `confirm`, non = rien n'est lancé. */
+    fun diffusionConfirm(now: Long, yes: Boolean) {
+        val args = diffusionStartArgs
+        diffusionStartArgs = null
+        diffusionConfirm = false
+        if (yes && args != null && diffusionOk()) {
+            send(now, Command.Diffusion("start", JsonObject(args + ("confirm" to JsonPrimitive(true)))), "start")
+        } else {
+            diffusionNotice = Tr.t("rigsession.diffusion_not_started")
+            diffusionNoticeBad = false
+        }
+        publish(now)
+    }
+
+    fun diffusionStop(now: Long) {
+        if (!diffusionOk()) return
+        send(now, Command.Diffusion("stop"), "stop")
+    }
+
+    /** Identifiant et mot de passe des auditeurs (réponse seulement, jamais dans state). */
+    fun diffusionReveal(now: Long) {
+        if (!diffusionOk()) return
+        send(now, Command.Diffusion("reveal"), "reveal")
+    }
+
+    /** Nouveau mot de passe des auditeurs (ceux qui écoutent ne sont pas coupés). */
+    fun diffusionNewPassword(now: Long) {
+        if (!diffusionOk()) return
+        send(now, Command.Diffusion("listener", JsonObject(mapOf("generate" to JsonPrimitive(true)))), "listener")
+    }
+
+    /** La fenêtre se ferme : le mot de passe révélé n'est plus gardé. */
+    fun diffusionForget(now: Long) {
+        if (diffusionPassword == null && diffusionNotice.isEmpty()) return
+        diffusionPassword = null; diffusionNotice = ""
+        publish(now)
+    }
+
+    private fun onDiffusionResult(action: String, msg: Result) {
+        if (!msg.ok) {
+            if (action == "start" && msg.reason == "diffusion_confirm_required") {   // la fenêtre pose la question
+                diffusionNotice = ""
+                diffusionConfirm = true
+                return
+            }
+            diffusionStartArgs = null
+            diffusionNotice = refusalOf(msg); diffusionNoticeBad = true
+            log(Tr.t("rigsession.diffusion_refused", "detail" to diffusionNotice), LogLevel.WARN)
+            return
+        }
+        diffusionStartArgs = null
+        diffusionNoticeBad = false
+        val data = msg.raw["data"] as? JsonObject
+        when (action) {
+            "start" -> { diffusionNotice = Tr.t("rigsession.diffusion_started"); log(diffusionNotice, LogLevel.INFO) }
+            "stop" -> { diffusionNotice = Tr.t("rigsession.diffusion_stopped"); log(diffusionNotice, LogLevel.INFO) }
+            "reveal", "listener" -> {
+                diffusionUser = (data?.get("listener_user") as? JsonPrimitive)?.contentOrNull?.take(64)
+                diffusionPassword = (data?.get("listener_password") as? JsonPrimitive)?.contentOrNull?.take(64)
+                diffusionNotice = if (action == "listener") Tr.t("rigsession.diffusion_new_password") else ""
+            }
+        }
+    }
+
+    private fun monitoringAsk(now: Long) {
+        monitoringAskedAt = now
+        send(now, Command.Monitoring("view"))
+    }
+
+    /** L'écran du monitoring est ouvert (ou fermé) : vue relue toutes les 15 s tant qu'il l'est. */
+    fun monitoringWatch(now: Long, on: Boolean) {
+        val was = monitoringWatching
+        monitoringWatching = on
+        if (on && !was && monitoringOffered && connected) monitoringAsk(now)
+    }
+
+    fun monitoringRefresh(now: Long) {
+        if (monitoringOffered && connected) monitoringAsk(now)
+        publish(now)
+    }
+
+    /** Action de l'opérateur (mêmes actions que le menu 6.5) ; vue relue après un succès. Jamais vers le poste. */
+    fun monitoringAction(now: Long, action: String, args: JsonObject = JsonObject(emptyMap())) {
+        if (!monitoringOffered || !connected) return
+        monitoringNotice = ""
+        send(now, Command.Monitoring(action, args))
+        publish(now)
+    }
+
+    /** Dernier rapport reçu de `peer` : morceaux demandés l'un après l'autre, puis `onMonitoringReport`. */
+    fun monitoringReport(now: Long, peer: String) {
+        if (!monitoringOffered || !connected || monitoringReport != null) return
+        monitoringReport = Triple(peer, "", java.io.ByteArrayOutputStream())
+        monitoringNotice = Tr.t("rigsession.monitoring_report_downloading")
+        send(now, Command.Monitoring("report_part", JsonObject(mapOf("peer" to JsonPrimitive(peer), "part" to JsonPrimitive(0)))))
+        publish(now)
+    }
+
+    fun monitoringDismiss(now: Long) {
+        monitoringCode = null; monitoringJoined = null; monitoringEvents = null; monitoringNotice = ""
+        publish(now)
+    }
+
+    private fun onMonitoringResult(now: Long, action: String, msg: Result) {
+        val data = msg.raw["data"]
+        if (!msg.ok) {
+            if (action == "report_part") monitoringReport = null
+            if (action == "view" && msg.reason == "timeout") return
+            monitoringNotice = refusalOf(msg)
+            log(Tr.t("rigsession.monitoring_refused", "detail" to monitoringNotice), LogLevel.WARN)
+            return
+        }
+        when (action) {
+            "view" -> monitoringData = data as? JsonObject
+            "invite" -> {
+                monitoringCode = ((data as? JsonObject)?.get("code") as? JsonPrimitive)?.contentOrNull
+                monitoringAsk(now)
+            }
+            "join" -> {
+                monitoringJoined = data as? JsonObject
+                monitoringAsk(now)
+            }
+            "received" -> {
+                val list = (data as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { it as? JsonObject }
+                monitoringEvents = monitoringEvents?.first.orEmpty() to list
+            }
+            "report_part" -> {
+                val current = monitoringReport ?: return
+                val part = data as? JsonObject ?: return
+                val chunk = (part["data"] as? JsonPrimitive)?.contentOrNull ?: return
+                current.third.write(java.util.Base64.getUrlDecoder().decode(chunk))
+                val index = (part["part"] as? JsonPrimitive)?.longOrNull ?: 0
+                val parts = (part["parts"] as? JsonPrimitive)?.longOrNull ?: 1
+                val name = (part["name"] as? JsonPrimitive)?.contentOrNull?.replace(Regex("[^\\w.-]"), "_") ?: "rapport.zip"
+                if (index + 1 < parts && index < 99) {
+                    monitoringReport = Triple(current.first, name, current.third)
+                    send(now, Command.Monitoring("report_part", JsonObject(mapOf("peer" to JsonPrimitive(current.first),
+                                                                                  "part" to JsonPrimitive(index + 1)))))
+                } else {
+                    monitoringReport = null
+                    monitoringNotice = Tr.t("rigsession.monitoring_report_received", "name" to name)
+                    onMonitoringReport?.invoke(name, current.third.toByteArray())
+                }
+            }
+            else -> monitoringAsk(now)                                    // action réussie : vue relue
+        }
+    }
+
+    /** Derniers événements reçus de `peer` (station qui aide). */
+    fun monitoringEvents(now: Long, peer: String) {
+        if (!monitoringOffered || !connected) return
+        monitoringEvents = peer to emptyList()
+        send(now, Command.Monitoring("received", JsonObject(mapOf("peer" to JsonPrimitive(peer), "limit" to JsonPrimitive(20)))))
+        publish(now)
+    }
+
+    // ------------------------------------------------------------------ visiteurs (opérateur seulement)
+
+    /** Déconnecter un visiteur (il peut revenir ; pour l'en empêcher : désactiver son compte sur la station). */
+    fun kickListener(now: Long, account: String) {
+        if (!connected) return
+        send(now, Command.ListenerKick(account))
+        publish(now)
+    }
+
+    /** Rouvrir l'écoute suspendue par une surcharge (la station refuse tant qu'elle n'est pas revenue à la normale). */
+    fun reopenListeners(now: Long) {
+        if (!connected) return
+        send(now, Command.ListenersReopen)
+        publish(now)
+    }
+
+    // ---- mesure de TOS (opérateur) : chaque point est une prise d'émission NORMALE de ce téléphone (battements envoyés
+    // comme pour le PTT tant que l'émission est la sienne) ; la station décide de tout et coupe à la moindre anomalie
+    fun swrPlan(now: Long, lowHz: Long, highHz: Long, points: Int, powerPct: Double) {
+        if (!connected || listener || hello?.offers("swr") != true) return
+        send(now, Command.SwrPlan(lowHz, highHz, points, powerPct))
+    }
+
+    fun swrStart(now: Long, lowHz: Long, highHz: Long, points: Int, powerPct: Double) {
+        if (!connected || listener || hello?.offers("swr") != true) return
+        if (!arming.armed) { log(Tr.t("rigsession.swr_arm_first"), LogLevel.WARN); publish(now); return }
+        swr = SwrProgress("preparing", 0, emptyList(), null)
+        send(now, Command.SwrStart(lowHz, highHz, points, powerPct))
+        publish(now)
+    }
+
+    fun swrCancel(now: Long) {
+        if (!connected || listener) return
+        send(now, Command.SwrCancel)
+    }
+
+    fun swrLast(now: Long) {
+        if (!connected || listener || hello?.offers("swr") != true) return
+        send(now, Command.SwrLast)
+    }
+
+    /** Profils d'égaliseur (opérateur) : enregistrer (remplace le même nom) ou supprimer ; la liste revient dans `voiceProfiles`. */
+    fun saveVoiceProfile(now: Long, name: String, settings: JsonObject) {
+        if (!connected || listener || voiceProfiles == null) return
+        send(now, Command.VoiceProfileSave(name.trim(), settings))
+        publish(now)
+    }
+
+    fun deleteVoiceProfile(now: Long, name: String) {
+        if (!connected || listener || voiceProfiles == null) return
+        send(now, Command.VoiceProfileDelete(name))
+        publish(now)
+    }
+
+    private fun parseVoiceProfiles(raw: kotlinx.serialization.json.JsonElement?): List<VoiceProfile>? =
+        (raw as? kotlinx.serialization.json.JsonArray)?.mapNotNull { item ->
+            val obj = item as? JsonObject ?: return@mapNotNull null
+            val name = (obj["name"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null
+            VoiceProfile(name, obj["settings"] as? JsonObject ?: JsonObject(emptyMap()))
+        }
+
+    /** Réveil Wake-on-LAN d'un équipement de la liste, paquet envoyé PAR LA STATION (étape 428) ; résultat dans `wolNotice`. */
+    fun wolWake(now: Long, mac: String) {
+        val devices = wolDevices ?: return
+        if (!connected || listener || devices.none { it.mac == mac }) return
+        wolNotice = ""; wolNoticeBad = false
+        send(now, Command.WolWake(mac))
+        publish(now)
+    }
+
+    /** État des équipements sondé par la station (fenêtre « Réveiller » ouverte, toutes les 5 s). */
+    fun wolProbe(now: Long) {
+        if (!connected || listener || wolDevices == null) return
+        if (now - wolProbeAt < 4_000) return                     // une sonde à la fois (la station garde 3 s)
+        wolProbeAt = now
+        send(now, Command.WolProbe)
+    }
+
+    /** Arrêt du PC de la station (administrateurs) : la station vérifie tout ; résultat dans `hostShutdownNotice`. */
+    fun hostShutdown(now: Long) {
+        if (!connected || listener || !hostShutdownOffered) return
+        hostShutdownNotice = ""; hostShutdownBad = false
+        send(now, Command.HostShutdown)
+        publish(now)
+    }
+
+    fun clearHostShutdownNotice(now: Long) {
+        hostShutdownNotice = ""; hostShutdownBad = false
+        publish(now)
+    }
+
+    /** Synthèse du matériel de la station (opérateurs) ; la réponse arrive dans `hostSections`. N'agit sur rien. */
+    fun hostInfo(now: Long) {
+        if (!connected || listener) return
+        hostSections = null
+        send(now, Command.HostInfo)
+        publish(now)
+    }
+
+    /** Commutateur « Écoute des visiteurs » ; fermer déconnecte les visiteurs présents. */
+    fun setListenersOpen(now: Long, on: Boolean) {
+        if (!connected) return
+        send(now, Command.ListenersOpen(on))
+        publish(now)
+    }
+
+    // ---- Breizh Audio Box (opérateur, fonction « breizh ») : réglages pris à la PROCHAINE émission, jamais pendant
+    private fun breizhOffered() = connected && protocolOk && !listener && hello?.offers("breizh") == true
+
+    /** Volume retour (−20 à +6 dB, pas de 0,5) et/ou « Direct ». */
+    fun breizhSet(now: Long, returnGainDb: Double? = null, bypass: Boolean? = null) {
+        if (!breizhOffered() || (returnGainDb == null && bypass == null)) return
+        send(now, Command.BreizhSet(returnGainDb?.let { Breizhs.snapGain(it) }, bypass))
+        publish(now)
+    }
+
+    // ---- FreeDV (opérateur, fonction « freedv ») : mode de la station en RÉCEPTION ; la station le refuse en émission
+    fun freedvSet(now: Long, on: Boolean) {
+        if (!connected || !protocolOk || listener || hello?.offers("freedv") != true) return
+        freedvNotice = ""
+        send(now, Command.FreedvSet(on))
+        publish(now)
+    }
+
+    /**
+     * Toucher une ligne de la liste « Activité FreeDV » (OPÉRATEUR) : QSY IMMÉDIAT, sans confirmation (décision de
+     * l'utilisateur) ; USB d'abord si le poste n'est ni en USB ni en PKTUSB, puis la fréquence (comme client.freedvQsy).
+     * Refusé pendant l'émission, ici et par la station ; un refus s'affiche dans la fenêtre FreeDV.
+     */
+    fun freedvActivityQsy(now: Long, hz: Long) {
+        if (!connected || listener || freedvActivity == null || hz <= 0) return
+        if (!protocolOk) { control(now); return }
+        if ((state?.ptt?.state ?: "RX") != "RX") {
+            freedvActivityNotice = Texts.refusal("tx_active")
+            log(freedvActivityNotice, LogLevel.WARN)
+            publish(now)
+            return
+        }
+        freedvActivityNotice = ""
+        fdvaTargetText = FreeDvActivities.freqText(hz)
+        FreeDvActivities.qsyMode(state?.rig?.mode)?.let { send(now, Command.SetMode(it, 0), FDVA_TAG) }
+        send(now, Command.SetFrequency(hz), FDVA_TAG)
+        publish(now)
+    }
+
+    fun breizhReactivate(now: Long) {
+        if (!breizhOffered()) return
+        send(now, Command.BreizhReactivate)
+    }
+
+    // ---- sonde de qualité réseau (fonction « netprobe ») : mesure et affiche, n'agit jamais sur l'émission
+    private fun netOperator() = connected && protocolOk && !listener && netOffered
+
+    /** La couche Android sonde /health toutes les 5 s tant que c'est vrai (connecté ou en reconnexion). */
+    val netProbing: Boolean get() = netOffered && (connected || reconnect != null)
+
+    /** Réponse (ou échec) de GET /health. */
+    fun netHealth(ok: Boolean) { if (netOffered) net.health(ok) }
+
+    fun netStats(now: Long, days: Int = 30) {
+        if (!netOperator()) return
+        netStatus = Tr.t("rigsession.net_reading")
+        send(now, Command.NetStats(days))
+        publish(now)
+    }
+
+    fun netClear(now: Long) { if (netOperator()) { send(now, Command.NetClear); publish(now) } }
+
+    fun netThresholds(now: Long, netType: String, rttWarn: Double, rttAlert: Double, lossWarn: Double, lossAlert: Double) {
+        if (!netOperator() || rttWarn >= rttAlert || lossWarn >= lossAlert) return
+        send(now, Command.NetThresholds(netType, rttWarn, rttAlert, lossWarn, lossAlert))
+    }
+
+    fun netThresholdsReset(now: Long, netType: String) { if (netOperator()) send(now, Command.NetThresholds(netType, reset = true)) }
+
+    fun netVpnIgnore(now: Long, address: String) { if (netOperator()) send(now, Command.NetVpnIgnore(address)) }
+
+    /** Export anonyme : morceaux demandés l'un après l'autre, puis `onNetExport`. */
+    fun netExport(now: Long) {
+        if (!netOperator() || netExport != null) return
+        netExport = "" to java.io.ByteArrayOutputStream()
+        netStatus = Tr.t("rigsession.net_exporting")
+        send(now, Command.NetExport(0))
+        publish(now)
+    }
+
+    fun breizhLog(now: Long) {
+        if (!breizhOffered()) return
+        send(now, Command.BreizhLog)
+    }
+
+    private val listener: Boolean get() = hello?.listener == true
+
+    private fun send(now: Long, command: Command, tag: String? = null) {
+        if (listener && command.name !in Command.LISTENER) {      // visiteur : rien d'autre ne part vers la station
+            if (now - lastForbiddenLog > 2000) {
+                lastForbiddenLog = now
+                log(Texts.refusal("forbidden", ""), LogLevel.WARN)
+            }
+            return
+        }
+        val id = nextId++
+        if (link.send(command.encode(id))) pending[id] = Pending(command.name, now,
+            tag ?: (command as? Command.Friends)?.action ?: (command as? Command.Monitoring)?.action
+                ?: (command as? Command.FreedvSet)?.on?.toString().orEmpty())
+    }
+
+    private fun mineActive(): Boolean {
+        val p = state?.ptt ?: return false
+        val me = hello?.clientId ?: return false
+        return p.state in Protocol.ACTIVE_STATES && p.owner == me
+    }
+
+    private fun mineTx(): Boolean {
+        val p = state?.ptt ?: return false
+        return p.state == "TX" && p.owner != null && p.owner == hello?.clientId
+    }
+
+    private fun giveUp(now: Long, why: String) {
+        teardown()
+        reconnect = null
+        status = LinkStatus.DISCONNECTED
+        log(Tr.t("rigsession.giveup", "why" to why), LogLevel.BAD)
+        link.alert(LinkAlert.FAILED)
+    }
+
+    /** Ferme tout : micro d'abord, puis la liaison ; oublie l'état de la station (rien n'est supposé ensuite). */
+    private fun teardown() {
+        link.setMicOpen(false)
+        if (status != LinkStatus.DISCONNECTED || attemptActive) link.close()
+        attemptActive = false
+        helloDeadline = null
+        heartbeat.onDisconnected()
+        watch.reset()
+        arming.onConnected()
+        silenceAlerted = false
+        bye = null
+        hello = null
+        state = null
+        memories = emptyList()
+        spotBook.clear()
+        clusterHealth = null
+        clusterStatus = null
+        beeps = null
+        recentSpots = emptyList()
+        selcall = null
+        hostSections = null
+        voiceProfiles = null
+        swr = null; swrPlan = null; swrChoices = null; swrLast = null
+        breizhEvents = emptyList()
+        freedvNotice = ""
+        freedvActivity = null; freedvActivityNotice = ""
+        rigNotice = ""; rigNoticeBad = false; rigTotOff = false
+        powerRun = null; powerOffNotice = ""; powerOffered = false
+        wolDevices = null; wolNotice = ""; wolNoticeBad = false; wolStates = null
+        hostShutdownOffered = false; hostShutdownNotice = ""; hostShutdownBad = false
+        cw.forget(""); cw.offered(false)
+        powerOnConnect = false                                    // une reconnexion automatique n'allume jamais le poste
+        protocolOk = true
+        net.stop(wall())                                         // les résumés restent : remis à la reconnexion
+        netStats = null; netExport = null; netStatus = ""
+        pending.clear()
+        rttMs = null
+        status = LinkStatus.DISCONNECTED
+    }
+
+    private fun log(text: String, level: LogLevel) {
+        log.addLast(LogLine(wall(), text, level))
+        while (log.size > MAX_LOG) log.removeFirst()
+    }
+
+    private fun publish(now: Long = -1) {
+        val r = reconnect
+        val next = RigState(
+            status = status,
+            hello = hello,
+            state = state,
+            ptt = state?.let { s -> hello?.let { PttView.of(s.ptt, it.clientId) } },
+            armed = arming.armed,
+            protocolOk = protocolOk,
+            reconnect = r?.let {
+                ReconnectInfo(
+                    remainingS = if (now >= 0) maxOf(0, ((it.deadline - now + 999) / 1000).toInt()) else it.windowS,
+                    attempts = it.attempts, windowS = it.windowS, lastError = lastAttemptError,
+                )
+            },
+            rttMs = rttMs,
+            log = log.toList(),
+            memories = memories,
+            bandSpots = bands.spots,
+            spots = spotBook.all().sortedBy { it.hz },
+            clusterHealth = clusterHealth,
+            clusterStatus = clusterStatus,
+            clusterStatusAtMs = clusterStatusAt,
+            beeps = beeps,
+            recentSpots = recentSpots,
+            selcall = selcall,
+            listener = listener,
+            presence = PresenceUi.of(state?.presence, listener),
+            host = HostHealth.of(state?.host, listener),
+            hostSections = hostSections,
+            voiceProfiles = voiceProfiles,
+            swr = swr, swrPlan = swrPlan, swrChoices = swrChoices, swrLast = swrLast,
+            wol = if (listener) null else wolDevices, wolNotice = wolNotice, wolNoticeBad = wolNoticeBad,
+            wolStates = wolStates, hostShutdownOffered = hostShutdownOffered && !listener,
+            hostShutdownNotice = hostShutdownNotice, hostShutdownBad = hostShutdownBad,
+            breizh = if (listener) null else Breizhs.view(state?.breizh),
+            breizhEvents = if (listener) emptyList() else breizhEvents,
+            net = NetUi.view(state?.net),
+            netStats = netStats, netStatus = netStatus,
+            monitoring = if (monitoringOffered && !listener) MonitoringState(monitoringData, monitoringCode, monitoringJoined,
+                                                                             monitoringEvents, monitoringNotice) else null,
+            diffusion = if (diffusionOffered && !listener) DiffusionState(state?.diffusion, diffusionNotice, diffusionNoticeBad,
+                                                                          diffusionUser ?: state?.diffusion?.listenerUser,
+                                                                          diffusionPassword, diffusionConfirm) else null,
+            friends = if (friendsOffered && !listener) FriendsState(friendsData, friendsAt, friendsBackPoint != null,
+                                                                    friendsStats, friendsInvite, friendsNotice) else null,
+            freedv = if (hello?.offers("freedv") == true) FreeDvs.view(state?.freedv ?: hello?.freedv, wall() / 1000.0) else null,
+            freedvNotice = freedvNotice,
+            freedvActivity = FreeDvActivities.view(freedvActivity, state?.rig?.frequencyHz, wall() / 1000.0),
+            freedvActivityNotice = freedvActivityNotice,
+            rigNotice = rigNotice,
+            rigNoticeBad = rigNoticeBad,
+            rigTotOff = rigTotOff && !listener,
+            powerDialog = if (listener) null else Power.dialog(powerRun),
+            powerBanner = if (connected) Power.banner(state?.rig?.power, hello, powerRun?.status == "running") else null,
+            stopHold = Power.stopHold(hello, state?.rig?.power),
+            powerOffNotice = powerOffNotice,
+            powerCarTitle = if (connected) Power.carTitle(state?.rig?.power, powerRun) else null,
+            cw = if (listener) CwUi() else cw.ui,
+        )
+        if (next != snapshot) {
+            snapshot = next
+            onChange?.invoke(next)
+        }
+    }
+
+    companion object {
+        /** Étiquette des commandes d'un QSY de la liste d'activité FreeDV (refus montré dans la fenêtre FreeDV). */
+        private const val FDVA_TAG = "fdva"
+        const val PING_EVERY_MS = 2000L
+        const val COMMAND_TIMEOUT_MS = 5000L
+        /** Allumage du poste : ports, ordre (20 s), attente (120 s au plus), relecture. */
+        const val POWER_ON_TIMEOUT_MS = 150_000L
+        /** Connexion manuelle : le canal doit s'ouvrir dans ce délai après la réponse de la station. */
+        const val HELLO_TIMEOUT_MS = 15_000L
+        const val LINK_ALERT_REPEAT_MS = 3000L
+        const val MAX_LOG = 60
+        /** Nom d'une mémoire : 40 caractères au plus (station : memories.MAX_NAME). */
+        const val MEMORY_NAME_MAX = 40
+    }
+}
