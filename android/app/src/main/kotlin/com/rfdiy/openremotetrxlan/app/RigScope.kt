@@ -50,7 +50,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import com.rfdiy.openremotetrxlan.logic.BigPtt
-import com.rfdiy.openremotetrxlan.logic.BreizhLevel
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
@@ -76,7 +75,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rfdiy.openremotetrxlan.core.RigHub
-import com.rfdiy.openremotetrxlan.core.VoiceHub
 import com.rfdiy.openremotetrxlan.core.RigUi
 import com.rfdiy.openremotetrxlan.logic.Band
 import com.rfdiy.openremotetrxlan.logic.Controls
@@ -125,18 +123,6 @@ internal class RigScope(
     bandsPrefS: MutableState<String>,
     bandsDialogS: MutableState<Boolean>,
     memoryDialogS: MutableState<MemoryEdit?>,
-    spotsDialogS: MutableState<Boolean>,
-    presenceDialogS: MutableState<Boolean>,
-    selcallDialogS: MutableState<Boolean>,
-    spatialDialogS: MutableState<Boolean>,
-    breizhDialogS: MutableState<Boolean>,
-    freedvDialogS: MutableState<Boolean>,
-    diffusionDialogS: MutableState<Boolean>,
-    hostDialogS: MutableState<Boolean>,
-    reportOpenS: MutableState<Boolean>,
-    swrOpenS: MutableState<Boolean>,
-    netOpenS: MutableState<Boolean>,
-    netDialogS: MutableState<Boolean>,
     miniWfS: MutableState<Boolean>,
     tabS: MutableState<Tab>,
     squelchDragS: MutableState<Float?>,
@@ -157,18 +143,6 @@ internal class RigScope(
     var bandsPref by bandsPrefS
     var bandsDialog by bandsDialogS
     var memoryDialog by memoryDialogS
-    var spotsDialog by spotsDialogS
-    var presenceDialog by presenceDialogS
-    var selcallDialog by selcallDialogS
-    var spatialDialog by spatialDialogS
-    var breizhDialog by breizhDialogS
-    var freedvDialog by freedvDialogS
-    var diffusionDialog by diffusionDialogS
-    var hostDialog by hostDialogS
-    var reportOpen by reportOpenS
-    var swrOpen by swrOpenS
-    var netOpen by netOpenS
-    var netDialog by netDialogS
     var miniWf by miniWfS
     var tab by tabS
     var squelchDrag by squelchDragS

@@ -22,6 +22,16 @@ class Scrutateur(private val modele: ModelePoste, private val commandeur: Comman
         Lecture(intArrayOf(0x1A, 0x05, 0x00, modele.menuTot), 5000, 5000),
         Lecture(intArrayOf(0x1A, 0x05, 0x00, modele.menuDataOffMod), 3000, 3000),
         Lecture(intArrayOf(0x16, 0x46), 3000, 3000),
+        // Affichage : S-mètre en réception, Po / TOS / ALC en émission, réglages de réception.
+        Lecture(intArrayOf(0x15, 0x02), 250, 60_000),
+        Lecture(intArrayOf(0x15, 0x11), 60_000, 300),
+        Lecture(intArrayOf(0x15, 0x12), 60_000, 300),
+        Lecture(intArrayOf(0x15, 0x13), 60_000, 300),
+        Lecture(intArrayOf(0x16, 0x02), 2000, 10_000),
+        Lecture(intArrayOf(0x11), 2000, 10_000),
+        Lecture(intArrayOf(0x16, 0x22), 2000, 10_000),
+        Lecture(intArrayOf(0x16, 0x40), 2000, 10_000),
+        Lecture(intArrayOf(0x14, 0x03), 2000, 10_000),
     )
 
     /** Tout relire au prochain tic (connexion, retour au premier plan). */
@@ -29,7 +39,8 @@ class Scrutateur(private val modele: ModelePoste, private val commandeur: Comman
 
     fun tic(t: Long, enEmission: Boolean) {
         var n = 0
-        for (l in lectures.sortedBy { it.derniere }) {
+        // La lecture de l'état d'émission passe toujours en premier quand elle est due (sécurité).
+        for (l in lectures.sortedWith(compareBy({ it.corps[0] != 0x1C }, { it.derniere }))) {
             if (n >= parTic) break
             val periode = if (enEmission) l.periodeTx else l.periodeRx
             if (t - l.derniere >= periode) {

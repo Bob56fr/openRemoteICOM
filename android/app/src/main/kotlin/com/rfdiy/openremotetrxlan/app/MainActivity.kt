@@ -77,7 +77,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppLang.apply(this)                                       // langue choisie, sinon celle du téléphone
-        com.rfdiy.openremotetrxlan.core.VoiceHub.txScramblerAllowed = BuildConfig.SCRAMBLER   // Google Play : débrouillage seul
         enableEdgeToEdge()
         volumeControlStream = AudioManager.STREAM_MUSIC          // touches de volume = volume de la réception
         val store = AccountStore(this)
@@ -107,13 +106,13 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Image d'accueil à l'ouverture de l'application (comme la page web : `splash.webp`, 2 s, un toucher la passe) ;
+     * Image d'accueil à l'ouverture de l'application (comme la page web : `splash.webp`, 3 s, un toucher la passe) ;
      * pas à chaque rotation de l'écran. Rien n'est bloqué derrière : la connexion se prépare pendant ce temps.
      */
     @Composable
     private fun Splash() {
         var shown by rememberSaveable { mutableStateOf(true) }
-        LaunchedEffect(Unit) { delay(2000); shown = false }
+        LaunchedEffect(Unit) { delay(3000); shown = false }
         AnimatedVisibility(visible = shown, exit = fadeOut()) {
             Box(
                 Modifier.fillMaxSize().background(Page.FOND_ACCUEIL).clickable { shown = false },

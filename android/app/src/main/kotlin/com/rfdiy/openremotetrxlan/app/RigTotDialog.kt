@@ -12,29 +12,37 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.rfdiy.openremotetrxlan.core.RigHub
+import com.rfdiy.openremotetrxlan.logic.Reglage
 import com.rfdiy.openremotetrxlan.logic.Tr
 
-/** TOT du poste lu sur OFF à la connexion (docs/tot-poste-cahier-des-charges.md, lot TP3), comme la page : rappel
- *  seulement, l'émission n'est jamais bloquée. « Quitter » = déconnexion (la station est en réception). Cette fenêtre
- *  vit dans l'écran normal : en mode conduite (écran réduit), elle attend le retour à l'écran du téléphone. */
+/** Réglages du poste à corriger avant d'émettre par le réseau (source de modulation, VOX, TOT ; CAHIER-DES-CHARGES.md
+ *  § 7) : une ligne par écart. « Corriger » les met comme il faut (valeurs d'origine gardées, remises en partant) ;
+ *  « Plus tard » ferme la fenêtre (réception seule). Cette fenêtre vit dans l'écran normal : en mode conduite (écran
+ *  réduit), elle attend le retour à l'écran du téléphone. */
 @Composable
 internal fun RigScope.RigTotDialog() {
-    if (!rig.rigTotOff) return
+    if (rig.reglages.isEmpty()) return
     AlertDialog(
         onDismissRequest = {},                                 // un choix explicite est demandé
-        title = { Text(Tr.t("rigtotdialog.title")) },
+        title = { Text(Tr.t("lan.reglages.titre")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(Tr.t("rigtotdialog.text"))
-                Text(Tr.t("rigtotdialog.how"), style = MaterialTheme.typography.bodySmall)
-                Text("ORT-5041", style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)   // i18n-ok : code
+                Text(Tr.t("lan.reglages.texte"))
+                for (ecart in rig.reglages) {
+                    val cle = when (ecart.reglage) {
+                        Reglage.SOURCE_PHONIE -> "lan.reglages.source_phonie"
+                        Reglage.VOX -> "lan.reglages.vox"
+                        Reglage.TOT_POSTE -> "lan.reglages.tot_poste"
+                    }
+                    Text("• " + Tr.t(cle), style = MaterialTheme.typography.bodySmall)
+                }
             }
         },
         confirmButton = {
-            Button(onClick = { RigHub.dismissRigTot() }) { Text(Tr.t("rigtotdialog.continue")) }
+            Button(onClick = { RigHub.corrigerReglages() }) { Text(Tr.t("lan.reglages.corriger")) }
         },
         dismissButton = {
-            OutlinedButton(onClick = { RigHub.dismissRigTot(); onDisconnect() }) { Text(Tr.t("rigtotdialog.quit")) }
+            OutlinedButton(onClick = { RigHub.dismissRigTot() }) { Text(Tr.t("lan.reglages.plus_tard")) }
         },
     )
 }

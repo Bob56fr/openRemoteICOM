@@ -17,9 +17,6 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.3.0"
-        buildConfigField("boolean", "SCRAMBLER", "true")
-        // Sonde réseau : changement de cellule (autorisation de localisation, manifestes debug / release seulement)
-        buildConfigField("boolean", "CELL_INFO", "true")
     }
     // Clé d'envoi Google Play : HORS DU DÉPÔT (docs/android-play-store.md). Fichier android/keystore.properties
     // (storeFile, storePassword, keyAlias, keyPassword), ou un autre chemin par -PkeystoreProperties=...
@@ -38,14 +35,10 @@ android {
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("upload")
         }
-        // Google Play (bundlePlay -> app/build/outputs/bundle/play/app-play.aab) : comme release, SANS le brouillage de
-        // l'émission (débrouillage de la réception permis depuis l'étape 362)
-        // (codage interdit en bandes radioamateur, UIT RR art. 25 ; l'application publiée ne le propose pas).
+        // Google Play (bundlePlay -> app/build/outputs/bundle/play/app-play.aab) : comme release (lot L7).
         create("play") {
             initWith(getByName("release"))
             matchingFallbacks += "release"
-            buildConfigField("boolean", "SCRAMBLER", "false")
-            buildConfigField("boolean", "CELL_INFO", "false")      // pas d'autorisation de localisation sur Google Play
         }
     }
     compileOptions {

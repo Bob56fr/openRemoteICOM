@@ -31,7 +31,6 @@ class RigAutoService : MediaBrowserService() {
 
     override fun onDestroy() {
         RigHub.carConnected(false)
-        SpatialHub.setCar(false)
         RigMedia.onBrowseChanged = null
         RigMedia.release(RigMedia.USER_CAR)
         super.onDestroy()
@@ -41,7 +40,6 @@ class RigAutoService : MediaBrowserService() {
         if (clientPackageName !in Car.BROWSE_CALLERS && clientPackageName != packageName) return null
         if (clientPackageName == AUTO) {                                // Android Auto : mode conduite automatique
             RigHub.carConnected(true)
-            SpatialHub.setCar(true)
             RigHub.service?.regainAudio()                                // son repris s'il était resté muet
         }
         return BrowserRoot(ROOT, null)

@@ -25,6 +25,8 @@ class LienUdp(
     config: ConfigClient,
     ecouteur: EcouteurClient,
     private val portControle: Int = 50001,
+    /** Heure en ms ; par défaut depuis la création du lien. Android : `SystemClock.elapsedRealtime`. */
+    horloge: (() -> Long)? = null,
 ) {
     private val selecteur = Selector.open()
     private val canaux = Canal.entries.associateWith { DatagramChannel.open().apply { bind(InetSocketAddress(0)); configureBlocking(false) } }
@@ -38,7 +40,9 @@ class LienUdp(
     @Volatile var apresTic: (ClientIcom, Long) -> Unit = { _, _ -> }
 
     /** Heure du fil du client, en ms. */
-    fun maintenant() = (System.nanoTime() - debut) / 1_000_000
+    private val horloge: () -> Long = horloge ?: { (System.nanoTime() - debut) / 1_000_000 }
+
+    fun maintenant() = horloge()
 
     val client: ClientIcom = ClientIcom(
         config,

@@ -27,7 +27,7 @@ object Tr {
      */
     val OFFERED = listOf("fr", "en", "de", "es")
 
-    private val DOMAINS = listOf("client", "shared", "app")
+    private val DOMAINS = listOf("client", "shared", "app", "lan")
     private val json = Json { ignoreUnknownKeys = true }
     private val cache = ConcurrentHashMap<String, Map<String, String>>()
     private val FIELD = Regex("""\{([a-z_]+)\}""")

@@ -52,7 +52,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
 import com.rfdiy.openremotetrxlan.logic.BigPtt
-import com.rfdiy.openremotetrxlan.logic.BreizhLevel
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
@@ -78,7 +77,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rfdiy.openremotetrxlan.core.RigHub
-import com.rfdiy.openremotetrxlan.core.VoiceHub
 import com.rfdiy.openremotetrxlan.core.RigUi
 import com.rfdiy.openremotetrxlan.logic.Band
 import com.rfdiy.openremotetrxlan.logic.Controls
@@ -127,7 +125,7 @@ internal class Debounce(private val ms: Long = 600) {
  * état de l'émission (celui de la station) et STOP. Pour émettre, revenir en portrait (PTT et « Émission autorisée »).
  */
 @Composable
-internal fun LandscapeScope(ui: RigUi, canSet: Boolean, onTune: (Long) -> Unit, modifier: Modifier, onCw: () -> Unit = {}) {
+internal fun LandscapeScope(ui: RigUi, canSet: Boolean, onTune: (Long) -> Unit, modifier: Modifier) {
     val rig = ui.rig
     val ptt = rig.ptt
     val radio = rig.state?.rig
@@ -140,9 +138,9 @@ internal fun LandscapeScope(ui: RigUi, canSet: Boolean, onTune: (Long) -> Unit, 
                 var modeMenu by remember { mutableStateOf(false) }
                 CompactChip(Radio.modeLabel(radio?.mode) + " ▾", onClick = { modeMenu = true }, enabled = canSet) // i18n-ok
                 DropdownMenu(expanded = modeMenu, onDismissRequest = { modeMenu = false }) {
-                    for (m in Radio.orderModes(CwPage.modes(rig, rig.hello?.capabilities?.modes.orEmpty()))) {
+                    for (m in Radio.orderModes(rig.hello?.capabilities?.modes.orEmpty())) {
                         DropdownMenuItem(text = { Text(Radio.modeLabel(m), fontWeight = if (m == radio?.mode) FontWeight.Bold else null) },
-                            onClick = { modeMenu = false; if (CwPage.opens(rig, m)) onCw() else if (m != radio?.mode) RigHub.setMode(m) })
+                            onClick = { modeMenu = false; if (m != radio?.mode) RigHub.setMode(m) })
                     }
                 }
             }
@@ -202,42 +200,23 @@ internal fun Banner(text: String, color: Color, big: Boolean = false, textColor:
 /** Onglets de l'écran de la station (choix de l'utilisateur, 2026-10-29). */
 internal enum class Tab(val symbol: String, private val key: String) {
     STATION("◉", "rigwidgets.tab_station"), SPECTRE("≋", "rigwidgets.tab_spectre"), MEMOIRES("★", "rigwidgets.tab_memories"),
-    /** Manipulation CW (étape 413) : seulement quand la station l'annonce ; écran plein, sans barre d'onglets. */
-    CW("·–", "rigwidgets.tab_cw"),
-    /** Présence de groupe : seulement quand la station fait partie d'un groupe (pictogramme dessiné : tête stylisée). */
-    AMIS("", "rigwidgets.tab_friends"),
-    EQ("♫", "rigwidgets.tab_audio"), REGLAGES("⚙", "rigwidgets.tab_settings");
+    REGLAGES("⚙", "rigwidgets.tab_settings");
 
     /** Libellé lu à l'affichage (langue en cours). */
     val label: String get() = Tr.t(key)
 }
 
-/** Pictogramme d'un onglet : le symbole, ou pour « Amis » une tête stylisée (cercle et épaules), comme la pièce jointe
- *  de l'utilisateur ; dessinée (et non un emoji en couleur) pour suivre la couleur de l'onglet. */
+/** Pictogramme d'un onglet : son symbole, centré dans une case fixe. */
 @Composable
 internal fun TabIcon(tab: Tab, color: Color) {
-    // Case fixe de 20 dp, symbole centré sans marge de police : ★ et le dessin d'« Amis » (autres métriques de police)
-    // restent alignés sur ◉ ≋ ♫ ⚙
+    // Case fixe de 20 dp, symbole centré sans marge de police : ★ (autres métriques de police) reste aligné sur ◉ ≋ ⚙
     Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
-        if (tab != Tab.AMIS) {
-            Text(tab.symbol, color = color, style = androidx.compose.ui.text.TextStyle(
-                fontSize = 16.sp, lineHeight = 16.sp,
-                platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false),
-                lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
-                    androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.Both),
-            ))
-        } else FriendsGlyph(color)
-    }
-}
-
-@Composable
-private fun FriendsGlyph(color: Color) {
-    androidx.compose.foundation.Canvas(Modifier.size(16.dp)) {
-        val w = size.width
-        drawCircle(color, radius = w * 0.24f, center = androidx.compose.ui.geometry.Offset(w / 2, w * 0.30f))
-        drawArc(color, startAngle = 180f, sweepAngle = 180f, useCenter = true,
-            topLeft = androidx.compose.ui.geometry.Offset(w * 0.08f, w * 0.60f),
-            size = androidx.compose.ui.geometry.Size(w * 0.84f, w * 0.80f))
+        Text(tab.symbol, color = color, style = androidx.compose.ui.text.TextStyle(
+            fontSize = 16.sp, lineHeight = 16.sp,
+            platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false),
+            lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
+                androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.Both),
+        ))
     }
 }
 

@@ -181,114 +181,24 @@ object RigHub {
     /** Nouvelle langue de l'application annoncée à la station connectée (`set_lang`, station 0.243.0+). */
     fun announceLang(lang: String) { service?.onRig { session, now -> session.setLang(now, lang) } }
 
-    /** Visiteurs (opérateur seulement) : déconnecter, rouvrir après une surcharge, commutateur « Écoute des visiteurs ». */
-    fun kickListener(account: String) { service?.onRig { session, now -> session.kickListener(now, account) } }
-
-    fun reopenListeners() { service?.onRig { session, now -> session.reopenListeners(now) } }
-
-    /** Profils d'égaliseur de l'opérateur rangés sur la station : la liste revient dans RigState.voiceProfiles. */
-    fun saveVoiceProfile(name: String, settings: com.rfdiy.openremotetrxlan.logic.VoiceSettings) {
-        val json = com.rfdiy.openremotetrxlan.logic.VoiceEq.toJson(com.rfdiy.openremotetrxlan.logic.VoiceEq.validate(settings))
-        service?.onRig { session, now -> session.saveVoiceProfile(now, name, json) }
-    }
-
-    fun deleteVoiceProfile(name: String) { service?.onRig { session, now -> session.deleteVoiceProfile(now, name) } }
-
-    /** Mesure de TOS (opérateur) : plan, lancement, annulation, dernière mesure ; tout revient dans RigState.swr*. */
-    fun swrPlan(lowHz: Long, highHz: Long, points: Int, powerPct: Double) {
-        service?.onRig { session, now -> session.swrPlan(now, lowHz, highHz, points, powerPct) }
-    }
-
-    fun swrStart(lowHz: Long, highHz: Long, points: Int, powerPct: Double) {
-        service?.onRig { session, now -> session.swrStart(now, lowHz, highHz, points, powerPct) }
-    }
-
-    fun swrCancel() { service?.onRig { session, now -> session.swrCancel(now) } }
-
-    /** Manipulation CW (étape 413) : armement (prise d'émission normale), désarmement, palettes, réglages. */
-    fun cwArm() { service?.cwArm() }
-    fun cwDisarm() { service?.cwDisarm() }
-    fun cwPress(paddle: com.rfdiy.openremotetrxlan.logic.Paddle, pressed: Boolean, atElapsedMs: Double) {
-        service?.cwPress(paddle, pressed, atElapsedMs)
-    }
-    fun cwSettings(settings: com.rfdiy.openremotetrxlan.logic.CwSettings) { service?.cwSettings(settings) }
-
-    fun swrLast() { service?.onRig { session, now -> session.swrLast(now) } }
-
     /** Synthèse du matériel de la station (opérateurs) : réponse dans RigState.hostSections. */
     fun hostInfo() { service?.onRig { session, now -> session.hostInfo(now) } }
-
-    /** Réveil Wake-on-LAN d'un équipement de la liste, par la station (étape 428) : résultat dans RigState.wolNotice. */
-    fun wolWake(mac: String) { service?.onRig { session, now -> session.wolWake(now, mac) } }
-    fun wolProbe() { service?.onRig { session, now -> session.wolProbe(now) } }
-
-    /** Arrêt du PC de la station (administrateurs, étape 429) : résultat dans RigState.hostShutdownNotice. */
-    fun hostShutdown() { service?.onRig { session, now -> session.hostShutdown(now) } }
-    fun clearHostShutdownNotice() { service?.onRig { session, now -> session.clearHostShutdownNotice(now) } }
-
-    fun setListenersOpen(on: Boolean) { service?.onRig { session, now -> session.setListenersOpen(now, on) } }
-
-    /** Breizh Audio Box (opérateur) : volume retour et/ou « Direct », pris à la prochaine émission. */
-    fun breizhSet(returnGainDb: Double? = null, bypass: Boolean? = null) {
-        service?.onRig { session, now -> session.breizhSet(now, returnGainDb, bypass) }
-    }
-
-    fun breizhReactivate() { service?.onRig { session, now -> session.breizhReactivate(now) } }
 
     /** Avis de la station sur le poste (VOX, coupleur, TOS) : bandeau fermé par l'opérateur. */
     fun dismissRigNotice() { service?.onRig { session, now -> session.dismissRigNotice(now) } }
     /** Fenêtre du TOT du poste fermée (docs/tot-poste-cahier-des-charges.md). */
     fun dismissRigTot() { service?.onRig { session, now -> session.dismissRigTot(now) } }
-    // Allumage et extinction du poste (fonction « power », lot P3) : la station vérifie et fait tout
-    fun powerOn() { service?.onRig { session, now -> session.powerOn(now, "button") } }
-    fun powerOff() { service?.onRig { session, now -> session.powerOff(now) } }
-    fun powerHide() { service?.onRig { session, now -> session.powerHide(now) } }
-    fun clearPowerOffNotice() { service?.onRig { session, now -> session.clearPowerOffNotice(now) } }
 
-    // Diffusion en direct (fonction « diffusion », opérateurs) : la station et son module font tout le travail
-    fun diffusionStart(form: com.rfdiy.openremotetrxlan.logic.Diffusions.Form) { service?.onRig { session, now -> session.diffusionStart(now, form) } }
-    fun diffusionConfirm(yes: Boolean) { service?.onRig { session, now -> session.diffusionConfirm(now, yes) } }
-    fun diffusionStop() { service?.onRig { session, now -> session.diffusionStop(now) } }
-    fun diffusionReveal() { service?.onRig { session, now -> session.diffusionReveal(now) } }
-    fun diffusionNewPassword() { service?.onRig { session, now -> session.diffusionNewPassword(now) } }
-    fun diffusionForget() { service?.onRig { session, now -> session.diffusionForget(now) } }
-
-    fun breizhLog() { service?.onRig { session, now -> session.breizhLog(now) } }
-
-    /** FreeDV (opérateurs) : mode de la station en réception ; refusé par la station pendant l'émission. */
-    fun freedvSet(on: Boolean) { service?.onRig { session, now -> session.freedvSet(now, on) } }
-    /** Liste « Activité FreeDV » : QSY immédiat vers une fréquence (opérateurs ; refusé pendant l'émission). */
-    fun freedvActivityQsy(hz: Long) { service?.onRig { session, now -> session.freedvActivityQsy(now, hz) } }
-
-    // ---- sonde de qualité réseau (opérateurs) : statistiques, seuils, effacement, export anonyme
-    fun netStats(days: Int) { service?.onRig { session, now -> session.netStats(now, days) } }
-
-    fun netClear() { service?.onRig { session, now -> session.netClear(now) } }
-
-    fun netThresholds(netType: String, rttWarn: Double, rttAlert: Double, lossWarn: Double, lossAlert: Double) {
-        service?.onRig { session, now -> session.netThresholds(now, netType, rttWarn, rttAlert, lossWarn, lossAlert) }
-    }
-
-    fun netThresholdsReset(netType: String) { service?.onRig { session, now -> session.netThresholdsReset(now, netType) } }
-
-    fun netVpnIgnore(address: String) { service?.onRig { session, now -> session.netVpnIgnore(now, address) } }
-
-    fun netExport() { service?.onRig { session, now -> session.netExport(now) } }
+    /** « Corriger » : réglages du poste mis comme il faut pour émettre, valeurs d'origine gardées (§ 7). */
+    fun corrigerReglages() { service?.onRig { session, now -> session.corrigerReglages(now) } }
 
     /** Export reçu en entier : à partager par l'écran (puis `netExportTaken`). */
     private val _netExport = MutableStateFlow<Pair<String, ByteArray>?>(null)
     val netExportReady: StateFlow<Pair<String, ByteArray>?> = _netExport.asStateFlow()
-    internal fun offerNetExport(name: String, bytes: ByteArray) { _netExport.value = name to bytes }
-    fun netExportTaken() { _netExport.value = null }
 
     /** « Signaler un problème » (lot A3) : texte préparé par la session, montré à l'utilisateur, puis envoyé tel quel. */
     private val _problemText = MutableStateFlow<String?>(null)
     val problemText: StateFlow<String?> = _problemText.asStateFlow()
-    fun prepareProblemReport(description: String, device: String, screen: String) {
-        service?.onRig { session, now -> _problemText.value = session.problemReport(now, description, device, screen) }
-    }
-    fun problemReportClosed() { _problemText.value = null }
-    fun sendProblemReport(text: String) { service?.onRig { session, now -> session.sendProblemReport(now, text) } }
 
     fun setFrequency(hz: Long) { service?.onRig { session, now -> session.setFrequency(now, hz) } }
 
@@ -301,42 +211,9 @@ object RigHub {
     /** QSY sur un spot du Cluster DX (mode adapté au poste, puis fréquence). */
     fun qsySpot(id: Long) { service?.onRig { session, now -> session.qsySpot(now, id) } }
 
-    // Présence de groupe « Amis » : relayée au module « presence » de la station, qui n'agit jamais sur le poste ;
-    // le QSY vers un ami est confirmé par l'écran, refusé pendant l'émission, et passe par mode puis fréquence.
-    fun friendsWatch(on: Boolean) { service?.onRig { session, now -> session.friendsWatch(now, on) } }
-    fun friendsRefresh() { service?.onRig { session, now -> session.friendsRefresh(now) } }
-    fun friendsAction(action: String, args: Map<String, Any?> = emptyMap()) {
-        val json = kotlinx.serialization.json.JsonObject(args.mapNotNull { (k, v) ->
-            when (v) {
-                null -> null
-                is Boolean -> k to kotlinx.serialization.json.JsonPrimitive(v)
-                is Number -> k to kotlinx.serialization.json.JsonPrimitive(v)
-                else -> k to kotlinx.serialization.json.JsonPrimitive(v.toString())
-            }
-        }.toMap())
-        service?.onRig { session, now -> session.friendsAction(now, action, json) }
-    }
-    fun friendsJoin(url: String, name: String, level: String) { service?.onRig { session, now -> session.friendsJoin(now, url, name, level) } }
-    fun friendsQsy(hz: Long, mode: String) { service?.onRig { session, now -> session.friendsQsy(now, hz, mode) } }
-    fun friendsBack() { service?.onRig { session, now -> session.friendsBack(now) } }
-    fun friendsDismiss() { service?.onRig { session, now -> session.friendsDismiss(now) } }
-
-    // Monitoring inter-stations : relayé au module « monlink », qui n'agit jamais sur le poste ; la station qui aide
-    // ne peut que lire et DEMANDER (mêmes actions que la page et le menu 6.5 d'openRemoteTRX Console).
-    fun monitoringWatch(on: Boolean) { service?.onRig { session, now -> session.monitoringWatch(now, on) } }
-    fun monitoringRefresh() { service?.onRig { session, now -> session.monitoringRefresh(now) } }
-    fun monitoringAction(action: String, args: Map<String, Any?> = emptyMap()) {
-        val json = toJson(args) as kotlinx.serialization.json.JsonObject
-        service?.onRig { session, now -> session.monitoringAction(now, action, json) }
-    }
-    fun monitoringEvents(peer: String) { service?.onRig { session, now -> session.monitoringEvents(now, peer) } }
-    fun monitoringReport(peer: String) { service?.onRig { session, now -> session.monitoringReport(now, peer) } }
-    fun monitoringDismiss() { service?.onRig { session, now -> session.monitoringDismiss(now) } }
     private val _monitoringReport = MutableStateFlow<Pair<String, ByteArray>?>(null)
     /** Rapport de dépannage reçu en entier : à partager par l'écran (puis `monitoringReportTaken`). */
     val monitoringReportReady: StateFlow<Pair<String, ByteArray>?> = _monitoringReport.asStateFlow()
-    internal fun offerMonitoringReport(name: String, bytes: ByteArray) { _monitoringReport.value = name to bytes }
-    fun monitoringReportTaken() { _monitoringReport.value = null }
 
     /** Valeurs Kotlin (texte, nombre, booléen, Map, JsonElement) -> JSON, objets imbriqués compris (profil d'envoi). */
     private fun toJson(value: Any?): kotlinx.serialization.json.JsonElement = when (value) {
@@ -366,34 +243,8 @@ object RigHub {
     fun readFilterWidths() { service?.onRig { session, now -> session.readFilterWidths(now) } }
     fun setFilterWidth(filter: Int?, hz: Int) { service?.onRig { session, now -> session.setFilterWidth(now, filter, hz) } }
 
-    /** Bips de fin (réglage commun de la station). */
-    fun setBeep(name: String, value: Boolean) = setBeep(name, JsonPrimitive(value))
-
-    fun setBeep(name: String, value: String) = setBeep(name, JsonPrimitive(value))
-
-    fun setBeep(name: String, value: Int) = setBeep(name, JsonPrimitive(value))
-
-    private fun setBeep(name: String, value: JsonPrimitive) { service?.onRig { session, now -> session.setBeeps(now, mapOf(name to value)) } }
-
     /** Réglage « PTT par le bouton du casque ou du volant » changé : session média ouverte ou fermée tout de suite. */
     fun mediaButtonsChanged() { service?.refreshMediaSession() }
-
-    /** SELCALL de la station : armer sur un code, réarmer, désactiver, filtrage des tonalités. */
-    fun selcallActivate(code: String) { service?.onRig { session, now -> session.selcallActivate(now, code) } }
-
-    fun selcallRearm() { service?.onRig { session, now -> session.selcallRearm(now) } }
-
-    fun selcallDeactivate() { service?.onRig { session, now -> session.selcallDeactivate(now) } }
-
-    fun selcallOptions(filterMode: String? = null, attenuationDb: Int? = null, sendOnTxEnd: Boolean? = null, txLevelDbfs: Double? = null) {
-        service?.onRig { session, now -> session.selcallOptions(now, filterMode, attenuationDb, sendOnTxEnd, txLevelDbfs) }
-    }
-
-    /** Réglage automatique du niveau de la trame d'après l'ALC : une émission (annuler = stop). */
-    fun selcallCalibrate() { service?.onRig { session, now -> session.selcallCalibrate(now) } }
-
-    /** Appel SELCALL manuel : une émission (annuler = stop). */
-    fun selcallSend() { service?.onRig { session, now -> session.selcallSend(now) } }
 
     fun setMuted(on: Boolean) { service?.setMuted(on) ?: publish { it.copy(muted = on) } }
 

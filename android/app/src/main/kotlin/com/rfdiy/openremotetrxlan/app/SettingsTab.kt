@@ -2,8 +2,6 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrxlan.app
 
-import com.rfdiy.openremotetrxlan.logic.MobileFeature
-import com.rfdiy.openremotetrxlan.logic.FreeDvLevel
 import android.content.Context
 import android.content.res.Configuration
 import android.os.SystemClock
@@ -53,7 +51,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import com.rfdiy.openremotetrxlan.logic.BigPtt
-import com.rfdiy.openremotetrxlan.logic.BreizhLevel
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
@@ -63,7 +60,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,7 +77,6 @@ import androidx.compose.ui.unit.sp
 import com.rfdiy.openremotetrxlan.core.AppLang
 import com.rfdiy.openremotetrxlan.core.RigHub
 import com.rfdiy.openremotetrxlan.logic.Tr
-import com.rfdiy.openremotetrxlan.core.VoiceHub
 import com.rfdiy.openremotetrxlan.core.RigUi
 import com.rfdiy.openremotetrxlan.logic.Band
 import com.rfdiy.openremotetrxlan.logic.Controls
@@ -158,13 +153,9 @@ private fun LanguageSection(transmitting: Boolean, stationSetsLang: Boolean) {
     Text(Tr.t(note), style = MaterialTheme.typography.bodySmall)
 }
 
-/** Onglet Réglages : journal, préférences, sections du téléphone, outils de la station. */
+/** Onglet Réglages : journal, préférences et sections du téléphone, déconnexion. */
 @Composable
 internal fun RigScope.SettingsTab(textPct: Int? = null, onTextPct: (Int) -> Unit = {}) {
-            var monitoringOpen by rememberSaveable { mutableStateOf(false) }   // écran « Monitoring » (opérateur)
-            if (monitoringOpen) MonitoringScreen(rig) { monitoringOpen = false }
-            var wolOpen by rememberSaveable { mutableStateOf(false) }          // réveil Wake-on-LAN (opérateur, étape 428)
-            if (wolOpen) WolSettingsDialog { wolOpen = false }
             // Tablette : taille du texte (mémorisée sur l'appareil ; le PTT et le STOP gardent leur taille)
             if (textPct != null) Panel {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -230,51 +221,44 @@ internal fun RigScope.SettingsTab(textPct: Int? = null, onTextPct: (Int) -> Unit
                 Text(Tr.t("settingstab.driving_auto"), style = MaterialTheme.typography.bodyMedium)
             }
             }
-            Panel { MicSection() }
             Panel { HeadsetSection(ui.headsetMic) }
-            if (BuildConfig.CELL_INFO && rig.net != null) Panel { NetCellsSection() }   // absent de la version Google Play
-            rig.presence?.takeIf { it.switchShown }?.let { p -> Panel { ListenersSwitch(p) } }   // opérateur seulement
-            // « Fonctionnalités mobiles » (étape 300) : affichage des fonctions ; une fonction en service reste affichée
-            val voiceNow by com.rfdiy.openremotetrxlan.core.VoiceHub.ui.collectAsState()
-            val spatialNow by com.rfdiy.openremotetrxlan.core.SpatialHub.ui.collectAsState()
-            Panel {
-                FeaturesSection(prefs, offers = hello?.let { h -> { name: String -> h.offers(name) } }) { f ->
-                    when (f) {
-                        MobileFeature.ROGER -> rig.beeps?.let { it.rogerEnabled || it.linkLostEnabled } == true
-                        MobileFeature.EQ -> voiceNow.settings.enabled
-                        MobileFeature.CHORUS_REVERB -> voiceNow.settings.chorus.on || voiceNow.settings.reverb.on
-                        MobileFeature.SELCALL -> rig.selcall?.indicator != null
-                        MobileFeature.WATERFALL -> miniWf
-                        MobileFeature.SPATIAL -> spatialNow.settings.on
-                        MobileFeature.BREIZH -> rig.breizh?.level?.let { it != BreizhLevel.OFF } == true
-                        MobileFeature.FREEDV -> rig.freedv?.level?.let { it != FreeDvLevel.OFF } == true
-                        MobileFeature.DIFFUSION -> rig.diffusion?.let { com.rfdiy.openremotetrxlan.logic.Diffusions.indicator(it.status) != null } == true
-                        MobileFeature.LISTEN -> voiceNow.recording || voiceNow.playing
-                        MobileFeature.SCRAMBLER -> voiceNow.scrambler.tx || voiceNow.scrambler.rx
-                        MobileFeature.BIG_PTT -> bigPttRequested
-                        MobileFeature.REPLAY, MobileFeature.FRIENDS -> false
-                    }
-                }
-            }
-            if (hello?.offers("swr") == true && !listener) {                // mesure de TOS (opérateur, station 0.90.0+)
-                SettingsAction(Tr.t("settingstab.swr"), onClick = { swrOpen = true })
-            }
-            if (rig.net != null && !listener) {                             // sonde réseau (opérateur, station 0.106.0+)
-                SettingsAction(Tr.t("settingstab.network"), onClick = { netOpen = true })
-            }
-            if (rig.monitoring != null && !listener) {                      // monitoring inter-stations (opérateur, 0.164.0+)
-                SettingsAction(Tr.t("settingstab.monitoring"), onClick = { monitoringOpen = true })
-            }
-            if (!rig.wol.isNullOrEmpty() && !listener) {                    // Wake-on-LAN (opérateur, station 0.318.0+)
-                SettingsAction(Tr.t("settingstab.wol"), onClick = { wolOpen = true })
-            }
-            if (rig.host != null) {                                         // opérateur, station 0.83.0+
-                SettingsAction(Tr.t("settingstab.host"), onClick = { hostDialog = true; RigHub.hostInfo() })
-            }
-            if (hello?.offers("bug_report") == true && !listener && connected) {   // comme la page ; jamais un visiteur
-                SettingsAction(Tr.t("settingstab.report"), onClick = { reportOpen = true })
-            }
             SettingsAction(Tr.t("common.disconnect"), onClick = onDisconnect, danger = true)
+}
+
+/** Réglages du casque et du volant (téléphone seulement, désactivés par défaut ; préférences lues par le service). */
+@Composable
+private fun HeadsetSection(headsetMicState: String) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { context.getSharedPreferences(RigHub.PREFS, android.content.Context.MODE_PRIVATE) }
+    var mediaPtt by remember { mutableStateOf(prefs.getBoolean(RigHub.PREF_MEDIA_PTT, false)) }
+    var headsetMic by remember { mutableStateOf(prefs.getBoolean(RigHub.PREF_HEADSET_MIC, false)) }
+    Text(Tr.t("clusterandbeeps.headset_title"), style = MaterialTheme.typography.titleSmall)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        AppSwitch(checked = mediaPtt, onCheckedChange = {
+            mediaPtt = it
+            prefs.edit().putBoolean(RigHub.PREF_MEDIA_PTT, it).apply()
+            RigHub.mediaButtonsChanged()
+        })
+        Spacer(Modifier.width(8.dp))
+        Column {
+            Text(Tr.t("clusterandbeeps.media_ptt"), style = MaterialTheme.typography.bodyMedium)
+            Text(Tr.t("clusterandbeeps.media_ptt_hint"), color = Page.TEXTE_2, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        AppSwitch(checked = headsetMic, onCheckedChange = {
+            headsetMic = it
+            prefs.edit().putBoolean(RigHub.PREF_HEADSET_MIC, it).apply()
+        })
+        Spacer(Modifier.width(8.dp))
+        Column {
+            Text(Tr.t("clusterandbeeps.headset_mic"), style = MaterialTheme.typography.bodyMedium)
+            Text(Tr.t("clusterandbeeps.headset_mic_hint"), color = Page.TEXTE_2, style = MaterialTheme.typography.bodySmall)
+            if (headsetMicState.isNotEmpty()) {
+                Text(headsetMicState, color = Page.TEXTE_2, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
 }
 
 /**

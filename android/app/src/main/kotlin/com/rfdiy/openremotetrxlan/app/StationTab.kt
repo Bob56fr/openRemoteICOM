@@ -50,7 +50,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import com.rfdiy.openremotetrxlan.logic.BigPtt
-import com.rfdiy.openremotetrxlan.logic.BreizhLevel
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
@@ -76,7 +75,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rfdiy.openremotetrxlan.core.RigHub
-import com.rfdiy.openremotetrxlan.core.VoiceHub
 import com.rfdiy.openremotetrxlan.core.RigUi
 import com.rfdiy.openremotetrxlan.logic.Band
 import com.rfdiy.openremotetrxlan.logic.Controls
@@ -253,17 +251,9 @@ internal fun RigScope.StationDisplay() {
 /** Commandes du poste : petit waterfall (téléphone), bandes, modes, fonctions, autres mesures. */
 @Composable
 internal fun RigScope.StationControls(miniWaterfall: Boolean = true) {
-            // Présence de groupe (téléphone) : bandeau de pastilles (toucher = vue complète, onglet Mémoires), ou, au choix
-            // de l'opérateur, le bloc « Amis » à la place du petit waterfall et des bandes
-            val friendsOn = rig.friends != null && Features.shown(com.rfdiy.openremotetrxlan.logic.MobileFeature.FRIENDS)   // étape 300
-            val friendsBlock = miniWaterfall && friendsOn && prefs.getBoolean(PREF_FRIENDS_BLOCK, false)
-            if (miniWaterfall && friendsOn && !friendsBlock) Panel {
-                FriendsBanner(rig) { tab = if (friendsTab(rig)) Tab.AMIS else Tab.MEMOIRES }
-            }
-            if (friendsBlock) FriendsPanel(rig, canSet, compact = true, prefs = prefs)
             // Petit waterfall HF juste avant les bandes (toucher = réglages) ; « WF » en bas de l'écran l'affiche ou le masque
-            if (!friendsBlock && miniWaterfall && miniWf && connected && HfScope.configured(hello)) Panel { MiniWaterfall(ui, canSet, onHide = { setMiniWf(false) }) }
-            if (!friendsBlock) Panel {
+            if (miniWaterfall && miniWf && connected && HfScope.configured(hello)) Panel { MiniWaterfall(ui, canSet, onHide = { setMiniWf(false) }) }
+            Panel {
             // Bandes préférées, dans l'ordre choisi (✎ : choisir et ordonner) ; pastille = spots actifs (Cluster DX)
             val dots = rig.bandDots(System.currentTimeMillis())
             FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -278,11 +268,11 @@ internal fun RigScope.StationControls(miniWaterfall: Boolean = true) {
             }
             Panel {
             // Modes du poste (émission : seulement ceux de tx_modes s'ils sont imposés)
-            val modes = Radio.orderModes(CwPage.modes(rig, hello?.capabilities?.modes.orEmpty()))
+            val modes = Radio.orderModes(hello?.capabilities?.modes.orEmpty())
             if (modes.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     for (mode in modes) {
-                        CompactChip(Radio.modeLabel(mode), onClick = { if (CwPage.opens(rig, mode)) tab = Tab.CW else RigHub.setMode(mode) },
+                        CompactChip(Radio.modeLabel(mode), onClick = { RigHub.setMode(mode) },
                             enabled = canSet, selected = mode == radio?.mode)
                     }
                 }

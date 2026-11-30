@@ -27,6 +27,17 @@ class EtatPoste(private val modele: ModelePoste) {
     var vox: Lu<Int>? = null; private set
     private val menus = HashMap<Int, Lu<Int>>()
 
+    // Affichage (lot L3) : mesures et réglages de réception, valeurs CI-V brutes (0 à 255, ou 0/1/2).
+    var smetre: Lu<Int>? = null; private set
+    var po: Lu<Int>? = null; private set
+    var tos: Lu<Int>? = null; private set
+    var alc: Lu<Int>? = null; private set
+    var preampli: Lu<Int>? = null; private set
+    var attenuateur: Lu<Int>? = null; private set
+    var nb: Lu<Int>? = null; private set
+    var nr: Lu<Int>? = null; private set
+    var squelch: Lu<Int>? = null; private set
+
     fun menu(numero: Int): Lu<Int>? = menus[numero]
     val sourcePhonie get() = menus[modele.menuDataOffMod]
     val tot get() = menus[modele.menuTot]
@@ -55,6 +66,15 @@ class EtatPoste(private val modele: ModelePoste) {
             tr.commencePar(0x25, 0x01) && c.size == 7 -> autreVfo = Lu(Civ.lireFrequence(c, 2), t)
             tr.commencePar(0x14, 0x0A) && c.size == 4 -> puissance = Lu(Civ.lireNiveau(c, 2), t)
             tr.commencePar(0x16, 0x46) && c.size == 3 -> vox = Lu(u(2), t)
+            tr.commencePar(0x15, 0x02) && c.size == 4 -> smetre = Lu(Civ.lireNiveau(c, 2), t)
+            tr.commencePar(0x15, 0x11) && c.size == 4 -> po = Lu(Civ.lireNiveau(c, 2), t)
+            tr.commencePar(0x15, 0x12) && c.size == 4 -> tos = Lu(Civ.lireNiveau(c, 2), t)
+            tr.commencePar(0x15, 0x13) && c.size == 4 -> alc = Lu(Civ.lireNiveau(c, 2), t)
+            tr.commencePar(0x14, 0x03) && c.size == 4 -> squelch = Lu(Civ.lireNiveau(c, 2), t)
+            tr.commencePar(0x16, 0x02) && c.size == 3 -> preampli = Lu(u(2), t)
+            tr.commencePar(0x16, 0x22) && c.size == 3 -> nb = Lu(u(2), t)
+            tr.commencePar(0x16, 0x40) && c.size == 3 -> nr = Lu(u(2), t)
+            tr.commencePar(0x11) && c.size == 2 -> attenuateur = Lu(u(1), t)
             tr.commencePar(0x1A, 0x05, 0x00) && c.size == 5 -> menus[u(3)] = Lu(u(4), t)
             tr.commencePar(0x1A, 0x05, 0x00) && c.size == 6 -> menus[u(3)] = Lu(Civ.lireNiveau(c, 4), t)
             else -> return false
@@ -82,6 +102,7 @@ class EtatPoste(private val modele: ModelePoste) {
     fun oublier() {
         frequence = null; mode = null; filtre = null; modeData = null; split = null; autreVfo = null
         emission = null; puissance = null; vox = null
+        smetre = null; po = null; tos = null; alc = null; preampli = null; attenuateur = null; nb = null; nr = null; squelch = null
         menus.clear()
     }
 }

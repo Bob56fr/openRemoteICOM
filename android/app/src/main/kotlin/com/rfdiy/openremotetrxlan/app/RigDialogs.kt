@@ -56,7 +56,6 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.BoxWithConstraints
 import com.rfdiy.openremotetrxlan.logic.BigPtt
-import com.rfdiy.openremotetrxlan.logic.BreizhLevel
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
@@ -82,7 +81,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rfdiy.openremotetrxlan.core.RigHub
-import com.rfdiy.openremotetrxlan.core.VoiceHub
 import com.rfdiy.openremotetrxlan.core.RigUi
 import com.rfdiy.openremotetrxlan.logic.Band
 import com.rfdiy.openremotetrxlan.logic.Controls

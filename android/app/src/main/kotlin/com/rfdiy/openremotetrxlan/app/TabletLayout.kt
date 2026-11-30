@@ -2,7 +2,6 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrxlan.app
 
-import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
@@ -48,10 +47,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
-import com.rfdiy.openremotetrxlan.core.ReplayUi
-import com.rfdiy.openremotetrxlan.core.SpatialUi
-import com.rfdiy.openremotetrxlan.core.VoiceUi
-import com.rfdiy.openremotetrxlan.logic.Friends
 import com.rfdiy.openremotetrxlan.logic.DrivingReason
 import com.rfdiy.openremotetrxlan.logic.Help
 import com.rfdiy.openremotetrxlan.logic.HfScope
@@ -62,22 +57,21 @@ private const val PREF_TEXT_PCT = "tablet_text_pct"
 private const val PREF_HF = "tablet_hf_on"
 private const val PREF_AUDIO = "tablet_audio_on"
 private const val PREF_SPLIT = "tablet_split"
-private val SECTIONS = listOf(Tab.MEMOIRES, Tab.AMIS, Tab.EQ, Tab.REGLAGES)
+private val SECTIONS = listOf(Tab.MEMOIRES, Tab.REGLAGES)
 
 /**
  * Tablette, fenêtre LARGE en paysage (lot A5 ; choix de l'utilisateur du 2026-11-09, étape 152).
  * - EN BAS, toute la largeur : spectre HF du poste et spectre du son reçu CÔTE À CÔTE, séparateur vertical à glisser ;
  *   chacun masquable (le HF consomme de la bande passante : à couper en 4G / 5G ; le son est calculé ici).
- * - AU-DESSUS, trois blocs : afficheur avec armement, PTT et STOP (toujours à la même place) | commandes du poste (le
- *   bandeau « station surchargée » au-dessus) | rubrique choisie dans le rail (Mémoires et Cluster DX, Audio, Réglages).
+ * - AU-DESSUS, trois blocs : afficheur avec armement, PTT et STOP (toujours à la même place) | commandes du poste |
+ *   rubrique choisie dans le rail (Mémoires et Cluster DX, Réglages).
  * - Le bloc des rubriques S'AGRANDIT par-dessus le spectre dès qu'on y fait défiler ; il se replie par « ▾ Replier »,
  *   par STOP (qui coupe toujours l'émission) ou par un toucher sur le spectre (ce toucher ne fait QUE replier).
  * - Texte réduit (85 % par défaut, réglable dans Réglages) ; boutons compacts et interrupteurs suivent ; PTT et STOP non.
  */
 @Composable
 internal fun RigScope.TabletLayout(
-    modifier: Modifier, replay: ReplayUi, driving: DrivingReason, pttEnabled: Boolean, voice: VoiceUi, spatial: SpatialUi,
-    debounce: Debounce, context: Context,
+    modifier: Modifier, driving: DrivingReason, pttEnabled: Boolean, debounce: Debounce,
 ) {
     val hf = connected && HfScope.configured(hello)
     var section by rememberSaveable { mutableStateOf(Tab.MEMOIRES) }
@@ -110,23 +104,20 @@ internal fun RigScope.TabletLayout(
                             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            HeaderAndBanners(replay, driving, presenceBanner = false)
+                            HeaderAndBanners(driving)
                             StationDisplay()
                         }
                         CompositionLocalProvider(LocalDensity provides base, LocalUiScale provides 1f) {
-                            ControlBar(pttEnabled, voice, spatial, debounce, context, wfChip = false, compact = true,
+                            ControlBar(pttEnabled, debounce, wfChip = false, compact = true,
                                 onStop = { expanded = false })
                         }
                     }
                     VerticalDivider()
-                    // 2. Commandes du poste ; le bandeau « station surchargée » au-dessus (place libre)
+                    // 2. Commandes du poste
                     Column(
                         Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        PresenceBanner()
-                        RigNoticeBanner()
-                        PowerBannerRow()
                         StationControls(miniWaterfall = false)
                     }
                     VerticalDivider()
@@ -187,7 +178,7 @@ internal fun RigScope.TabletLayout(
             ) {
                 Row(Modifier.fillMaxSize()) {
                     NavigationRail {
-                        for (s in SECTIONS.filter { it != Tab.AMIS || friendsTab(rig) }) {
+                        for (s in SECTIONS) {
                             NavigationRailItem(selected = s == section, onClick = { section = s },
                                 icon = { TabIcon(s, if (s == section) Page.MESURE else Page.TEXTE_2) },
                                 label = { Text(s.label) })
@@ -200,18 +191,10 @@ internal fun RigScope.TabletLayout(
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             when (section) {
-                                Tab.EQ -> VoiceTab(
-                                    transmitting = ptt?.transmitting == true, profiles = rig.voiceProfiles,
-                                    replayAllowed = hello?.replay != null && !listener, canBroadcast = pttEnabled && !mineTx,
-                                    onBroadcast = {},                       // la diffusion se suit à gauche, toujours visible
-                                    beeps = rig.beeps, beepsConnected = connected && rig.protocolOk,
-                                ) { content -> Panel(content) }
                                 Tab.REGLAGES -> SettingsTab(textPct) { pct ->
                                     textPct = pct
                                     prefs.edit().putInt(PREF_TEXT_PCT, pct).apply()
                                 }
-                                Tab.AMIS -> if (friendsTab(rig)) FriendsPanel(rig, canSet, compact = false, prefs = prefs)
-                                            else MemoriesTab(mini = false)
                                 else -> MemoriesTab(mini = false)
                             }
                         }

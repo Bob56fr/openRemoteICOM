@@ -50,7 +50,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import com.rfdiy.openremotetrxlan.logic.BigPtt
-import com.rfdiy.openremotetrxlan.logic.BreizhLevel
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
@@ -76,7 +75,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rfdiy.openremotetrxlan.core.RigHub
-import com.rfdiy.openremotetrxlan.core.VoiceHub
 import com.rfdiy.openremotetrxlan.core.RigUi
 import com.rfdiy.openremotetrxlan.logic.Band
 import com.rfdiy.openremotetrxlan.logic.Controls
@@ -111,10 +109,6 @@ private val DOT_COLORS = mapOf(1 to Page.TEXTE_2, 2 to Page.ALERTE, 3 to Page.TX
 @Composable
 internal fun RigScope.MemoriesTab(mini: Boolean = true) {
             if (mini) MiniDisplay(rig, shownHz, mineTx)
-            // Présence de groupe « Amis » (opérateurs, station 0.119.0+) : ici seulement AVANT le premier groupe (créer,
-            // rejoindre) ; ensuite, l'onglet « Amis » (téléphone) ou la rubrique du rail (tablette)
-            if (rig.friends != null && !com.rfdiy.openremotetrxlan.logic.Friends.inGroup(rig.friends))
-                FriendsPanel(rig, canSet, compact = false, prefs = prefs)
             // Mémoires partagées de la station
             if (hello?.offers("memories") == true || rig.memories.isNotEmpty()) Panel {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -153,7 +147,6 @@ internal fun RigScope.MemoriesTab(mini: Boolean = true) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.size(10.dp).background(HEALTH[cv.health] ?: Page.TEXTE_2, CircleShape))
                     Text(Tr.t("memoriestab.cluster_title", "title" to cv.title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { spotsDialog = true }) { Text(Tr.t("memoriestab.show_all")) }
                 }
                 for (line in cv.lines) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

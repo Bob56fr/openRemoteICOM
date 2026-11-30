@@ -67,6 +67,12 @@ class FauxPoste(
     /** Valeur de la commande 0F : 00 simplex, 01 split, 11 / 12 duplex. */
     var split = 0x00
     var modeData = false
+    /** Réglages de réception : 16 02 préampli, 16 22 NB, 16 40 NR ; 11 atténuateur ; 14 03 squelch. */
+    val fonctions16 = mutableMapOf(0x02 to 0, 0x22 to 0, 0x40 to 0)
+    var attenuateur = 0x00
+    var squelch = 0
+    /** S-mètre (15 02) : 120 = S9. */
+    var smetre = 60
     /** Heure du dernier son d'émission reçu du client (-1 : jamais). */
     var dernierSonRecu = -1L
         private set
@@ -278,6 +284,24 @@ class FauxPoste(
                 byteArrayOf(Civ.OK.toByte())
             }
             c == listOf(0x19, 0x00) -> byteArrayOf(0x19, 0x00, comportement.adresseCiv.toByte())
+            c.size == 2 && c[0] == 0x16 && fonctions16.containsKey(c[1]) -> byteArrayOf(0x16, c[1].toByte(), fonctions16[c[1]]!!.toByte())
+            c.size == 3 && c[0] == 0x16 && fonctions16.containsKey(c[1]) -> {
+                fonctions16[c[1]] = c[2]
+                byteArrayOf(Civ.OK.toByte())
+            }
+            c == listOf(0x11) -> byteArrayOf(0x11, attenuateur.toByte())
+            c.size == 2 && c[0] == 0x11 -> {
+                attenuateur = c[1]
+                byteArrayOf(Civ.OK.toByte())
+            }
+            c == listOf(0x14, 0x03) -> byteArrayOf(0x14, 0x03) + Civ.niveauBcd(squelch)
+            c.size == 4 && c[0] == 0x14 && c[1] == 0x03 -> {
+                squelch = Civ.lireNiveau(tr.corps, 2)
+                byteArrayOf(Civ.OK.toByte())
+            }
+            c == listOf(0x15, 0x02) -> byteArrayOf(0x15, 0x02) + Civ.niveauBcd(if (emission) 0 else smetre)
+            c.size == 2 && c[0] == 0x15 && c[1] in listOf(0x11, 0x12, 0x13) ->
+                byteArrayOf(0x15, c[1].toByte()) + Civ.niveauBcd(if (!emission) 0 else when (c[1]) { 0x11 -> 100; 0x12 -> 20; else -> 30 })
             else -> byteArrayOf(Civ.NG.toByte())
         }
         envoyerCiv(Civ.trame(Civ.CONTROLEUR, reponse, source = comportement.adresseCiv), t)

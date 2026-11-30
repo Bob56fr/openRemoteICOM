@@ -77,12 +77,11 @@ internal object RigMedia {
             refresh(force = true)
             return
         }
-        val s = MediaSession(app, "openRemoteTRX")
+        val s = MediaSession(app, "openRemoteTRXlan")
         s.setCallback(Callback(), main)
         session = s
         scope = CoroutineScope(SupervisorJob() + ContextCompat.getMainExecutor(app).asCoroutineDispatcher()).also { sc ->
             sc.launch { RigHub.ui.collect { refresh() } }
-            sc.launch { VoiceHub.ui.collect { refresh() } }              // EQ du sous-titre
         }
         refresh(force = true)
         s.isActive = true
@@ -110,10 +109,9 @@ internal object RigMedia {
 
     private fun screen(): CarScreen {
         val ui = RigHub.ui.value
-        val voice = VoiceHub.ui.value
         return Car.screen(
             ui.rig, ui.station?.name, ui.muted, ui.micAllowed, ui.carNotice,
-            eq = voice.settings.enabled && !voice.breizh, preview = stepper.pending, selcall = ui.rig.selcall,
+            eq = false, preview = stepper.pending, selcall = ui.rig.selcall,
         )
     }
 

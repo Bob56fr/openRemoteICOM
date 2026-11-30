@@ -15,7 +15,7 @@ import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
+import android.net.Network
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Handler
@@ -25,6 +25,13 @@ import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import com.rfdiy.openremotetrxlan.icomlan.ConfigClient
+import com.rfdiy.openremotetrxlan.icomlan.EcouteurClient
+import com.rfdiy.openremotetrxlan.icomlan.EtatClient
+import com.rfdiy.openremotetrxlan.icomlan.ParametresSon
+import com.rfdiy.openremotetrxlan.icomlan.reseau.LienUdp
+import com.rfdiy.openremotetrxlan.logic.Bande
+import com.rfdiy.openremotetrxlan.logic.ConfigSecurite
 import com.rfdiy.openremotetrxlan.logic.Format
 import com.rfdiy.openremotetrxlan.logic.HeadsetMic
 import com.rfdiy.openremotetrxlan.logic.HeadsetMicStep
@@ -33,167 +40,93 @@ import com.rfdiy.openremotetrxlan.logic.LinkStatus
 import com.rfdiy.openremotetrxlan.logic.MediaAction
 import com.rfdiy.openremotetrxlan.logic.MediaKey
 import com.rfdiy.openremotetrxlan.logic.MediaKeys
+import com.rfdiy.openremotetrxlan.logic.MemoireEnRam
+import com.rfdiy.openremotetrxlan.logic.ModelePoste
 import com.rfdiy.openremotetrxlan.logic.RigSession
 import com.rfdiy.openremotetrxlan.logic.RigState
-import com.rfdiy.openremotetrxlan.logic.SessionLink
 import com.rfdiy.openremotetrxlan.logic.Tr
 import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
- * Service au premier plan, SEUL propriétaire de la connexion avec la station (CLAUDE.md, « Client Android »).
- * Tout ce qui touche la session passe par UN fil (« rig ») : messages, minuterie de 400 ms, actions des vues.
+ * Service au premier plan, SEUL propriétaire de la connexion avec le POSTE (protocole réseau Icom, :icomlan).
+ *
+ * Fils : le client Icom et la session ([RigSession]) vivent sur le fil du lien UDP ([LienUdp]) ; les vues passent
+ * par [onRig]. Sans liaison, le fil « rig » sert de file d'attente. Toutes les heures : `SystemClock.elapsedRealtime`.
  *
  * Garde la réception écran éteint (verrous de veille et Wi-Fi), affiche une notification permanente avec STOP,
- * et applique E5 : perte du focus audio (appel) pendant SON émission => STOP.
- *
- * Réglage « PTT par le bouton du casque ou du volant » (désactivé par défaut) : session média Android qui reçoit
- * Lecture/Pause d'un casque filaire ou Bluetooth et des touches du volant (logic.MediaKeys). Réglage « micro du
- * casque Bluetooth » : casque en mode appel pendant l'émission SEULEMENT (logic.HeadsetMic, étape 96).
+ * et applique la sécurité d'émission (CAHIER-DES-CHARGES.md § 6) par [RigSession] et sa [com.rfdiy.openremotetrxlan.logic.SecuriteEmission].
+ * Le son (réception, micro) arrive au lot L4 : d'ici là, sans son d'émission, toute émission est coupée en 500 ms.
  */
 class RigService : Service() {
     private val executor = Executors.newSingleThreadExecutor { r -> Thread(r, "rig") }
     private val scope = CoroutineScope(SupervisorJob() + executor.asCoroutineDispatcher())
-    private lateinit var rtc: RtcLink
+    private val modele = ModelePoste.charger("IC-7300MK2")
     private lateinit var session: RigSession
     private lateinit var sounds: LinkSounds
+    @Volatile private var lien: LienUdp? = null
     private var request: RigHub.Request? = null
-    private var attempt: Job? = null
-    private var ticker: Job? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
     private var focus: AudioFocusRequest? = null
     private var userMuted = false
     private var focusLost = false
     private var wasMine = false
-    private var micOpen = false                                   // fil « rig » : micro réellement ouvert
-    private var micOpening: Job? = null                           // ouverture en attente de la fin du bip de prise
     private var lastNotification = ""
     private var foreground = false
     private var commListener: Any? = null                         // AudioManager.OnCommunicationDeviceChangedListener (Android 12+)
-    private var deviceAddedAt: Long? = null                       // fil « rig »
+    private var deviceAddedAt: Long? = null
     private var lastMediaKeyAt: Long? = null
     private var headsetMic = false
-    private val headsetCall = HeadsetMic()                        // fil « rig »
+    private val headsetCall = HeadsetMic()
     private var headsetName = ""
+    private var reseau: ConnectivityManager.NetworkCallback? = null
+    private var reseauActuel: Network? = null
     private val devices = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>?) {
-            executor.execute { deviceAddedAt = now() }             // casque ou voiture arrivé : « lecture » automatique ignorée
+            onRig { _, t -> deviceAddedAt = t }                     // casque ou voiture arrivé : « lecture » automatique ignorée
         }
     }
 
     private fun now(): Long = SystemClock.elapsedRealtime()
 
-    // ------------------------------------------------------------------ manipulation CW (étape 413)
-    private var cwTicker: Job? = null
-
-    /** Type de réseau annoncé à la station pour les mesures du POC (liste fermée de la station). */
-    private fun cwNet(): String? = when (netType()) {
-        "wifi" -> "wifi"; "mobile" -> "cellular"; "lan" -> "ethernet"; else -> null    // i18n-ok
-    }
-
-    internal fun cwArm() {
-        executor.execute {
-            session.cwArm(now(), cwNet())
-            startCwTicker()
-        }
-    }
-
-    internal fun cwDisarm() { executor.execute { session.cwDisarm(now()); CwSidetone.key(false) } }
-
-    /** Appui à l'instant `at` (horloge elapsedRealtime, ms) : relevé par l'écran au toucher, pas à l'exécution. */
-    internal fun cwPress(paddle: com.rfdiy.openremotetrxlan.logic.Paddle, pressed: Boolean, at: Double) {
-        executor.execute {
-            session.cwPress(now(), at, paddle, pressed)
-            CwSidetone.key(session.snapshot.cw.keyDown)
-        }
-    }
-
-    internal fun cwSettings(settings: com.rfdiy.openremotetrxlan.logic.CwSettings) {
-        CwSidetone.toneHz = settings.toneHz.toDouble()
-        CwSidetone.volume = settings.sidetone
-        executor.execute { session.cwSettings(now(), settings) }
-    }
-
-    /** Rappel toutes les 5 ms tant que la CW est armée ou en cours d'armement : éléments iambiques, paquets, retour local. */
-    private fun startCwTicker() {
-        if (cwTicker?.isActive == true || !session.cwActive) return
-        CwSidetone.start()
-        rtc.setDucked(true)                                       // son reçu à -20 dB pendant l'armement (cahier § 6)
-        cwTicker = scope.launch {
-            try {
-                while (isActive && session.cwActive) {
-                    session.cwPoll(now())
-                    CwSidetone.key(session.snapshot.cw.keyDown)
-                    delay(5)
-                }
-            } finally {
-                CwSidetone.key(false)
-                CwSidetone.stop()
-                rtc.setDucked(false)
-            }
-        }
-    }
-
-    /** Exécute sur le fil de la session. */
+    /** Exécute [block] sur le fil de la session : celui du lien s'il existe, sinon le fil « rig ». */
     internal fun onRig(block: (RigSession, Long) -> Unit) {
-        executor.execute { block(session, now()) }
+        val l = lien
+        if (l != null) l.executer { _, t -> block(session, t) } else executor.execute { block(session, now()) }
     }
 
     override fun onCreate() {
         super.onCreate()
-        AppLang.apply(this)                                          // langue des textes (notification, refus)
+        AppLang.apply(this)
         sounds = LinkSounds(this)
-        VoiceHub.load(this)
-        val prefs = getSharedPreferences(RigHub.PREFS, MODE_PRIVATE)
-        headsetMic = prefs.getBoolean(RigHub.PREF_HEADSET_MIC, false)
-        val processing = com.rfdiy.openremotetrxlan.logic.MicProfiles.processing(
-            prefs.getString(RigHub.PREF_MIC_PROFILE, null), prefs.getBoolean(RigHub.PREF_MIC_ECHO, true), prefs.getBoolean(RigHub.PREF_MIC_NOISE, false),
-        )
-        rtc = RtcLink(
-            this,
-            post = { block -> runCatching { executor.execute(block) } },
-            onMessage = { text -> session.onMessage(now(), text) },
-            onClosed = { code -> session.onLinkClosed(now(), code) },
-            onSpectrum = { bytes -> RigHub.offerSpectrum(bytes) },
-            processing = processing,
-            device = RigHub.deviceId(this),
-            agent = "android " + (runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""),
-        )
-        SpatialHub.load(this)
-        SpatialHub.attach(rtc) { block -> runCatching { executor.execute(block) } }
-        session = RigSession(object : SessionLink {
-            override fun startAttempt() = launchAttempt()
-            override fun send(text: String): Boolean = rtc.send(text)
-            override fun sendCw(text: String): Boolean = rtc.sendCw(text)
-            override fun setMicOpen(open: Boolean) {
-                if (headsetMic) headsetStep(headsetCall.micWanted(open, now())) else if (open) openMicAfterBeep() else closeMic()
-            }
-            override fun close() {
-                attempt?.cancel()
-                attempt = null
-                closeMic()                                         // ouverture en attente annulée, état remis
-                rtc.close()
-            }
-            override fun alert(kind: LinkAlert) = sounds.play(kind)
-        }, netType = { netType() }, radio = { netRadio.take() })
-        session.onNetExport = { name, bytes -> RigHub.offerNetExport(name, bytes) }
-        session.onMonitoringReport = { name, bytes -> RigHub.offerMonitoringReport(name, bytes) }
-        session.onChange = { state -> onState(state) }
-        session.onBandSpots = { spots -> request?.let { BandStore(this).save(it.account.id, spots) } }
+        headsetMic = getSharedPreferences(RigHub.PREFS, MODE_PRIVATE).getBoolean(RigHub.PREF_HEADSET_MIC, false)
+        session = nouvelleSession(null)
         RigHub.service = this
         createChannel()
+    }
+
+    private fun nouvelleSession(compte: StationAccount?): RigSession {
+        val s = RigSession(
+            modele,
+            ConfigSecurite(Bande.FRANCE_HF_50),
+            if (compte != null) MemoireReglagesPrefs(this, compte.id) else MemoireEnRam(),
+            { trame -> lien?.let { it.client.envoyerCiv(trame, now()) } ?: false },
+            { lien?.client?.capacites?.emissionPermise == true },
+            memoires = if (compte != null) MemoryStore(this).load(compte.id) else emptyList(),
+            bandes = if (compte != null) BandStore(this).load(compte.id) else emptyMap(),
+        )
+        s.onChange = { state -> onState(state) }
+        s.onAlerte = { kind -> sounds.play(kind) }
+        s.onBip = { sounds.play(LinkAlert.SWR_HIGH) }
+        if (compte != null) {
+            s.onMemoires = { m -> MemoryStore(this).save(compte.id, m) }
+            s.onBandes = { b -> BandStore(this).save(compte.id, b) }
+        }
+        return s
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -208,22 +141,23 @@ class RigService : Service() {
                 val req = goForeground(asked) ?: return START_NOT_STICKY   // micro refusé par Android : réception seule
                 executor.execute {
                     request = req
+                    session = nouvelleSession(req.account)
                     RigHub.publish { it.copy(station = req.account, micAllowed = req.useMic) }
                     applyMute()
-                    session.begin(now(), req.account.reconnectWindowS, BandStore(this).load(req.account.id))
-                    startTicker()
+                    session.begin(now())
+                    ouvrirLien(req)
                 }
             }
             ACTION_STOP -> onRig { s, t -> s.stop(t) }
             ACTION_DISCONNECT -> userDisconnect()
             else -> if (!foreground) stopSelf()
         }
-        return START_NOT_STICKY                                   // jamais relancé seul par Android : RX par défaut
+        return START_NOT_STICKY                                   // jamais relancé seul par Android : réception par défaut
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    /** Application retirée des récentes : on se déconnecte proprement (la station couperait de toute façon). */
+    /** Application retirée des récentes : on se déconnecte proprement (PTT à 0, réglages remis, jeton rendu). */
     override fun onTaskRemoved(rootIntent: Intent?) {
         userDisconnect()
         super.onTaskRemoved(rootIntent)
@@ -232,13 +166,11 @@ class RigService : Service() {
     override fun onDestroy() {
         RigHub.service = null
         releaseMedia()
-        runCatching {
-            executor.submit {
-                session.onChange = null
-                session.disconnect(now())
-                rtc.release()
-            }.get(2, TimeUnit.SECONDS)
+        lien?.let { l ->
+            l.executer { _, t -> session.onChange = null; session.disconnect(t, remettreReglages = true) }
+            runCatching { l.fermer(1500) }
         }
+        lien = null
         scope.cancel()
         executor.shutdown()
         releaseLocks()
@@ -247,17 +179,24 @@ class RigService : Service() {
         super.onDestroy()
     }
 
+    /** Déconnexion voulue : STOP, réglages d'origine remis, puis fermeture propre (jeton rendu au poste). */
     internal fun userDisconnect() {
+        val l = lien
+        if (l == null) {
+            executor.execute { session.disconnect(now(), remettreReglages = false); request = null; finish() }
+            return
+        }
+        l.executer { _, t -> session.disconnect(t, remettreReglages = true) }
         executor.execute {
-            session.disconnect(now())
+            Thread.sleep(400)                                      // le temps que STOP et les réglages partent
+            runCatching { l.fermer(1500) }
+            lien = null
             request = null
             finish()
         }
     }
 
-    internal fun setAudioSink(sink: AudioTap?) {
-        executor.execute { rtc.setAudioSink(sink?.sink) }
-    }
+    internal fun setAudioSink(sink: AudioTap?) = Unit           // son : lot L4
 
     internal fun setMuted(on: Boolean) {
         executor.execute {
@@ -268,135 +207,60 @@ class RigService : Service() {
 
     // ------------------------------------------------------------------ connexion
 
-    private fun launchAttempt() {
-        val req = request ?: return
-        attempt?.cancel()
-        RigHub.resetSpectrum()
-        attempt = scope.launch {
-            try {
-                rtc.open(req.account, req.password, req.useMic)
-                session.answered(now())
-            } catch (e: AttemptException) {
-                session.attemptFailed(now(), e.code, e.detail)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                session.attemptFailed(now(), "client_error", e.message ?: "")
+    private fun ouvrirLien(req: RigHub.Request) {
+        val ecouteur = object : EcouteurClient {
+            override fun surEtat(etat: EtatClient, detail: String) {
+                session.surEtatClient(now(), etat, detail)
+                if (etat == EtatClient.REFUSE) executor.execute { lien = null; request = null; finish() }
+            }
+            override fun surCiv(trame: ByteArray) = session.surCiv(now(), trame)
+        }
+        val config = ConfigClient(req.account.user, req.password, "openRemoteTRXlan", ParametresSon(emission = req.useMic))
+        val l = try {
+            LienUdp(req.account.url.trim(), config, ecouteur, horloge = ::now)
+        } catch (e: Exception) {
+            session.note(now(), e.message ?: e.toString(), warn = true)
+            return
+        }
+        l.apresTic = { c, t -> session.tick(t, c.silenceMs(t)) }
+        lien = l
+        l.demarrer()
+        surveillerReseau()
+    }
+
+    /** Changement de réseau (Wi-Fi <-> 4G) : retour en réception (§ 6.2, règle 6). */
+    private fun surveillerReseau() {
+        val cm = getSystemService(ConnectivityManager::class.java) ?: return
+        reseauActuel = cm.activeNetwork
+        val cb = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                if (reseauActuel != null && network != reseauActuel) onRig { s, t -> s.surChangementReseau(t) }
+                reseauActuel = network
+            }
+            override fun onLost(network: Network) {
+                if (network == reseauActuel) onRig { s, t -> s.surChangementReseau(t) }
             }
         }
+        runCatching { cm.registerDefaultNetworkCallback(cb) }.onSuccess { reseau = cb }
     }
 
-    private fun startTicker() {
-        if (ticker?.isActive == true) return
-        ticker = scope.launch {
-            while (isActive) {
-                session.tick(now(), online())
-                netHealthStep()
-                netRadioStep()
-                if (headsetMic) headsetStep(headsetCall.tick(now()))
-                delay(com.rfdiy.openremotetrxlan.protocol.Protocol.HEARTBEAT_TICK_MS)
-            }
-        }
+    private fun oublierReseau() {
+        val cb = reseau ?: return
+        runCatching { getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) }
+        reseau = null
     }
 
-    private val netRadio by lazy { NetRadio(this) }
-    private var nextRadio = 0L
-
-    /** Radio du téléphone toutes les 2 s pendant que la sonde tourne (fil de la session). */
-    private fun netRadioStep() {
-        val t = now()
-        if (!session.netProbing || t < nextRadio) return
-        nextRadio = t + 2000
-        netRadio.sample()
-        val shown = netRadio.shown()
-        if (RigHub.ui.value.radio != shown) RigHub.publish { it.copy(radio = shown) }
-    }
-
-    private var nextHealth = 0L
-    private var healthBusy = false
-
-    /** Sonde réseau : GET /health toutes les 5 s (hors WebRTC), aussi pendant une reconnexion. */
-    private fun netHealthStep() {
-        val req = request ?: return
-        val t = now()
-        if (!session.netProbing || healthBusy || t < nextHealth) return
-        nextHealth = t + com.rfdiy.openremotetrxlan.logic.NetClient.HEALTH_EVERY_MS
-        healthBusy = true
-        scope.launch {
-            val ok = withContext(Dispatchers.IO) { StationHttp(req.account.url, req.account.fingerprint).health() }
-            healthBusy = false
-            session.netHealth(ok)
-        }
-    }
-
-    /** Type de réseau pour la sonde (4G / 5G : lot 6, avec la radio). */
-    private fun netType(): String? {
-        val cm = getSystemService(ConnectivityManager::class.java) ?: return null
-        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return null
-        return when {
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "mobile"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "lan"
-            else -> "unknown"
-        }
-    }
-
-    private fun online(): Boolean {
-        val cm = getSystemService(ConnectivityManager::class.java) ?: return true
-        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-    }
-
-    /**
-     * Sur le fil « rig ». Le bip de prise (90 ms) sort du haut-parleur du téléphone au moment où la station confirme
-     * l'émission : micro ouvert tout de suite, on l'entendait parfois sur l'air (latence de sortie, écho que
-     * l'annulation n'efface pas toujours). Le micro ne s'ouvre donc que MIC_AFTER_BEEP_MS plus tard (silence envoyé
-     * jusque-là). Fermeture toujours immédiate : elle annule une ouverture en attente (même fil, pas de course).
-     */
-    private fun openMicAfterBeep() {
-        if (micOpen || micOpening?.isActive == true) return        // setMicOpen(true) revient à chaque état
-        micOpening = scope.launch {
-            delay(MIC_AFTER_BEEP_MS)
-            micOpening = null
-            micOpen = true
-            rtc.setMicOpen(true)
-        }
-    }
-
-    private fun closeMic() {
-        micOpening?.cancel()
-        micOpening = null
-        micOpen = false
-        rtc.setMicOpen(false)
-    }
-
-    /** Sur le fil « rig » : publie l'état, bips d'émission, notification ; fin du service si déconnecté. */
-    private var savedWol: List<com.rfdiy.openremotetrxlan.protocol.WolDevice>? = null
-
+    /** Publie l'état, bips d'émission, notification ; fin du service si déconnecté. */
     private fun onState(state: RigState) {
         RigHub.publish { it.copy(rig = state) }
-        // Liste Wake-on-LAN (étape 428) : gardée dans le téléphone à chaque liste reçue (hello, wol_devices), pour
-        // pouvoir rallumer la station quand elle sera éteinte
-        val wol = state.wol
-        if (wol != null && wol !== savedWol) request?.let { WolStore(this).save(it.account.id, wol) }
-        savedWol = wol
-        VoiceHub.setBreizhRoute(state.breizh?.effectsOff == true)          // voix par Breizh : égaliseur et effets coupés
         val mine = state.ptt?.let { it.mine && it.transmitting } ?: false
-        // Micro du casque : bip de prise quand le micro s'ouvre vraiment (casque en mode appel ~1 s plus tard, headsetStep).
-        // CW armée (étape 413) : aucun bip aux pauses et reprises V2, il se mêlerait au retour local
-        if (mine != wasMine && !(mine && headsetMic) && !state.cw.armed) sounds.txBeep(mine)
+        if (mine != wasMine && !(mine && headsetMic)) sounds.txBeep(mine)
         wasMine = mine
-
         updateNotification(state)
-        if (state.status == LinkStatus.DISCONNECTED && request != null && attempt?.isActive != true) {
-            request = null                                         // abandon : plus rien à garder au premier plan
-            finish()
-        }
     }
 
     private fun finish() {
-        ticker?.cancel()
-        ticker = null
+        oublierReseau()
         releaseLocks()
         abandonFocus()
         releaseHeadsetMic()
@@ -404,6 +268,7 @@ class RigService : Service() {
         Handler(mainLooper).post { releaseMedia() }
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         foreground = false
+        RigHub.publish { it.copy(rig = it.rig.copy(status = LinkStatus.DISCONNECTED, ptt = null, state = null, armed = false)) }
         stopSelf()
     }
 
@@ -444,6 +309,10 @@ class RigService : Service() {
         if (!foreground) stopSelf()
         return null
     }
+
+    // Micro du téléphone ou du casque : lot L4 (son).
+    private fun openMicAfterBeep() = Unit
+    private fun closeMic() = Unit
 
     // ------------------------------------------------------------------ casque et volant
 
@@ -697,7 +566,7 @@ class RigService : Service() {
 
     private fun applyMute() {
         val muted = userMuted || focusLost
-        rtc.setMuted(muted)
+        // Coupure du son reçu : lot L4 (son).
         RigHub.publish { it.copy(muted = userMuted) }
     }
 

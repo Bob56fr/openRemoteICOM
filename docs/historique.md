@@ -65,3 +65,13 @@
   `com.rfdiy.openremotetrxlan` 0.3.0 (code 1) ; nom affiché « openRemoteTRXlan ».
 - Point de départ : construit tel quel (APK de débogage) sur tour radio. Aucun lien avec le dépôt
   openRemoteTRX : les fichiers sont copiés, plus rien ne pointe vers lui.
+- Liaison avec le poste : `RigSession` réécrite sur `:icomlan` + `PilotePoste` (même `RigState` pour les écrans
+  repris ; fonctions de la station laissées nulles, donc cachées) ; commandes des écrans traduites en CI-V par la
+  liste fermée ; mémoires et dernières fréquences par bande gardées dans le téléphone ; textes `lan.*` (51 clés,
+  4 langues). `RigService` réécrit autour de `LienUdp` (PTT à 0 et réglages remis à la déconnexion, changement de
+  réseau = retour en réception) ; notification, session média, casque et focus audio gardés.
+- Dégraissage : WebRTC et 7 fichiers de `core`, 20 écrans de la station, 68 fonctions de `RigHub`, onglets AMIS /
+  EQ / CW ; bouton STOP simple ; fenêtre « Réglages du poste à corriger » ; écran de connexion au poste (adresse IP,
+  compte, mot de passe ; plus de QR code ni de certificat).
+- Tests : 7 tests de `RigSession` contre le faux poste ; tests repris des fonctions indépendantes gardés, tests de
+  l'ancienne session et des fonctions de la station retirés. 106 tests réussis ; APK construit.
