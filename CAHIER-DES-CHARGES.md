@@ -15,6 +15,7 @@ Langue de travail : français. Réponses concises, avis honnêtes : signaler tou
 - Nouveaux cas : chien de garde du son, émission déclenchée ailleurs (façade, USB).
 - Ports ouverts sur la box : **permis après acceptation explicite** (décidé).
 - v2.1 : **application totalement indépendante** d'openRemoteTRX. L'interface est importée une seule fois puis dégraissée ; aucun lien ne reste entre les deux dépôts (§ 3). Toutes les décisions du § 14 sont prises.
+- v2.1 : essai P0 : le poste reste en émission jusqu'à son TOT quand le client disparaît ; plafond de puissance en FM / AM (§ 6.2, règle 4 bis).
 - v2.1 : **phonie en USB, LSB, AM, FM ordinaires** (`DATA OFF MOD` sur LAN) ; modes DATA retirés du choix des modes, affichés seulement si le poste y est déjà (§ 7, § 9).
 
 ---
@@ -118,7 +119,8 @@ Il n'y a **pas de station** pour reprendre la main. On distingue deux familles d
 1. **PTT en bascule uniquement**, jamais en maintien. Aucune exception.
 2. **Réception au démarrage et à chaque (re)connexion** : la première commande envoyée est « PTT à 0 ».
 3. **TOT de l'application** : 90 s par défaut, plafond 120 s, bip 10 s avant la coupure, compte à rebours affiché.
-4. **TOT du poste.** À la connexion, l'application lit le TOT du poste. S'il est sur OFF, ou illisible, l'émission est refusée et l'application propose **« Régler le TOT du poste à 3 min »** d'un appui (§ 7). C'est la seule protection qui marche quand le téléphone plante en pleine émission (décidé).
+4. **TOT du poste.** À la connexion, l'application lit le TOT du poste. S'il est sur OFF, ou illisible, l'émission est refusée et l'application propose **« Régler le TOT du poste à 3 min »** d'un appui (§ 7). C'est la seule protection qui marche quand le téléphone plante en pleine émission (décidé). **Mesuré à l'essai P0 (2026-11-30)** : application tuée en pleine émission → le poste abandonne la session réseau après 15 s environ mais **reste en émission jusqu'à son TOT**. Sur l'IC-7300MK2, ce TOT (menu « Time-Out Timer (CI-V) ») vaut au minimum 3 min ; 3 min est donc la valeur proposée, et une valeur plus longue déclenche un avertissement.
+4 bis. **Puissance limitée dans les modes à porteuse (FM, AM).** Une émission abandonnée y garde une porteuse pleine pendant tout le TOT (en BLU, sans son, le poste n'émet presque rien ; à confirmer). Avant chaque émission en FM ou en AM, l'application relit la puissance (`14 0A`) et, si elle dépasse le plafond du fichier du modèle, la ramène au plafond et l'affiche. Le manuel de l'IC-7300MK2 ne donne pas de chiffre (seulement « ne pas émettre longtemps en continu ») ; l'AM est déjà limitée à 25 W par le poste. Plafond FM à décider par l'utilisateur (§ 14).
 5. **Chien de garde du son** : si le son d'émission ne produit plus de trames pendant plus de 500 ms (micro perdu, fil du son bloqué alors que la session réseau reste vivante), l'application envoie « PTT à 0 ». C'est le cas le plus dangereux : le poste voit une session saine et reste en émission, avec une porteuse en FM ou en AM.
 6. **Retour en réception immédiat** si l'application passe en arrière-plan sans être la session média active, si l'écran se verrouille hors mode autorisé, si le réseau change (Wi-Fi ↔ 4G), sur appel téléphonique entrant, ou sur STOP.
 7. **Perte des réponses du poste** : seuils fixés **après** l'essai P0 (cas 7), pour ne pas couper sans cesse en 4G. Point de départ : arrêt du son d'émission à 1 s, « PTT à 0 » à 3 s, déconnexion au-delà. Quand le lien est vraiment mort, « PTT à 0 » n'arrive pas : c'est le délai du poste qui compte, et il est annoncé (règle 12).
@@ -244,3 +246,6 @@ Toutes prises le 2026-11-30 :
 5. Code d'openRemoteTRX : **importé une fois puis dégraissé**, aucun partage ni lien ensuite (§ 3).
 6. Diffusion : **gratuite**, comme openRemoteTRX, en **application totalement indépendante** (sa propre fiche Google Play).
 7. Dépôt **public** dès le départ.
+
+**À prendre**
+8. Plafond de puissance en FM (et en AM si plus bas que les 25 W du poste) pour l'IC-7300MK2.
