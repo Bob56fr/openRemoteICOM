@@ -37,3 +37,10 @@ Lot L0. But : mesurer ce que fait le poste quand le client disparaît, pour écr
 
 - 2026-11-30 : le poste répond sur 192.168.1.84:50001 à « es-tu là ? » par « je suis là » (identifiant
   de session du poste renvoyé). Aucune connexion ouverte.
+- 2026-11-30, sonde `outils/sonde_l0.py` (réception seule, compte de test) : identification, jeton,
+  capacités, ouverture des flux CI-V (50002) et son (50003) réussies.
+- Cas 6, en partie : le poste a accepté la sonde pendant que RS-BA1 tenait déjà le flux contrôle.
+- Cas 2, en réception : sonde tuée sans déconnexion → le poste envoie encore son et CI-V vers elle
+  pendant 80 à 90 s, reste muet aux nouveaux clients pendant ce temps, puis refuse encore les flux
+  (erreur `ff ff ff fd`) plus de 10 minutes après. **À refaire en émission sur charge fictive : le poste
+  reste-t-il en émission pendant ces 80 à 90 s ?**

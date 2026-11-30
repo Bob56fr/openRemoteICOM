@@ -125,7 +125,7 @@ Tous les paquets de session reprennent l'en-tête commun, puis :
 | 0x10 | 4 | taille utile = longueur − 0x10 (gros-boutiste) |
 | 0x14 | 1 | 0x01 = demande, 0x02 = réponse |
 | 0x15 | 1 | nature de la demande (voir chaque paquet) |
-| 0x16 | 2 | séquence interne de session, +1 à chaque demande [à vérifier : position exacte, 0x16 ou 0x17] |
+| 0x16 | 2 | séquence interne de session, +1 à chaque demande (gros-boutiste) [vu] |
 | 0x1A | 2 | identifiant de demande de jeton, tiré au hasard par le client |
 | 0x1C | 4 | jeton donné par le poste à l'identification |
 
@@ -206,7 +206,7 @@ Même longueur que la demande de flux ; le poste l'envoie pour dire qui l'utilis
 | Pos. | Taille | Champ |
 |---|---|---|
 | 0x40 | 32 | nom du poste |
-| 0x60 | 4 | **occupé** (non nul = une session est en cours) |
+| 0x60 | 1 | **occupé** : 0x01 = flux déjà attribués (vu : `01 00 00 00`) [vu] |
 | 0x64 | 16 | nom de l'ordinateur qui l'occupe |
 | 0x84 | 4 | adresse IP de cet ordinateur |
 
@@ -226,6 +226,8 @@ autre client arrive ou part. [sources]
 
 Si les ports valent 0 ou si l'erreur n'est pas nulle : demande de flux **refusée** (poste encore occupé
 par une ancienne session) ; nouvelle tentative au renouvellement de jeton suivant. [sources]
+Vu le 2026-11-30 : erreur `ff ff ff fd` avec ports 0, alors que l'occupation disait « occupé » sans nom
+d'ordinateur ni adresse : flux encore réservés par une session tuée sans restitution du jeton.
 
 ### 5.9 Déroulé complet d'une connexion
 
@@ -329,10 +331,24 @@ PCM 16 bits 48 kHz ≈ 768 kbit/s.
 - Le récepteur garde un tampon anti-gigue (kappanhang 100 ms) et compte les paquets perdus.
 - Si aucun son n'arrive pendant 5 s, kappanhang considère le flux mort.
 
-## 9. Ce qui reste à établir (lot L0)
+## 9. Vu sur l'IC-7300MK2 (2026-11-30)
+
+- Capacités : nom « Bob 7300MK2 » (nom réglé dans le poste, pas le modèle : ne pas s'en servir pour
+  reconnaître le modèle ; utiliser l'adresse CI-V et `19 00`), son « ICOM_VAUDIO », adresse CI-V `b6`,
+  CI-V à 19200 bauds, masques d'échantillonnage réception et émission `01 8b` (émission par le réseau
+  permise). Type de liaison annoncé : « FTTH ».
+- Le poste **accepte un second client** sur le flux contrôle pendant qu'un autre (RS-BA1) y est déjà.
+- Le poste envoie souvent des inactifs (16 octets, type 0x00) sur le flux contrôle : les ignorer.
+- **Client tué sans se déconnecter** (sonde plantée à 21:37:03, flux ouverts, en réception) : le poste
+  continue d'envoyer le son et le CI-V vers le client mort pendant **80 à 90 s**, et ne répond plus à
+  « es-tu là ? » pendant ce temps. Ensuite il répond de nouveau, mais **refuse encore les flux** plus de
+  10 minutes après (erreur `ff ff ff fd`). Conséquence pour l'application : toujours rendre le jeton,
+  garder ses identifiants de session pour pouvoir fermer proprement l'ancienne session après un
+  redémarrage, et prévoir le message « poste encore réservé par une session précédente ».
+
+## 10. Ce qui reste à établir (lot L0)
 
 - Valeurs exactes des capacités du 7300MK2 (nom, masques d'échantillonnage, adresse CI-V).
-- Position exacte de la séquence interne de session (0x16 ou 0x17).
 - Ordre des octets des échantillons PCM 16 bits, et contenu du champ 0x10 des paquets de son.
 - **Délai au bout duquel le poste coupe une session muette, et s'il repasse en réception à ce moment**
   (essai P0 cas 1 à 3) : c'est la donnée de sécurité la plus importante.
@@ -340,7 +356,7 @@ PCM 16 bits 48 kHz ≈ 768 kbit/s.
 - Lecture du TOT du poste (`1A 05 00 32` ?) et valeurs.
 - Allumage depuis la veille par le réseau.
 
-## 10. Captures de référence
+## 11. Captures de référence
 
 À faire avec Wireshark (`tshark` par ssh) sur tour radio, filtre `host 192.168.1.84 and udp`, rangées
 dans `docs/captures/` **seulement si elles sont faites avec un compte et un mot de passe d'essai**, changés
