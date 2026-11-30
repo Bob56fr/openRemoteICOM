@@ -65,3 +65,20 @@ Même essai en **FM sur 28,5 MHz, puissance au maximum** (255 = 100 W), capture 
 puissance écrite à 63 (25 W) à 7,000 s, relue 63 à 7,007 s, **PTT à 1 seulement à 7,012 s** ; émission à
 25 W ; bascule correcte ; micro coupé → réception relue **508 ms** après ; DATA OFF MOD remis à 4. Le poste
 reste à 25 W après l'essai (la puissance d'origine n'est pas remise, voulu).
+
+## Coupures réseau du client (2026-12-01, réception seule, outil `icomlan/outil/EssaiCoupure.kt`)
+
+Constat de l'utilisateur au lot L4 : Wi-Fi du téléphone coupé pendant une émission → si la coupure dépasse ~10 s,
+plus moyen de repasser en réception depuis l'application (seul TRANSMIT en façade ou le TOT coupent).
+
+| Cas | Résultat |
+|---|---|
+| A : coupure 12 s, même session | le CI-V répond dès le retour du réseau |
+| A2 : coupure 25 s, même session | **le poste a gardé la session** : CI-V immédiat |
+| D : ancienne session fermée proprement (jeton rendu), client neuf | CI-V en 0,9 s |
+| C : ancienne session abandonnée, client neuf | flux refusés, CI-V après **66 s** |
+| B : version 0.4.0 (reprise après 10 s par le même client) | **aucun CI-V en 3 min** (le bug) |
+
+Corrections (0.4.1) : session gardée 60 s ; au-delà, jeton rendu puis reprise sous une nouvelle identité
+(nouvel identifiant, nouveaux ports) ; demande des flux renouvelée toutes les 5 s. Faux poste mis à jour
+(abandon à 30 s, réservation de 66 s levée par le jeton rendu).

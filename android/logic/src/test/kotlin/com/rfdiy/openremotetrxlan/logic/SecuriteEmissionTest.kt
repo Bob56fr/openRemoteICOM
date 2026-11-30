@@ -316,15 +316,30 @@ class SecuriteEmissionTest {
     }
 
     @Test
-    fun coupure_longue_reconnexion_et_ptt_a_zero_d_abord() {
+    fun coupure_de_25_s_ptt_a_zero_au_retour_du_reseau() {
+        // Bug du 2026-12-01 (Wi-Fi coupé plus de 10 s : plus moyen de repasser en réception) : la session est
+        // maintenant gardée 60 s, et le PTT à 0 répété passe dès le retour du réseau.
         val b = pret()
         b.emettre()
         b.r.coupe = true
-        b.r.avancer(20_000, pasMs = 10)
+        b.r.avancer(25_000, pasMs = 10)
+        assertTrue(b.poste.emission)
+        b.r.coupe = false
+        b.r.avancer(1500)
+        assertFalse(b.poste.emission)
+        assertEquals(Phase.RECEPTION, b.phase)
+    }
+
+    @Test
+    fun coupure_longue_client_neuf_puis_ptt_a_zero_d_abord() {
+        val b = pret()
+        b.emettre()
+        b.r.coupe = true
+        b.r.avancer(70_000, pasMs = 10)
         assertEquals(Phase.LIAISON_PERDUE_EN_EMISSION, b.phase)
         assertTrue(b.poste.emission, "le poste a lâché la session mais émet jusqu'à son TOT")
         b.r.coupe = false
-        assertTrue(b.r.avancerJusqua(5000) { b.r.client.etat == EtatClient.PRET }, "reconnexion")
+        assertTrue(b.r.avancerJusqua(40_000) { b.r.client.etat == EtatClient.PRET }, "reconnexion")
         b.r.avancer(1000)
         assertFalse(b.poste.emission, "première commande de la nouvelle session : PTT à 0")
         assertEquals(Phase.RECEPTION, b.phase)

@@ -47,8 +47,10 @@ class ClientIcom(
     private val ecouteur: EcouteurClient,
     portsLocaux: () -> Pair<Int, Int>,
     alea: Random = Random.Default,
+    /** Silence du poste au-delà duquel la liaison est tenue pour perdue et la connexion reprise de zéro. */
+    private val perteLiaisonMs: Long = PERTE_LIAISON_MS,
 ) {
-    private val sid = alea.nextInt()
+    private var sid = alea.nextInt()
     val controle = TransportFlux("contrôle", sid, Cote.CLIENT, { sortie(Canal.CONTROLE, it) })
     val civ = TransportFlux("CI-V", sid, Cote.CLIENT, { sortie(Canal.CIV, it) })
     val son = TransportFlux("son", sid, Cote.CLIENT, { sortie(Canal.SON, it) }, inactifs = false)
@@ -63,6 +65,9 @@ class ClientIcom(
 
     var etat = EtatClient.ARRET
         private set
+
+    /** Appelé quand la liaison est reprise de zéro : la couche UDP doit ouvrir de nouveaux ports. */
+    var surRelance: () -> Unit = {}
     var portCivPoste = 0
         private set
     var portSonPoste = 0
@@ -117,7 +122,7 @@ class ClientIcom(
         civ.tic(t)
         son.tic(t)
         if (etat == EtatClient.FERMETURE && t >= finFermeture) terminer()
-        if ((etat == EtatClient.PRET || etat == EtatClient.ATTENTE_POSTE) && silenceMs(t) > PERTE_LIAISON_MS) relancer(t)
+        if ((etat == EtatClient.PRET || etat == EtatClient.ATTENTE_POSTE) && silenceMs(t) > perteLiaisonMs) relancer(t)
         verifierPret(t)
     }
 
@@ -178,9 +183,17 @@ class ClientIcom(
      * On repart de zéro, « es-tu là ? » toutes les 500 ms jusqu'au retour du poste.
      */
     private fun relancer(t: Long) {
-        civ.reinitialiser()
-        son.reinitialiser()
-        controle.reinitialiser()
+        // Mesures du 2026-12-01 (docs/essai-p0.md) : reprendre avec le même client bloque le poste (plus de CI-V
+        // pendant des minutes) ; un client NEUF (nouvel identifiant, nouveaux ports) précédé d'une fermeture propre
+        // de l'ancienne session est accepté tout de suite. On rend donc le jeton (au cas où le réseau serait revenu),
+        // puis on repart sous une nouvelle identité ; la couche UDP change de ports ([surRelance]).
+        session.fermer(t)
+        civ.fermer(); son.fermer(); controle.fermer()
+        sid = alea.nextInt()
+        surRelance()
+        civ.reinitialiser(sid)
+        son.reinitialiser(sid)
+        controle.reinitialiser(sid)
         civOuvert = false
         portCivPoste = 0
         portSonPoste = 0
@@ -253,6 +266,10 @@ class ClientIcom(
     companion object {
         const val MORCEAU_SON = 1364
         const val DELAI_FERMETURE_MS = 600L
-        const val PERTE_LIAISON_MS = 10_000L
+        /**
+         * Mesuré le 2026-12-01 : le poste garde la session d'un client muet au moins 25 s, et la reprend dès que le
+         * client se manifeste ; on la garde donc 60 s (le « PTT à 0 » répété passe au retour du réseau).
+         */
+        const val PERTE_LIAISON_MS = 60_000L
     }
 }

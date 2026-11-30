@@ -155,10 +155,10 @@ class ClientFauxPosteTest {
         r.avancer(100)
         assertTrue(r.poste.emission)
         r.clientMort = true
-        r.avancer(16_000)
-        assertFalse(r.poste.fluxAccordes, "session abandonnée après 15 s")
+        r.avancer(31_000)
+        assertFalse(r.poste.fluxAccordes, "session abandonnée après 30 s")
         assertTrue(r.poste.emission, "mais le poste émet toujours")
-        r.avancer(170_000, pasMs = 50)
+        r.avancer(155_000, pasMs = 50)
         assertFalse(r.poste.emission, "coupé par le TOT à 3 min")
     }
 
@@ -171,5 +171,37 @@ class ClientFauxPosteTest {
         r.coupe = true
         r.avancer(1500)
         assertTrue(r.client.silenceMs(r.t) >= 1400)
+    }
+
+    @Test
+    fun coupure_de_25_s_la_meme_session_reprend() {
+        // Mesure A2 du 2026-12-01 : le poste garde la session ; le client aussi (perte de liaison à 60 s).
+        val j = Journal()
+        val r = reseau(j)
+        connecte(r)
+        r.coupe = true
+        r.avancer(25_000, pasMs = 10)
+        r.coupe = false
+        r.avancer(500)
+        assertEquals(EtatClient.PRET, r.client.etat)
+        lire(r, CommandesCiv.FREQUENCE)
+        assertTrue(j.reponses().any { it.commencePar(0x03) })
+    }
+
+    @Test
+    fun longue_coupure_client_neuf_et_reservation_du_poste() {
+        // Mesures C et B du 2026-12-01 : après abandon, le poste réserve ~66 s ; le client repart sous une nouvelle
+        // identité et redemande les flux toutes les 5 s.
+        val j = Journal()
+        val r = reseau(j)
+        connecte(r)
+        val portsAvant = r.client.controle.sidLocal
+        r.coupe = true
+        r.avancer(70_000, pasMs = 10)
+        assertEquals(EtatClient.CONNEXION, r.client.etat)
+        assertTrue(r.client.controle.sidLocal != portsAvant, "nouvelle identité")
+        r.coupe = false
+        assertTrue(r.avancerJusqua(40_000) { r.client.etat == EtatClient.PRET }, "repris après la réservation du poste")
+        assertTrue(r.t < 30_000 + 66_000 + 3 + 10_000 + 3_000 + 1_000 + 6_000, "au plus 5 s après la fin de la réservation")
     }
 }

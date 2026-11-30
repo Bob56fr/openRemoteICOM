@@ -93,3 +93,9 @@
   bruit traités par Android), ouvert 300 ms après le début de l'émission (bip de prise), seulement pendant
   l'émission ; chaque tranche part seulement si la sécurité veut encore du son, et nourrit le chien de garde.
 - Casque Bluetooth en mode appel : logique d'openRemoteTRX (`HeadsetMic`) rebranchée sur le micro.
+
+## 0.4.1 du 2026-12-01 : lot L4, coupures réseau
+
+- Bug trouvé par l'utilisateur : Wi-Fi coupé plus de 10 s pendant une émission → plus de CI-V, plus de PTT à 0.
+- Mesures sur le poste (`docs/essai-p0.md`) puis correction : session gardée 60 s, reprise en client neuf après
+  restitution du jeton, flux redemandés toutes les 5 s. 4 tests de coupure ajoutés ; 112 tests réussis.

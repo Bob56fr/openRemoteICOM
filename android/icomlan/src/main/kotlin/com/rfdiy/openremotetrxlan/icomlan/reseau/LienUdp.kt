@@ -25,16 +25,24 @@ class LienUdp(
     config: ConfigClient,
     ecouteur: EcouteurClient,
     private val portControle: Int = 50001,
+    perteLiaisonMs: Long = ClientIcom.PERTE_LIAISON_MS,
     /** Heure en ms ; par défaut depuis la création du lien. Android : `SystemClock.elapsedRealtime`. */
     horloge: (() -> Long)? = null,
 ) {
     private val selecteur = Selector.open()
-    private val canaux = Canal.entries.associateWith { DatagramChannel.open().apply { bind(InetSocketAddress(0)); configureBlocking(false) } }
+    private var canaux = nouveauxCanaux()
+
+    private fun nouveauxCanaux() = Canal.entries.associateWith {
+        DatagramChannel.open().apply { bind(InetSocketAddress(0)); configureBlocking(false) }
+    }
     private val commandes = ConcurrentLinkedQueue<(ClientIcom, Long) -> Unit>()
     private val fini = CountDownLatch(1)
     private val tampon = ByteBuffer.allocate(2048)
     private val debut = System.nanoTime()
     @Volatile private var arret = false
+
+    /** Essais : coupure réseau simulée (plus rien n'entre ni ne sort, comme un Wi-Fi coupé). */
+    @Volatile var coupureSimulee = false
 
     /** Appelé sur le fil du client après chaque tic (logique et sécurité au-dessus du client). */
     @Volatile var apresTic: (ClientIcom, Long) -> Unit = { _, _ -> }
@@ -49,12 +57,19 @@ class LienUdp(
         { canal, d -> envoyer(canal, d) },
         ecouteur,
         { port(Canal.CIV) to port(Canal.SON) },
+        perteLiaisonMs = perteLiaisonMs,
     )
 
     private val fil = Thread({ boucle() }, "icomlan-udp").apply { isDaemon = true }
 
     init {
         canaux.forEach { (canal, c) -> c.register(selecteur, SelectionKey.OP_READ, canal) }
+        // Reprise de zéro : nouveaux ports (client neuf pour le poste). Appelé sur le fil du client.
+        client.surRelance = {
+            canaux.values.forEach { runCatching { it.close() } }
+            canaux = nouveauxCanaux()
+            canaux.forEach { (canal, c) -> c.register(selecteur, SelectionKey.OP_READ, canal) }
+        }
     }
 
     fun port(canal: Canal): Int = (canaux.getValue(canal).localAddress as InetSocketAddress).port
@@ -92,7 +107,7 @@ class LienUdp(
             Canal.CIV -> client.portCivPoste
             Canal.SON -> client.portSonPoste
         }
-        if (port == 0) return
+        if (port == 0 || coupureSimulee) return
         try {
             canaux.getValue(canal).send(ByteBuffer.wrap(d), InetSocketAddress(hote, port))
         } catch (_: java.io.IOException) {
@@ -117,7 +132,7 @@ class LienUdp(
                         tampon.flip()
                         val d = ByteArray(tampon.remaining())
                         tampon.get(d)
-                        client.recevoir(cle.attachment() as Canal, d, t)
+                        if (!coupureSimulee) client.recevoir(cle.attachment() as Canal, d, t)
                     }
                 }
                 while (true) {

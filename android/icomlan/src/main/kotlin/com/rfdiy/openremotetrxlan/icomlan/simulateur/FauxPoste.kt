@@ -32,8 +32,13 @@ class ComportementFauxPoste(
     var occupePar: String? = null,
     /** Refuse la demande de flux (ancienne session encore réservée) : erreur `ff ff ff fd`. */
     var refuserFlux: Boolean = false,
-    /** Mesuré : un client muet est abandonné après 14,7 s (RS-BA1 tué). */
-    var abandonSessionMs: Long = 15_000,
+    /**
+     * Client muet abandonné après ce délai. Mesuré : 14,7 s pour RS-BA1 tué (ports fermés), au moins 25 s pour une
+     * coupure réseau (2026-12-01).
+     */
+    var abandonSessionMs: Long = 30_000,
+    /** Après un abandon, flux refusés aux nouveaux clients pendant ce délai (mesuré : ~66 s), sauf jeton rendu. */
+    var reservationMs: Long = 66_000,
     /** TOT du poste ; mesuré : l'émission continue jusqu'à lui, même après l'abandon de la session. */
     var totMs: Long = 180_000,
     var emissionParReseau: Boolean = true,
@@ -90,6 +95,8 @@ class FauxPoste(
         private set
 
     private var jeton = ByteArray(4)
+    private var reserveJusqua = Long.MIN_VALUE
+    private var jetonAbandonne: ByteArray? = null
     private var demande = ByteArray(2)
     private var interne = 1
     private var seqSon = 0
@@ -111,7 +118,7 @@ class FauxPoste(
         if (emission && t - debutEmission >= comportement.totMs) emission = false
         if (fluxAccordes) {
             val dernier = maxOf(controle.dernierRecu, civ.dernierRecu, son.dernierRecu)
-            if (t - dernier >= comportement.abandonSessionMs) abandonner()
+            if (t - dernier >= comportement.abandonSessionMs) abandonner(t)
         }
         if (fluxAccordes && son.etat == EtatFlux.OUVERT && t - dernierSon >= 20) {
             envoyerSon(t)
@@ -126,7 +133,9 @@ class FauxPoste(
     }
 
     /** Ce que fait le vrai poste quand le client se tait : il lâche la session mais PAS l'émission. */
-    private fun abandonner() {
+    private fun abandonner(t: Long) {
+        reserveJusqua = t + comportement.reservationMs
+        jetonAbandonne = jeton.copyOf()
         fluxAccordes = false
         identifie = false
         sessionsAbandonnees++
@@ -162,16 +171,21 @@ class FauxPoste(
                         controle.envoyerSuivi(occupation(), t)
                     }
                     Nature.RENDRE_JETON -> {
-                        jetonRendu = true
-                        identifie = false
-                        fluxAccordes = false
+                        // L'ancienne session rend son jeton : la réservation tombe (mesure D du 2026-12-01).
+                        val rendu = d.copyOfRange(0x1C, 0x20)
+                        if (jetonAbandonne?.contentEquals(rendu) == true) reserveJusqua = Long.MIN_VALUE
+                        if (rendu.contentEquals(jeton)) {                  // la session en cours se ferme
+                            jetonRendu = true
+                            identifie = false
+                            fluxAccordes = false
+                        }
                     }
                     Nature.RENDRE_FLUX -> fluxAccordes = false
                 }
             }
             Taille.FLUX -> {
                 val r = reponse(Taille.ETAT, Nature.DEMANDE_FLUX)
-                if (comportement.refuserFlux || comportement.occupePar != null || !identifie) {
+                if (comportement.refuserFlux || comportement.occupePar != null || !identifie || t < reserveJusqua) {
                     r.ecrireBe32(0x30, -3)
                 } else {
                     r.ecrireBe16(0x42, portCiv)
@@ -229,6 +243,7 @@ class FauxPoste(
 
     private fun trameCiv(d: ByteArray, t: Long) {
         if (d.size <= Taille.EN_TETE_CIV || d.u8(0x10) != 0xC1) return
+        if (civ.etat != EtatFlux.OUVERT) return                       // session abandonnée : plus de CI-V
         val n = minOf(d.le16(0x11), d.size - Taille.EN_TETE_CIV)
         val brute = d.copyOfRange(Taille.EN_TETE_CIV, Taille.EN_TETE_CIV + n)
         tramesRecues += brute

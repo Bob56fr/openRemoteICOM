@@ -17,7 +17,7 @@ enum class EtatFlux { FERME, APPEL, ATTENTE_PRET, OUVERT, CLOS }
  */
 class TransportFlux(
     val nom: String,
-    val sidLocal: Int,
+    sidLocal: Int,
     private val cote: Cote,
     private val sortie: (ByteArray) -> Unit,
     /** Inactifs suivis toutes les 100 ms quand rien d'autre ne part (pas sur le flux son). */
@@ -25,6 +25,9 @@ class TransportFlux(
     /** RS-BA1 et le poste envoient un ping toutes les 100 ms sur chaque flux (§ 9.1). */
     private val periodePingMs: Long = 100,
 ) {
+    /** Identifiant de session de ce côté ; changé à chaque reprise de zéro (client neuf, mesures du 2026-12-01). */
+    var sidLocal = sidLocal
+        private set
     var sidDistant = 0
         private set
     var etat = EtatFlux.FERME
@@ -60,7 +63,8 @@ class TransportFlux(
     private val pingsEnVol = HashMap<Int, Long>()
 
     /** Repart de zéro (reconnexion) : rien de l'ancienne session n'est gardé. */
-    fun reinitialiser() {
+    fun reinitialiser(nouveauSid: Int = sidLocal) {
+        sidLocal = nouveauSid
         etat = EtatFlux.FERME
         sidDistant = 0
         seq = 1

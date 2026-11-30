@@ -86,6 +86,7 @@ class SessionClient(
     private var jeton = ByteArray(4)
     private var dernierJeton = 0L
     private var posteLibre = false
+    private var derniereDemande = Long.MIN_VALUE / 2
 
     init {
         // Contrôle immédiat, plutôt qu'à l'envoi : un mot de passe accentué est refusé tout de suite.
@@ -122,11 +123,10 @@ class SessionClient(
 
     fun tic(t: Long) {
         if (etape == Etape.ARRET || etape == Etape.IDENTIFICATION || etape == Etape.FERMEE) return
-        if (t - dernierJeton >= RENOUVELLEMENT_MS) {
-            envoyerJeton(Nature.RENOUVELER_JETON, t)
-            // Flux refusés ou poste occupé : on redemande au rythme du jeton, comme wfview.
-            if (etape == Etape.ATTENTE_POSTE && capacites != null) demanderFlux(t)
-        }
+        if (t - dernierJeton >= RENOUVELLEMENT_MS) envoyerJeton(Nature.RENOUVELER_JETON, t)
+        // Flux refusés (ancienne session encore réservée, jusqu'à ~66 s mesurées) ou poste occupé : nouvelle demande
+        // toutes les 5 s, pour récupérer le CI-V (et pouvoir envoyer « PTT à 0 ») au plus tôt.
+        if (etape == Etape.ATTENTE_POSTE && capacites != null && t - derniereDemande >= REDEMANDE_FLUX_MS) demanderFlux(t)
     }
 
     /** Rend le jeton (sinon le poste peut rester réservé de longues minutes, § 9). */
@@ -211,6 +211,7 @@ class SessionClient(
         d.ecrireBe32(0x84, son.tamponMs)
         d[0x88] = 1
         ctl.envoyerSuivi(d, t)
+        derniereDemande = t
         etape = Etape.DEMANDE_FLUX
     }
 
@@ -233,6 +234,7 @@ class SessionClient(
 
     companion object {
         const val RENOUVELLEMENT_MS = 60_000L
+        const val REDEMANDE_FLUX_MS = 5_000L
         /** `ff ff ff fe` en 0x30 de la réponse à l'identification : compte ou mot de passe faux. */
         const val ERREUR_IDENTIFIANTS = -2
     }
