@@ -19,11 +19,11 @@ Lot L0. But : mesurer ce que fait le poste quand le client disparaît, pour écr
 
 | # | Cas | Mesure | Résultat | Date |
 |---|---|---|---|---|
-| 1 | Câble réseau du poste débranché pendant une émission | délai de retour en réception (s) | | |
+| 1 | Câble réseau du poste débranché pendant une émission | délai (s) | Non fait : même situation que le cas 2 pour le poste (plus rien ne lui arrive) | 2026-11-30 |
 | 2 | Client tué (`taskkill /F`) pendant une émission | délai (s) | | |
-| 3 | Client gelé (processus suspendu) pendant une émission | délai (s) | | |
-| 4 | TOT du poste à 3 min, client qui continue à envoyer du son | coupure à 180 s ? | | |
-| 5 | Reconnexion juste après 1 à 3 | réception ? session acceptée ? délai ? | | |
+| 3 | Client gelé pendant une émission | délai (s) | Non fait : même situation que le cas 2 pour le poste | 2026-11-30 |
+| 4 | TOT du poste à 3 min | coupure à 180 s ? | **Oui** (vu au cas 2) ; `1A 05 00 32` lu `01` | 2026-11-30 |
+| 5 | Reconnexion après 1 à 3 | session acceptée ? délai ? | Après RS-BA1 tué : nouvelle session acceptée 11 min plus tard (pas essayé plus tôt). Après la sonde plantée : flux refusés plus de 10 min | 2026-11-30 |
 | 6 | Seconde connexion pendant une session | refusée / prise de contrôle | | |
 | 7 | Codecs et fréquences ; VPN en 4G | débit, qualité, trous de réception | | |
 | 8 | Allumage depuis la veille par le réseau | possible ? | **Oui** : `18 00` éteint le poste, `18 01` le rallume par le réseau (vu par l'utilisateur) | 2026-11-30 |

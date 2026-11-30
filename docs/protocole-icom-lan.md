@@ -1,6 +1,6 @@
 # Protocole réseau Icom (RS-BA1) : description
 
-Version 0.1 du 2026-11-30, lot L0. Rédigé avec nos propres mots, à partir de la **lecture** de wfview
+Version 0.2 du 2026-11-30, lot L0. Rédigé avec nos propres mots, à partir de la **lecture** de wfview
 (v3.0-beta5, GPLv3) et de kappanhang (MIT), puis vérifié sur l'IC-7300MK2 de l'utilisateur. Le code
 d'openRemoteTRXlan est écrit **à partir de ce document**, jamais en traduisant ces logiciels.
 
@@ -289,7 +289,7 @@ nous concernent pour la v1, en plus des commandes habituelles (fréquence, mode,
 | `1A 05 00 85` | lecture / écriture | **DATA MOD** (source en modes DATA) |
 | `1A 05 00 83` | lecture / écriture | niveau de modulation LAN (0 à 255) |
 | `1A 05 00 89` | lecture / écriture | CI-V transceive (envoi spontané des changements) |
-| `1A 05 00 32` | lecture | TOT du poste (d'après `docs/tot-poste-cahier-des-charges.md` d'openRemoteTRX) [à vérifier] |
+| `1A 05 00 32` | lecture / écriture | TOT du poste, menu « Time-Out Timer (CI-V) » : lu `01` alors que le poste coupe à 3 min (0 = OFF, 1 = 3 min, puis 5, 10, 20, 30 min attendus) [vu] |
 | `27 00` | réception | données du spectre (11 morceaux au plus, 475 points, amplitude max 160) |
 
 Valeurs de DATA OFF MOD et DATA MOD sur l'IC-7300MK2 (fiche wfview) : 0 = MIC, 1 = USB, 2 = ACC,
@@ -378,15 +378,19 @@ PCM 16 bits 48 kHz ≈ 768 kbit/s.
   0,2 à 0,3 s d'émission chacune (`1C 00 01` lu pendant l'accord). Pour l'application, c'est une
   émission comme une autre : mêmes contrôles (bande, TOT, charge) que le PTT.
 
+### 9.2 Sonde complète (22:16, réception seule)
+
+Connexion, flux, lectures CI-V et son reçus sans erreur ni perte (399 paquets de 640 octets en 8 s, aucune
+discontinuité). Réponses lues : fréquence `80 95 42 28 00` (28,429 580 MHz), mode `05 01` (FM, FIL1),
+émission `00`, mode DATA `00 00`, DATA OFF MOD `05` (LAN, laissé par RS-BA1 tué), DATA MOD `01` (USB),
+niveau LAN `02 55`, transceive `01`, TOT `01`, VOX `00`, identité `19 00` → `B6`. Son reçu entièrement
+nul (FM, silencieux fermé) : l'ordre des octets PCM reste à vérifier sur un signal.
+
 ## 10. Ce qui reste à établir (lot L0)
 
 - Valeurs exactes des capacités du 7300MK2 (nom, masques d'échantillonnage, adresse CI-V).
 - Ordre des octets des échantillons PCM 16 bits, et contenu du champ 0x10 des paquets de son.
-- **Délai au bout duquel le poste coupe une session muette, et s'il repasse en réception à ce moment**
-  (essai P0 cas 1 à 3) : c'est la donnée de sécurité la plus importante.
-- Une seule session à la fois, ou prise de contrôle (P0 cas 6).
-- Lecture du TOT du poste (`1A 05 00 32` ?) et valeurs.
-- Allumage depuis la veille par le réseau.
+- Pourquoi le poste garde une session morte 15 s (RS-BA1) ou 80 à 90 s (sonde) : cadence des pings ?
 
 ## 11. Captures de référence
 
