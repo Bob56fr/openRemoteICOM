@@ -29,7 +29,7 @@ Lot L0. But : mesurer ce que fait le poste quand le client disparaît, pour écr
 | 8 | Allumage depuis la veille par le réseau | possible ? | **Oui** : `18 00` éteint le poste, `18 01` le rallume par le réseau (vu par l'utilisateur) | 2026-11-30 |
 | 9 | Ce qui passe en clair (capture) | compte, mot de passe, son, commandes | | |
 | 10 | USB (openRemoteTRX) et LAN en même temps | qui commande le PTT ? | | |
-| 11 | Réglage de menu `1A 05` par le LAN | pris tout de suite ? gardé après extinction ? | | |
+| 11 | Réglage de menu `1A 05` par le LAN | pris tout de suite ? gardé après extinction ? | Pris tout de suite (`FB`, relu) : DATA OFF MOD remis à MIC + ACC par la sonde ; tenue après extinction non vérifiée | 2026-11-30 |
 | 12 | DATA OFF MOD : valeurs possibles ; phonie USB/LSB/AM/FM par le LAN ; micro de façade | | | |
 | 13 | RS-BA1 change-t-il DATA OFF MOD (ou autre) à la connexion, et le remet-il ? | | **Oui** : LAN à la connexion, réécrit toutes les 15 s, valeur d'origine (MIC + ACC) remise à la déconnexion ; coupe aussi le VOX | 2026-11-30 |
 

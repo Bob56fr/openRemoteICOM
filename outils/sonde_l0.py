@@ -257,6 +257,8 @@ def main():
     ap.add_argument("--wav", default="")
     ap.add_argument("--attente", type=float, default=0.0)
     ap.add_argument("--frequence", type=int, default=16000)
+    ap.add_argument("--data-off-mod", type=int, choices=range(0, 6), default=None,
+                    help="SEULE écriture permise : DATA OFF MOD (0 MIC, 1 USB, 2 ACC, 3 MIC+USB, 4 MIC+ACC, 5 LAN)")
     a = ap.parse_args()
     compte = sys.stdin.readline().strip()
     mdp = sys.stdin.readline().strip()
@@ -362,6 +364,9 @@ def flux(s, a, port_civ, port_son):
         ("VOX", b"\x16\x46"), ("identité", b"\x19\x00"),
     ]
     a_envoyer = list(lectures)
+    if a.data_off_mod is not None:
+        a_envoyer = [(f"ÉCRITURE DATA OFF MOD = {a.data_off_mod}", b"\x1a\x05\x00\x84" + bytes([a.data_off_mod])),
+                     ("relecture DATA OFF MOD", b"\x1a\x05\x00\x84")]
     prochain_civ = time.monotonic() + 0.3
     son_octets = bytearray()
     son_paquets = 0
