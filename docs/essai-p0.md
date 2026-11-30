@@ -82,3 +82,6 @@ plus moyen de repasser en réception depuis l'application (seul TRANSMIT en faç
 Corrections (0.4.1) : session gardée 60 s ; au-delà, jeton rendu puis reprise sous une nouvelle identité
 (nouvel identifiant, nouveaux ports) ; demande des flux renouvelée toutes les 5 s. Faux poste mis à jour
 (abandon à 30 s, réservation de 66 s levée par le jeton rendu).
+
+Vérification sur le poste après correction (2026-12-01) : cas B (reprise après perte de liaison) → **CI-V récupéré
+en 66,4 s** (13 refus, redemande toutes les 5 s), au lieu de jamais ; A, A2, C, D inchangés.
