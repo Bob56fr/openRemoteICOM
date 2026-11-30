@@ -75,3 +75,6 @@
   compte, mot de passe ; plus de QR code ni de certificat).
 - Tests : 7 tests de `RigSession` contre le faux poste ; tests repris des fonctions indépendantes gardés, tests de
   l'ancienne session et des fonctions de la station retirés. 106 tests réussis ; APK construit.
+- Image de lancement : `logo-openremotetrx-lan.png` en `splash.webp` (3 s, un toucher la passe). Icône adaptative
+  tirée de `icone-openremotetrx-lan.png` (cercle intérieur sans le cadre arrondi, fond #000E25) ; icône Google Play
+  512 px préparée (`docs/images/icone-play-512.png`, lot L7).

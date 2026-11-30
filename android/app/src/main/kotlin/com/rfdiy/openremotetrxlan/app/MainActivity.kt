@@ -106,7 +106,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Image d'accueil à l'ouverture de l'application (comme la page web : `splash.webp`, 3 s, un toucher la passe) ;
+     * Image de lancement (docs/images/logo-openremotetrx-lan.png en `splash.webp`, 3 s, un toucher la passe) ;
      * pas à chaque rotation de l'écran. Rien n'est bloqué derrière : la connexion se prépare pendant ce temps.
      */
     @Composable
@@ -119,7 +119,7 @@ class MainActivity : ComponentActivity() {
                 contentAlignment = Alignment.Center,
             ) {
                 Image(
-                    painterResource(R.drawable.splash), contentDescription = "openremotetrx",
+                    painterResource(R.drawable.splash), contentDescription = "openRemoteTRXlan",
                     contentScale = ContentScale.Fit, modifier = Modifier.padding(12.dp).clip(RoundedCornerShape(16.dp)),
                 )
             }
