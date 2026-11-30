@@ -5,3 +5,4 @@ local.properties
 *.pcap
 *.pcapng
 docs/captures/prive/
+__pycache__/
