@@ -54,3 +54,4 @@
 - Essai d'émission sur le vrai poste (charge fictive, USB) : correction et remise de DATA OFF MOD,
   bascule, chien de garde du son (retour relu en 569 ms) ; voir `docs/essai-p0.md`.
 - Correction : notre propre émission n'est plus signalée comme « lancée ailleurs ».
+- Essai en FM, 28,5 MHz, 100 W au départ : puissance ramenée à 25 W et relue AVANT le PTT (capture) ; lot L2 terminé.

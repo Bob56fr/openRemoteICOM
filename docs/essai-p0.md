@@ -61,4 +61,7 @@ Outil `logic/outil/EssaiEmission.kt` (code de sécurité de l'application), post
 | Micro coupé en émission | **réception relue 569 ms après** (chien de garde 500 ms) ; retour SON_ARRETE |
 | Fin | STOP, DATA OFF MOD remis à 4 et relu, fermeture propre |
 
-Non essayé ce soir sur le vrai poste : plafond de 25 W en FM (poste en USB).
+Même essai en **FM sur 28,5 MHz, puissance au maximum** (255 = 100 W), capture `l2-essai-fm` :
+puissance écrite à 63 (25 W) à 7,000 s, relue 63 à 7,007 s, **PTT à 1 seulement à 7,012 s** ; émission à
+25 W ; bascule correcte ; micro coupé → réception relue **508 ms** après ; DATA OFF MOD remis à 4. Le poste
+reste à 25 W après l'essai (la puissance d'origine n'est pas remise, voulu).
