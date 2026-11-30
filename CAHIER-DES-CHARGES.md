@@ -211,11 +211,12 @@ Décidé :
 - **L0** : essai P0 (§ 10), captures de référence (§ 4) et `docs/protocole-icom-lan.md` (paquets, champs, séquences, réglages de menu, d'après les sources et les captures, rédigé avec nos propres mots).
 - **L1** : `:icomlan` + faux poste + tests (session, relances, CI-V, son) sur PC. **Validation contre le vrai poste** avec l'outil en ligne de commande, en réception seule : connexion, lecture de fréquence et de mode, son reçu dans un fichier.
 - **L2** : `:logic`, sécurité d'émission (§ 6), réglages à la connexion (§ 7), et tous les tests de panne.
-- **L3** : import unique de l'interface d'openRemoteTRX, renommage, dégraissage, interfaces `RigState` / `RigCommands`, écrans branchés dessus (§ 3).
+- **L3** : import unique de l'interface d'openRemoteTRX, renommage, dégraissage, interfaces `RigState` / `RigCommands`, écrans branchés dessus (§ 3). Image de lancement `docs/images/logo-openremotetrx-lan.png` affichée 3 s à l'ouverture (un toucher la passe) ; icône de l'application d'après `docs/images/icone-openremotetrx-lan.png` (icône adaptative).
 - **L4** : son (réception, émission, Bluetooth), chien de garde du son ; essais de panne sur le téléphone (application tuée, réseau changé, casque décroché, appel entrant), sur charge fictive.
 - **L5** : spectre et waterfall.
-- **L6** : mode conduite et Android Auto, **commencé seulement quand L2 et L4 sont validés**.
+- **L6** : mode conduite et Android Auto, **commencé seulement quand L2 et L4 sont validés**. Dans Android Auto : icône de l'application et logo en pochette par défaut (`assets/pochettes/logo.jpg`).
 - **L7** : Google Play (fiches en 4 langues, clé d'envoi hors dépôt), guide de l'opérateur (avec le tableau de l'essai P0), entrée « Aller plus loin » (§ 11).
+- **L8** (demandé le 2026-11-30, après L7) : **cluster** comme dans openRemoteTRX, radioamateurs ET cibistes, plusieurs serveurs. Ici, sans station, c'est **le téléphone** qui se connecte aux serveurs (telnet DX Cluster). Menus de saisie dans l'application : indicatif, liste des serveurs radioamateurs et CB (adresse, port, actif ou non), filtres. Spots sur le waterfall HF, liste des spots récents, état des serveurs : écrans repris de l'historique du dépôt (commit `ef97501`).
 
 Chaque lot est validé par l'utilisateur avant le suivant.
 
