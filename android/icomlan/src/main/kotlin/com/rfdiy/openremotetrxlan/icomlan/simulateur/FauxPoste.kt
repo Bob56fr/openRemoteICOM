@@ -1,0 +1,278 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 RF-DIY.COM
+package com.rfdiy.openremotetrxlan.icomlan.simulateur
+
+import com.rfdiy.openremotetrxlan.icomlan.Canal
+import com.rfdiy.openremotetrxlan.icomlan.Cote
+import com.rfdiy.openremotetrxlan.icomlan.EtatFlux
+import com.rfdiy.openremotetrxlan.icomlan.Masquage
+import com.rfdiy.openremotetrxlan.icomlan.Nature
+import com.rfdiy.openremotetrxlan.icomlan.Taille
+import com.rfdiy.openremotetrxlan.icomlan.TransportFlux
+import com.rfdiy.openremotetrxlan.icomlan.civ.Civ
+import com.rfdiy.openremotetrxlan.icomlan.ecrireBe16
+import com.rfdiy.openremotetrxlan.icomlan.ecrireBe32
+import com.rfdiy.openremotetrxlan.icomlan.ecrireTexte
+import com.rfdiy.openremotetrxlan.icomlan.le16
+import com.rfdiy.openremotetrxlan.icomlan.u8
+import kotlin.math.PI
+import kotlin.math.sin
+import kotlin.random.Random
+
+/**
+ * Comportement du faux poste. Les valeurs par défaut reproduisent ce qui a été mesuré sur l'IC-7300MK2
+ * le 2026-11-30 (docs/protocole-icom-lan.md § 9, docs/essai-p0.md).
+ */
+class ComportementFauxPoste(
+    var compte: String = "essai",
+    var motDePasse: String = "essai",
+    var nom: String = "Faux 7300MK2",
+    var adresseCiv: Int = 0xB6,
+    /** Nom de l'ordinateur qui occupe déjà le poste, ou null. */
+    var occupePar: String? = null,
+    /** Refuse la demande de flux (ancienne session encore réservée) : erreur `ff ff ff fd`. */
+    var refuserFlux: Boolean = false,
+    /** Mesuré : un client muet est abandonné après 14,7 s (RS-BA1 tué). */
+    var abandonSessionMs: Long = 15_000,
+    /** TOT du poste ; mesuré : l'émission continue jusqu'à lui, même après l'abandon de la session. */
+    var totMs: Long = 180_000,
+    var emissionParReseau: Boolean = true,
+)
+
+/**
+ * Faux poste Icom pour les tests, sans réseau ni horloge, comme [com.rfdiy.openremotetrxlan.icomlan.ClientIcom].
+ * Il gère un seul client à la fois. Ports annoncés : [portCiv], [portSon].
+ */
+class FauxPoste(
+    val comportement: ComportementFauxPoste = ComportementFauxPoste(),
+    private val sortie: (Canal, ByteArray) -> Unit,
+    alea: Random = Random(1),
+    val portCiv: Int = 50002,
+    val portSon: Int = 50003,
+) {
+    val controle = TransportFlux("poste contrôle", alea.nextInt(), Cote.POSTE, { sortie(Canal.CONTROLE, it) })
+    val civ = TransportFlux("poste CI-V", alea.nextInt(), Cote.POSTE, { sortie(Canal.CIV, it) })
+    val son = TransportFlux("poste son", alea.nextInt(), Cote.POSTE, { sortie(Canal.SON, it) }, inactifs = false)
+
+    // État radio observable par les tests
+    var frequence = 28_429_580L
+    var mode = 0x05
+    var filtre = 0x01
+    var emission = false
+        private set
+    var debutEmission = 0L
+        private set
+    var vox = 0
+    val menus = mutableMapOf(0x84 to 4, 0x85 to 1, 0x83 to 255, 0x89 to 1, 0x32 to 1)
+    var puissance = 255
+    val tramesRecues = mutableListOf<ByteArray>()
+
+    var identifie = false
+        private set
+    var fluxAccordes = false
+        private set
+    var jetonRendu = false
+        private set
+    var sessionsAbandonnees = 0
+        private set
+
+    private var jeton = ByteArray(4)
+    private var demande = ByteArray(2)
+    private var interne = 1
+    private var seqSon = 0
+    private var dernierSon = 0L
+    private var phase = 0.0
+
+    fun recevoir(canal: Canal, d: ByteArray, t: Long) {
+        when (canal) {
+            Canal.CONTROLE -> controle.recevoir(d, t)?.let { session(it, t) }
+            Canal.CIV -> civ.recevoir(d, t)?.let { trameCiv(it, t) }
+            Canal.SON -> son.recevoir(d, t)
+        }
+    }
+
+    fun tic(t: Long) {
+        controle.tic(t)
+        civ.tic(t)
+        son.tic(t)
+        if (emission && t - debutEmission >= comportement.totMs) emission = false
+        if (fluxAccordes) {
+            val dernier = maxOf(controle.dernierRecu, civ.dernierRecu, son.dernierRecu)
+            if (t - dernier >= comportement.abandonSessionMs) abandonner()
+        }
+        if (fluxAccordes && son.etat == EtatFlux.OUVERT && t - dernierSon >= 20) {
+            envoyerSon(t)
+            dernierSon = t
+        }
+    }
+
+    /** Ce que fait le vrai poste quand le client se tait : il lâche la session mais PAS l'émission. */
+    private fun abandonner() {
+        fluxAccordes = false
+        identifie = false
+        sessionsAbandonnees++
+        civ.fermer()
+        son.fermer()
+    }
+
+    private fun session(d: ByteArray, t: Long) {
+        when (d.size) {
+            Taille.IDENTIFICATION -> {
+                demande = d.copyOfRange(0x1A, 0x1C)
+                val ok = d.copyOfRange(0x40, 0x50).contentEquals(Masquage.masquer(comportement.compte)) &&
+                    d.copyOfRange(0x50, 0x60).contentEquals(Masquage.masquer(comportement.motDePasse))
+                val r = reponse(Taille.REPONSE_IDENTIFICATION, 0x00)
+                if (ok) {
+                    jeton = Random.nextBytes(4)
+                    jeton.copyInto(r, 0x1C)
+                    r.ecrireTexte(0x40, 16, "FTTH")
+                    identifie = true
+                    jetonRendu = false
+                } else {
+                    r.ecrireBe32(0x30, -2)
+                }
+                controle.envoyerSuivi(r, t)
+            }
+            Taille.JETON -> {
+                val nature = d.u8(0x15)
+                val r = reponse(Taille.JETON, nature)
+                controle.envoyerSuivi(r, t)
+                when (nature) {
+                    Nature.CONFIRMER_JETON -> {
+                        controle.envoyerSuivi(capacites(), t)
+                        controle.envoyerSuivi(occupation(), t)
+                    }
+                    Nature.RENDRE_JETON -> {
+                        jetonRendu = true
+                        identifie = false
+                        fluxAccordes = false
+                    }
+                    Nature.RENDRE_FLUX -> fluxAccordes = false
+                }
+            }
+            Taille.FLUX -> {
+                val r = reponse(Taille.ETAT, Nature.DEMANDE_FLUX)
+                if (comportement.refuserFlux || comportement.occupePar != null || !identifie) {
+                    r.ecrireBe32(0x30, -3)
+                } else {
+                    r.ecrireBe16(0x42, portCiv)
+                    r.ecrireBe16(0x46, portSon)
+                    fluxAccordes = true
+                }
+                controle.envoyerSuivi(r, t)
+                controle.envoyerSuivi(occupation(), t)
+            }
+        }
+    }
+
+    private fun reponse(longueur: Int, nature: Int): ByteArray {
+        val r = controle.paquet(longueur)
+        r.ecrireBe32(0x10, longueur - 0x10)
+        r[0x14] = 2
+        r[0x15] = nature.toByte()
+        r.ecrireBe16(0x16, interne++)
+        demande.copyInto(r, 0x1A)
+        jeton.copyInto(r, 0x1C)
+        return r
+    }
+
+    private fun capacites(): ByteArray {
+        val r = reponse(Taille.CAPACITES, 0x02)
+        r[0x40] = 0
+        r[0x41] = 1
+        val b = 0x42
+        r[b + 0x07] = 0x10
+        r[b + 0x08] = 0x80.toByte()
+        byteArrayOf(0x00, 0x90.toByte(), 0xC7.toByte(), 0x16, 0x99.toByte(), 0x10).copyInto(r, b + 0x0A)
+        r.ecrireTexte(b + 0x10, 32, comportement.nom)
+        r.ecrireTexte(b + 0x30, 32, "ICOM_VAUDIO")
+        r[b + 0x52] = comportement.adresseCiv.toByte()
+        r.ecrireBe16(b + 0x53, 0x018B)
+        r.ecrireBe16(b + 0x55, if (comportement.emissionParReseau) 0x018B else 0)
+        r.ecrireBe32(b + 0x5A, 19200)
+        return r
+    }
+
+    private fun occupation(): ByteArray {
+        val r = reponse(Taille.FLUX, 0x00)
+        r[0x14] = 3
+        r.ecrireTexte(0x40, 32, comportement.nom)
+        val autre = comportement.occupePar
+        if (autre != null) {
+            r[0x60] = 1
+            r.ecrireTexte(0x64, 16, autre)
+            byteArrayOf(192.toByte(), 168.toByte(), 1, 50).copyInto(r, 0x84)
+        } else if (fluxAccordes) {
+            r[0x60] = 1
+        }
+        return r
+    }
+
+    private fun trameCiv(d: ByteArray, t: Long) {
+        if (d.size <= Taille.EN_TETE_CIV || d.u8(0x10) != 0xC1) return
+        val n = minOf(d.le16(0x11), d.size - Taille.EN_TETE_CIV)
+        val brute = d.copyOfRange(Taille.EN_TETE_CIV, Taille.EN_TETE_CIV + n)
+        tramesRecues += brute
+        envoyerCiv(brute, t) // écho, comme le vrai poste
+        val tr = Civ.lire(brute) ?: return
+        if (tr.destination != comportement.adresseCiv) return
+        val c = tr.corps.map { it.toInt() and 0xFF }
+        val reponse: ByteArray = when {
+            c == listOf(0x03) -> byteArrayOf(0x03) + Civ.frequenceBcd(frequence)
+            c == listOf(0x04) -> byteArrayOf(0x04, mode.toByte(), filtre.toByte())
+            c == listOf(0x1C, 0x00) -> byteArrayOf(0x1C, 0x00, if (emission) 1 else 0)
+            c.size == 3 && c[0] == 0x1C && c[1] == 0x00 -> {
+                val avant = emission
+                emission = c[2] == 1
+                if (emission && !avant) debutEmission = t
+                byteArrayOf(Civ.OK.toByte())
+            }
+            c == listOf(0x1A, 0x06) -> byteArrayOf(0x1A, 0x06, 0, 0)
+            c.size == 4 && c[0] == 0x1A && c[1] == 0x05 && c[2] == 0x00 && menus.containsKey(c[3]) ->
+                byteArrayOf(0x1A, 0x05, 0x00, c[3].toByte()) + valeurMenu(c[3])
+            c.size >= 5 && c[0] == 0x1A && c[1] == 0x05 && c[2] == 0x00 && menus.containsKey(c[3]) -> {
+                menus[c[3]] = if (c.size == 5) c[4] else Civ.lireNiveau(tr.corps, 4)
+                byteArrayOf(Civ.OK.toByte())
+            }
+            c == listOf(0x16, 0x46) -> byteArrayOf(0x16, 0x46, vox.toByte())
+            c == listOf(0x14, 0x0A) -> byteArrayOf(0x14, 0x0A) + Civ.niveauBcd(puissance)
+            c.size == 4 && c[0] == 0x14 && c[1] == 0x0A -> {
+                puissance = Civ.lireNiveau(tr.corps, 2)
+                byteArrayOf(Civ.OK.toByte())
+            }
+            c == listOf(0x19, 0x00) -> byteArrayOf(0x19, 0x00, comportement.adresseCiv.toByte())
+            else -> byteArrayOf(Civ.NG.toByte())
+        }
+        envoyerCiv(Civ.trame(Civ.CONTROLEUR, reponse, source = comportement.adresseCiv), t)
+    }
+
+    private fun valeurMenu(m: Int): ByteArray =
+        if (m == 0x83) Civ.niveauBcd(menus[m]!!) else byteArrayOf(menus[m]!!.toByte())
+
+    private fun envoyerCiv(trame: ByteArray, t: Long) {
+        if (civ.etat != EtatFlux.OUVERT) return
+        val d = civ.paquet(Taille.EN_TETE_CIV + trame.size)
+        d[0x10] = 0xC1.toByte()
+        d[0x11] = trame.size.toByte()
+        trame.copyInto(d, Taille.EN_TETE_CIV)
+        civ.envoyerSuivi(d, t)
+    }
+
+    /** 20 ms de son à 16 kHz, 16 bits petit-boutiste : un sinus à 1 kHz, pour vérifier la chaîne du son. */
+    private fun envoyerSon(t: Long) {
+        val ech = 320
+        val d = son.paquet(Taille.EN_TETE_SON + ech * 2)
+        d[0x10] = 0x81.toByte()
+        d[0x11] = 0x01
+        d.ecrireBe16(0x12, seqSon)
+        seqSon = (seqSon + 1) and 0xFFFF
+        d.ecrireBe16(0x16, ech * 2)
+        for (i in 0 until ech) {
+            val v = (8000 * sin(phase)).toInt()
+            phase += 2 * PI * 1000 / 16000
+            d[Taille.EN_TETE_SON + 2 * i] = v.toByte()
+            d[Taille.EN_TETE_SON + 2 * i + 1] = (v shr 8).toByte()
+        }
+        son.envoyerSuivi(d, t)
+    }
+}
