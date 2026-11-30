@@ -323,7 +323,7 @@ PCM 16 bits 48 kHz ≈ 768 kbit/s.
 | 0x10 | 2 | 0x80 0x00 en émission (wfview met 0x97 0x81 pour un morceau de 0xA0 octets) [à vérifier] |
 | 0x12 | 2 | séquence son (gros-boutiste) |
 | 0x16 | 2 | n, longueur du son (gros-boutiste) |
-| 0x18 | n | échantillons (PCM 16 bits : petit-boutiste signé) [à vérifier] |
+| 0x18 | n | échantillons (PCM 16 bits : petit-boutiste signé) [vu le 2026-11-30 sur 7 MHz] |
 
 - Le son est découpé en **tranches de 20 ms** ; une tranche trop longue est coupée en morceaux de
   1364 octets au plus (à 48 kHz, 16 bits, mono : 1920 octets = 1364 + 556).
@@ -384,12 +384,13 @@ Connexion, flux, lectures CI-V et son reçus sans erreur ni perte (399 paquets d
 discontinuité). Réponses lues : fréquence `80 95 42 28 00` (28,429 580 MHz), mode `05 01` (FM, FIL1),
 émission `00`, mode DATA `00 00`, DATA OFF MOD `05` (LAN, laissé par RS-BA1 tué), DATA MOD `01` (USB),
 niveau LAN `02 55`, transceive `01`, TOT `01`, VOX `00`, identité `19 00` → `B6`. Son reçu entièrement
-nul (FM, silencieux fermé) : l'ordre des octets PCM reste à vérifier sur un signal.
+nul (FM, silencieux fermé). Sur 7,0746 MHz (bruit de bande) : PCM 16 bits **petit-boutiste** confirmé
+(signal régulier en petit-boutiste, rugosité 0,47 ; bruit en gros-boutiste, 1,16), 499 paquets en 10 s sans perte.
 
 ## 10. Ce qui reste à établir (lot L0)
 
 - Valeurs exactes des capacités du 7300MK2 (nom, masques d'échantillonnage, adresse CI-V).
-- Ordre des octets des échantillons PCM 16 bits, et contenu du champ 0x10 des paquets de son.
+- Contenu du champ 0x10 des paquets de son (`81 01` reçu, `80 00` émis par RS-BA1).
 - Pourquoi le poste garde une session morte 15 s (RS-BA1) ou 80 à 90 s (sonde) : cadence des pings ?
 
 ## 11. Captures de référence

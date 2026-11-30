@@ -34,3 +34,4 @@
 - 20 tests (tour radio) : masquage, octets, CI-V, connexion, son, identifiants refusés, poste occupé,
   flux refusés, pertes réparées, session de 10 minutes, fermeture, client tué en émission, silence réseau,
   aller-retour UDP réel.
+- Son reçu sur 7 MHz : PCM 16 bits petit-boutiste confirmé, 10 s sans perte.
