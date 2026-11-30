@@ -1,0 +1,7 @@
+build/
+.gradle/
+.kotlin/
+local.properties
+*.pcap
+*.pcapng
+docs/captures/prive/

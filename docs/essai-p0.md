@@ -1,0 +1,39 @@
+# Essai P0 : mesures sur l'IC-7300MK2
+
+Lot L0. But : mesurer ce que fait le poste quand le client disparaît, pour écrire des textes honnêtes
+(cahier des charges § 6.2, règle 12) et fixer les seuils (règle 7). Ce n'est pas un GO / NO-GO.
+
+## Conditions
+
+- Poste : IC-7300MK2, 192.168.1.84, **sur charge fictive**, puissance minimale.
+- Client : **RS-BA1** (installé sur tour radio, licence de l'utilisateur) ; wfview en second client pour
+  comparer si besoin.
+- Mesure : œil sur le poste (voyant TX) + lecture de Po ; chronomètre ; capture `tshark` en parallèle
+  (horodatage précis du dernier paquet du client).
+- **Un seul logiciel à la fois sur le poste** : vérifier avant que openRemoteTRX (minix-bzh, USB) n'émet
+  pas et prévenir l'utilisateur.
+- Jamais pendant une émission de la station du FTDX10.
+- Réglages notés avant l'essai, remis après : DATA OFF MOD, DATA MOD, TOT, VOX, niveau LAN.
+
+## Tableau des résultats
+
+| # | Cas | Mesure | Résultat | Date |
+|---|---|---|---|---|
+| 1 | Câble réseau du poste débranché pendant une émission | délai de retour en réception (s) | | |
+| 2 | Client tué (`taskkill /F`) pendant une émission | délai (s) | | |
+| 3 | Client gelé (processus suspendu) pendant une émission | délai (s) | | |
+| 4 | TOT du poste à 3 min, client qui continue à envoyer du son | coupure à 180 s ? | | |
+| 5 | Reconnexion juste après 1 à 3 | réception ? session acceptée ? délai ? | | |
+| 6 | Seconde connexion pendant une session | refusée / prise de contrôle | | |
+| 7 | Codecs et fréquences ; VPN en 4G | débit, qualité, trous de réception | | |
+| 8 | Allumage depuis la veille par le réseau | possible ? | | |
+| 9 | Ce qui passe en clair (capture) | compte, mot de passe, son, commandes | | |
+| 10 | USB (openRemoteTRX) et LAN en même temps | qui commande le PTT ? | | |
+| 11 | Réglage de menu `1A 05` par le LAN | pris tout de suite ? gardé après extinction ? | | |
+| 12 | DATA OFF MOD : valeurs possibles ; phonie USB/LSB/AM/FM par le LAN ; micro de façade | | | |
+| 13 | RS-BA1 change-t-il DATA OFF MOD (ou autre) à la connexion, et le remet-il ? | | | |
+
+## Déjà vu
+
+- 2026-11-30 : le poste répond sur 192.168.1.84:50001 à « es-tu là ? » par « je suis là » (identifiant
+  de session du poste renvoyé). Aucune connexion ouverte.
