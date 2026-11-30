@@ -114,6 +114,7 @@ class SecuriteEmissionTest {
         assertEquals(emptyList(), b.emettre())
         assertEquals(Phase.EMISSION, b.phase)
         assertTrue(b.poste.emission)
+        assertTrue(Refus.EMISSION_EXTERNE !in b.pilote.refus(b.r.t), "notre émission n'est pas « lancée ailleurs »")
         assertTrue(b.poste.puissance <= 63, "puissance ${b.poste.puissance}")
         // Quelqu'un remonte la puissance en façade pendant l'émission : retour en réception.
         b.poste.puissance = 200

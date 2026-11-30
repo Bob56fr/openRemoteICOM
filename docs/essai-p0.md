@@ -46,3 +46,19 @@ Lot L0. But : mesurer ce que fait le poste quand le client disparaît, pour écr
   reste-t-il en émission pendant ces 80 à 90 s ?**
 - Capture RS-BA1 : deux courtes émissions (0,2 à 0,3 s) dues à `1C 01 02`, accord de la boîte d'accord
   lancé depuis RS-BA1. Poste sur charge fictive (confirmé par l'utilisateur).
+
+## Essai d'émission du lot L2 (2026-11-30, charge fictive)
+
+Outil `logic/outil/EssaiEmission.kt` (code de sécurité de l'application), poste en USB sur 7,0746 MHz,
+10 W, son d'émission = silence. Capture `l2-essai-emission` (hors dépôt).
+
+| Étape | Résultat |
+|---|---|
+| Connexion | PTT à 0 en premier ; écart vu : DATA OFF MOD = 4 (MIC + ACC) au lieu de LAN |
+| Correction | DATA OFF MOD passé à LAN, relu ; plus d'écart |
+| Appui PTT | émission relue en 2 s au plus |
+| Second appui (bascule) | réception relue en 1,5 s au plus ; retour BASCULE |
+| Micro coupé en émission | **réception relue 569 ms après** (chien de garde 500 ms) ; retour SON_ARRETE |
+| Fin | STOP, DATA OFF MOD remis à 4 et relu, fermeture propre |
+
+Non essayé ce soir sur le vrai poste : plafond de 25 W en FM (poste en USB).

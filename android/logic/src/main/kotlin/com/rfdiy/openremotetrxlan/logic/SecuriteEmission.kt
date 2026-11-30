@@ -130,7 +130,8 @@ class SecuriteEmission(
         fun <T> fraisMenu(l: Lu<T>?) = l?.takeIf { it.fraiche(t, config.fraicheurMenusMs) }
 
         val em = frais(etat.emission)
-        if (em == null) r += Refus.ETAT_ILLISIBLE else if (em.valeur) r += Refus.EMISSION_EXTERNE
+        // Notre propre émission n'est pas une émission « lancée ailleurs ».
+        if (em == null) r += Refus.ETAT_ILLISIBLE else if (em.valeur && !enEmission && phase != Phase.RETOUR) r += Refus.EMISSION_EXTERNE
         val mode = frais(etat.mode)
         val data = frais(etat.modeData)
         when {

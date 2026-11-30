@@ -34,6 +34,12 @@ class LienUdp(
     private val debut = System.nanoTime()
     @Volatile private var arret = false
 
+    /** Appelé sur le fil du client après chaque tic (logique et sécurité au-dessus du client). */
+    @Volatile var apresTic: (ClientIcom, Long) -> Unit = { _, _ -> }
+
+    /** Heure du fil du client, en ms. */
+    fun maintenant() = (System.nanoTime() - debut) / 1_000_000
+
     val client: ClientIcom = ClientIcom(
         config,
         { canal, d -> envoyer(canal, d) },
@@ -75,7 +81,6 @@ class LienUdp(
         selecteur.close()
     }
 
-    private fun maintenant() = (System.nanoTime() - debut) / 1_000_000
 
     private fun envoyer(canal: Canal, d: ByteArray) {
         val port = when (canal) {
@@ -117,6 +122,7 @@ class LienUdp(
                 }
                 if (t >= prochainTic) {
                     client.tic(t)
+                    apresTic(client, t)
                     prochainTic = t + 5
                 }
                 if (client.etat == EtatClient.FERME || client.etat == EtatClient.REFUSE) break

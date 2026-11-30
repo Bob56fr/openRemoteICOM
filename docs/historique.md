@@ -51,3 +51,6 @@
   modes DATA et CW, TOT du poste OFF, VOX, arrière-plan, appel, écran verrouillé, changement de réseau,
   émission lancée ailleurs + STOP, 30 % de pertes, coupure courte, coupure longue + reconnexion,
   application tuée (TOT du poste). 48 tests en tout, réussis sur tour radio.
+- Essai d'émission sur le vrai poste (charge fictive, USB) : correction et remise de DATA OFF MOD,
+  bascule, chien de garde du son (retour relu en 569 ms) ; voir `docs/essai-p0.md`.
+- Correction : notre propre émission n'est plus signalée comme « lancée ailleurs ».
