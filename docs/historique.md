@@ -78,3 +78,6 @@
 - Image de lancement : `logo-openremotetrx-lan.png` en `splash.webp` (3 s, un toucher la passe). Icône adaptative
   tirée de `icone-openremotetrx-lan.png` (cercle intérieur sans le cadre arrondi, fond #000E25) ; icône Google Play
   512 px préparée (`docs/images/icone-play-512.png`, lot L7).
+- **Lot L3 validé par l'utilisateur le 2026-11-30** sur S25 Ultra (installation par adb depuis tour radio) : connexion,
+  correction et remise de DATA OFF MOD, fréquence, mode, bandes, FIL, NB / NR / ATT / P.AMP, S-mètre, mémoires.
+  Journal du téléphone sans erreur de l'application. À venir : waterfall audio (avec le son, L4), waterfall HF (L5).
