@@ -346,6 +346,38 @@ PCM 16 bits 48 kHz ≈ 768 kbit/s.
   garder ses identifiants de session pour pouvoir fermer proprement l'ancienne session après un
   redémarrage, et prévoir le message « poste encore réservé par une session précédente ».
 
+### 9.1 Ce que fait RS-BA1 (capture du 2026-11-30, `l0-rsba1-2`, hors dépôt)
+
+**Session.**
+- Pings toutes les **100 ms** sur les trois flux, dans les deux sens ; jeton 0x05 toutes les 60 s.
+- Natures de jeton vues : **0x04** = rendre les flux CI-V et son en gardant la session de contrôle
+  (« Déconnecter » de RS-BA1) ; **0x02** = reprendre la session (le poste renvoie ses capacités) ;
+  0x05 = renouvellement. RS-BA1 n'a pas envoyé 0x01 : son utilitaire reste connecté au poste.
+- Demande de flux de RS-BA1 : réception PCM 16 bits à 16 kHz, émission PCM 16 bits à **8 kHz**, tampon
+  100 ms, ports locaux 50002 / 50003. En 0x20 il ne recopie pas l'identifiant entier : `00…00 10 80`
+  puis l'adresse MAC du poste (`00 90 c7 …`, préfixe Icom).
+- Ouverture du CI-V avec la valeur **0x04** (et non 0x05), fermeture avec 0x00.
+- Le poste demande des renvois groupés avec un paquet de 0x14 octets (une seule paire) : la longueur
+  vaut 0x10 + 4 × nombre de paires.
+- Son : poste → client 640 octets toutes les 20 ms (16 kHz, 16 bits), champ 0x10 = `81 01` ;
+  client → poste 320 octets toutes les 20 ms (8 kHz, 16 bits), champ 0x10 = `80 00`. Le flux d'émission
+  tourne **en permanence**, même en réception.
+
+**CI-V.**
+- Le poste **renvoie l'écho de chaque commande** (trame `FE FE B6 E0 …`) avant sa réponse
+  (`FE FE E0 B6 …`) : ignorer les trames adressées au poste.
+- À la connexion, après la remise en marche (`18 01`) : `1C 00 00` (**PTT à 0** en premier), `1C 02 00`,
+  `17 FF` (arrêt d'un message CW), `0E 00` (arrêt du balayage), `1A 05 00 55 00`, `1A 05 00 67 00`,
+  `16 46 00` (**VOX coupé**), `1A 05 00 89 01` (CI-V transceive), `1A 05 00 84 05` (**DATA OFF MOD = LAN**),
+  puis une lecture complète du poste (limites de bandes `1E`, bords du spectre `27 1E`, menus).
+- En marche : lecture de DATA OFF MOD toutes les 2,5 s environ et **réécriture LAN toutes les 15 s
+  environ** ; lecture de l'état d'émission `1C 00` plusieurs fois par seconde.
+- À la déconnexion : `1C 00 00`, `1C 02 00`, **`1A 05 00 84 04` (remise de la valeur d'origine, ici
+  MIC + ACC)**, `17 FF`, le tout deux fois, puis **`18 00` : extinction du poste** (réglage de RS-BA1).
+- **La commande `1C 01 02` (accord de la boîte d'accord) fait émettre le poste** : vu deux fois, environ
+  0,2 à 0,3 s d'émission chacune (`1C 00 01` lu pendant l'accord). Pour l'application, c'est une
+  émission comme une autre : mêmes contrôles (bande, TOT, charge) que le PTT.
+
 ## 10. Ce qui reste à établir (lot L0)
 
 - Valeurs exactes des capacités du 7300MK2 (nom, masques d'échantillonnage, adresse CI-V).

@@ -26,12 +26,12 @@ Lot L0. But : mesurer ce que fait le poste quand le client disparaît, pour écr
 | 5 | Reconnexion juste après 1 à 3 | réception ? session acceptée ? délai ? | | |
 | 6 | Seconde connexion pendant une session | refusée / prise de contrôle | | |
 | 7 | Codecs et fréquences ; VPN en 4G | débit, qualité, trous de réception | | |
-| 8 | Allumage depuis la veille par le réseau | possible ? | | |
+| 8 | Allumage depuis la veille par le réseau | possible ? | RS-BA1 envoie `18 00` en se déconnectant et `18 01` en se reconnectant ; à confirmer que le poste s'est bien éteint puis rallumé | 2026-11-30 |
 | 9 | Ce qui passe en clair (capture) | compte, mot de passe, son, commandes | | |
 | 10 | USB (openRemoteTRX) et LAN en même temps | qui commande le PTT ? | | |
 | 11 | Réglage de menu `1A 05` par le LAN | pris tout de suite ? gardé après extinction ? | | |
 | 12 | DATA OFF MOD : valeurs possibles ; phonie USB/LSB/AM/FM par le LAN ; micro de façade | | | |
-| 13 | RS-BA1 change-t-il DATA OFF MOD (ou autre) à la connexion, et le remet-il ? | | | |
+| 13 | RS-BA1 change-t-il DATA OFF MOD (ou autre) à la connexion, et le remet-il ? | | **Oui** : LAN à la connexion, réécrit toutes les 15 s, valeur d'origine (MIC + ACC) remise à la déconnexion ; coupe aussi le VOX | 2026-11-30 |
 
 ## Déjà vu
 
@@ -44,3 +44,5 @@ Lot L0. But : mesurer ce que fait le poste quand le client disparaît, pour écr
   pendant 80 à 90 s, reste muet aux nouveaux clients pendant ce temps, puis refuse encore les flux
   (erreur `ff ff ff fd`) plus de 10 minutes après. **À refaire en émission sur charge fictive : le poste
   reste-t-il en émission pendant ces 80 à 90 s ?**
+- Capture RS-BA1 : deux courtes émissions (0,2 à 0,3 s) dues à `1C 01 02`, accord de la boîte d'accord
+  lancé depuis RS-BA1.
