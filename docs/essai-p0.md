@@ -26,7 +26,7 @@ Lot L0. But : mesurer ce que fait le poste quand le client disparaît, pour écr
 | 5 | Reconnexion juste après 1 à 3 | réception ? session acceptée ? délai ? | | |
 | 6 | Seconde connexion pendant une session | refusée / prise de contrôle | | |
 | 7 | Codecs et fréquences ; VPN en 4G | débit, qualité, trous de réception | | |
-| 8 | Allumage depuis la veille par le réseau | possible ? | RS-BA1 envoie `18 00` en se déconnectant et `18 01` en se reconnectant ; à confirmer que le poste s'est bien éteint puis rallumé | 2026-11-30 |
+| 8 | Allumage depuis la veille par le réseau | possible ? | **Oui** : `18 00` éteint le poste, `18 01` le rallume par le réseau (vu par l'utilisateur) | 2026-11-30 |
 | 9 | Ce qui passe en clair (capture) | compte, mot de passe, son, commandes | | |
 | 10 | USB (openRemoteTRX) et LAN en même temps | qui commande le PTT ? | | |
 | 11 | Réglage de menu `1A 05` par le LAN | pris tout de suite ? gardé après extinction ? | | |
@@ -45,4 +45,4 @@ Lot L0. But : mesurer ce que fait le poste quand le client disparaît, pour écr
   (erreur `ff ff ff fd`) plus de 10 minutes après. **À refaire en émission sur charge fictive : le poste
   reste-t-il en émission pendant ces 80 à 90 s ?**
 - Capture RS-BA1 : deux courtes émissions (0,2 à 0,3 s) dues à `1C 01 02`, accord de la boîte d'accord
-  lancé depuis RS-BA1.
+  lancé depuis RS-BA1. Poste sur charge fictive (confirmé par l'utilisateur).
