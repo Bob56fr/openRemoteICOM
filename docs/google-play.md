@@ -19,7 +19,7 @@ b3.cmd -PkeystoreProperties=C:/dev/cles/openRemoteTRXlan/keystore.properties :ap
 ```
 
 Fichier : `android\app\build\outputs\bundle\play\app-play.aab` (vérifier : `jarsigner -verify` → « jar verified »).
-Le numéro de version suit `versionName` : 0.8.8 → `versionCode` 808 (`app/build.gradle.kts`). Chaque envoi doit
+Le numéro de version suit `versionName` : 0.8.9 → `versionCode` 809 (`app/build.gradle.kts`). Chaque envoi doit
 avoir un numéro plus grand : changer `versionName` à chaque étape, comme d'habitude.
 
 ## Fiche (Présence sur le Store)
@@ -27,8 +27,8 @@ avoir un numéro plus grand : changer `versionName` à chaque étape, comme d'ha
 - Textes : `fastlane/metadata/android/<langue>/` (title, short_description, full_description) en fr-FR, en-US,
   de-DE, es-ES, pt-BR, ja-JP. Copier-coller dans la Play Console, ou envoyer avec fastlane `supply`.
 - Langue par défaut de la fiche : **en-US** (le plus grand nombre d'opérateurs) ; les cinq autres en traductions.
-- Icône 512 × 512 : d'après `docs/images/icone-openremotetrx-lan.png`. Image de présentation 1024 × 500 : à faire.
-- Captures du téléphone (2 à 8) : prises sur le S25 (`adb exec-out screencap -p`), poste connecté, **sans
+- Icône 512 × 512 : d'après `docs/images/icone-openremotetrx-lan.png`. Image de présentation 1024 × 500 : `fastlane/metadata/android/en-US/images/featureGraphic.png`.
+- Captures du téléphone (2 à 8) : `fastlane/metadata/android/<langue>/images/phoneScreenshots/` (en-US, fr-FR), prises sur le S25 (`adb exec-out screencap -p`), poste connecté, **sans
   identifiant visible** : Station, Spectre, Mémoires, Audio, Réglages, écran Android Auto (DHU).
 - Catégorie : **Communication**. Coordonnées : site <https://rf-diy.com>, adresse e-mail du développeur.
 - Politique de confidentialité : <https://github.com/Bob56fr/openRemoteTRXLan/blob/main/PRIVACY.md>.

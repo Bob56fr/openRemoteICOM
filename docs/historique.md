@@ -420,3 +420,13 @@ Ordre des lots changé (décision de l'utilisateur) : L8 avant L7, Google Play e
 - Style et écrans du poste communs : `docs/tuto/commun/tuto.css` et `docs/tuto/commun/ecrans.js`. Un écran corrigé
   l'est pour les quatre langues.
 - L'ancienne adresse `docs/tuto/reglage-ic7300mk2.html` renvoie vers la version française.
+
+## Images de la fiche Google Play (2026-12-01, sans changement de version)
+
+- Captures du S25 (0.8.9, IC-7300MK2 connecté, aucun identifiant visible) rangées selon fastlane :
+  `fastlane/metadata/android/en-US/images/phoneScreenshots/` (anglais, fiche par défaut) et `fr-FR/` (français).
+- Image de présentation 1024 × 500 : `fastlane/metadata/android/en-US/images/featureGraphic.png` (icône, nom,
+  slogan, capture Station). L'image d'ouverture n'est pas reprise : logo ICOM, écran d'openRemoteTRX, postes non
+  essayés.
+- À corriger plus tard : bouton « PAYS : Pays » coupé sur deux lignes (Spectre) ; le journal garde la langue
+  d'origine de ses messages après un changement de langue.
