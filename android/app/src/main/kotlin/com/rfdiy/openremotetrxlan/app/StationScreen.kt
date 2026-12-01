@@ -83,7 +83,16 @@ fun StationScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("openRemoteTRX", style = MaterialTheme.typography.headlineSmall)
+            // Nom de l'application : « LAN » en jaune, plus petit, sur la même ligne de base (logo du 2026-12-01).
+            Text(
+                androidx.compose.ui.text.buildAnnotatedString {
+                    append("openRemoteTRX")
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = androidx.compose.ui.graphics.Color(0xFFFFEB00), fontSize = androidx.compose.ui.unit.TextUnit(0.62f, androidx.compose.ui.unit.TextUnitType.Em)))
+                    append("LAN")
+                    pop()
+                },
+                style = MaterialTheme.typography.headlineSmall,
+            )
             Text(Tr.t("stationscreen.version", "version" to version), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
         if (accounts.isNotEmpty()) {
