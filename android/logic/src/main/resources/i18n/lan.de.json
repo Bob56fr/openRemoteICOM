@@ -106,5 +106,7 @@
   "lan.liaison.rtt": "Umlaufzeit: {ms} ms",
   "lan.liaison.pertes": "Verlorene Tonpakete: {pct} %",
   "lan.liaison.coupures": "Aussetzer im Empfangston: {n} pro Minute",
-  "lan.liaison.renvois": "Angeforderte Wiederholungen: {n} pro Minute"
+  "lan.liaison.renvois": "Angeforderte Wiederholungen: {n} pro Minute",
+  "lan.audio.alc_rx": "Die ALC wird beim Senden angezeigt: senden Sie, sprechen Sie normal und stellen Sie den Regler ein.",
+  "lan.audio.alc_tx": "Ziel: die ALC bewegt sich, ohne am Maximum zu bleiben (roter Bereich)."
 }

@@ -260,7 +260,11 @@ class RigSession(
     /** Niveau de modulation LAN voulu (0 à 255) : écrit au poste, gardé, appliqué à chaque connexion. */
     fun setNiveauLan(now: Long, v: Int?) {
         prefNiveauLan = v?.coerceIn(0, 255)
-        prefsAppliquees = false
+        // Seule exception à « aucun réglage en émission » (demande du 2026-12-01) : le niveau de modulation se règle
+        // EN PARLANT, en regardant l'ALC. C'est un niveau borné par la liste fermée, pas un état d'émission.
+        val n = prefNiveauLan
+        if (n != null && status == LinkStatus.CONNECTED) pilote.reglages.appliquerPreference(Reglage.NIVEAU_LAN, n)
+        else prefsAppliquees = false
         publish(now)
     }
 

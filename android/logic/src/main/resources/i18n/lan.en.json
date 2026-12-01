@@ -106,5 +106,7 @@
   "lan.liaison.rtt": "Round trip: {ms} ms",
   "lan.liaison.pertes": "Audio packets lost: {pct} %",
   "lan.liaison.coupures": "Received audio dropouts: {n} per minute",
-  "lan.liaison.renvois": "Retransmissions requested: {n} per minute"
+  "lan.liaison.renvois": "Retransmissions requested: {n} per minute",
+  "lan.audio.alc_rx": "ALC shows while transmitting: transmit, speak normally and adjust the slider.",
+  "lan.audio.alc_tx": "Aim for ALC that moves without staying at maximum (red zone)."
 }

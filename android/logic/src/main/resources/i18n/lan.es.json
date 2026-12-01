@@ -106,5 +106,7 @@
   "lan.liaison.rtt": "Ida y vuelta: {ms} ms",
   "lan.liaison.pertes": "Paquetes de audio perdidos: {pct} %",
   "lan.liaison.coupures": "Cortes del audio recibido: {n} por minuto",
-  "lan.liaison.renvois": "Reenvíos solicitados: {n} por minuto"
+  "lan.liaison.renvois": "Reenvíos solicitados: {n} por minuto",
+  "lan.audio.alc_rx": "El ALC se muestra durante la emisión: emite, habla normalmente y ajusta el control.",
+  "lan.audio.alc_tx": "Busca un ALC que se mueva sin quedarse al máximo (zona roja)."
 }

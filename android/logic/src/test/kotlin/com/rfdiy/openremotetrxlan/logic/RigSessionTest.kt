@@ -266,4 +266,27 @@ class RigSessionTest {
         assertEquals(255, b.r.poste.menus[0x83], "valeur d'origine remise")
         assertEquals(0, b.r.poste.menus[0x80])
     }
+
+    @Test
+    fun niveau_de_modulation_reglable_en_emission() {
+        val b = Banc()
+        b.connecter()
+        b.session.corrigerReglages(b.r.t)
+        b.r.avancer(4000)
+        b.session.setArmed(b.r.t, true)
+        b.micro = true
+        b.session.pressPtt(b.r.t)
+        b.r.avancer(1500)
+        assertTrue(b.r.poste.emission)
+        b.session.setNiveauLan(b.r.t, 100)
+        b.r.avancer(300)
+        assertEquals(100, b.r.poste.menus[0x83], "réglé pendant l'émission")
+        assertNotNull(b.etat.state?.rig?.levels?.get("ALC"), "ALC affiché en émission")
+        b.session.setFrequency(b.r.t, 28_600_000)
+        b.r.avancer(300)
+        assertEquals(28_429_580L, b.r.poste.frequence, "les autres réglages restent refusés en émission")
+        b.session.disconnect(b.r.t, remettreReglages = true)
+        b.r.avancer(500)
+        assertEquals(255, b.r.poste.menus[0x83], "valeur d'origine remise en partant")
+    }
 }

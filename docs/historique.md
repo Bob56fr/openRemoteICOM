@@ -158,3 +158,5 @@
   tampon), renvois ; bonne (< 150 ms, < 1 %, aucune coupure), mauvaise (> 400 ms, > 5 %, >= 3 coupures/min, poste muet
   > 1 s), moyenne sinon. Pastille colorée dans l'en-tête avec l'aller-retour ; détail et explication au toucher.
   Relevés par le service chaque seconde. 135 tests réussis.
+- Onglet Audio : ALC affiché sous le curseur de modulation ; niveau de modulation LAN réglable PENDANT l'émission
+  (seule exception à « aucun réglage en émission », valeur envoyée ~5 fois/s pendant le geste). 136 tests.

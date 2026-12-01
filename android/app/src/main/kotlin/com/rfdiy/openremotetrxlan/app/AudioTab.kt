@@ -5,6 +5,7 @@ package com.rfdiy.openremotetrxlan.app
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -81,10 +82,30 @@ internal fun RigScope.AudioTab() {
                     style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                 Text("${Math.round(niveau * 100 / 255)} %", style = MaterialTheme.typography.labelLarge)
             }
+            var dernierEnvoi by remember { mutableStateOf(0L) }
             Slider(
-                value = niveau, onValueChange = { niveau = it; touche = true }, valueRange = 0f..255f, enabled = !enEmission,
+                value = niveau, valueRange = 0f..255f,
+                onValueChange = {
+                    niveau = it; touche = true
+                    // Réglable en émission : la valeur part environ 5 fois par seconde pendant le geste.
+                    val t = android.os.SystemClock.elapsedRealtime()
+                    if (t - dernierEnvoi >= 200) { dernierEnvoi = t; RigHub.setNiveauLan(Math.round(it)) }
+                },
                 onValueChangeFinished = { RigHub.setNiveauLan(Math.round(niveau)); touche = false },
             )
+            // ALC relu sur le poste pendant l'émission : la modulation se règle en le regardant.
+            val alc = rig.state?.rig?.levels?.get("ALC")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("ALC", style = MaterialTheme.typography.labelLarge, modifier = Modifier.width(40.dp))
+                androidx.compose.material3.LinearProgressIndicator(
+                    progress = { (alc ?: 0.0).toFloat().coerceIn(0f, 1f) },
+                    modifier = Modifier.weight(1f).height(10.dp),
+                    color = if ((alc ?: 0.0) > 0.9) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(if (enEmission && alc != null) "${Math.round(alc * 100)} %" else "—", style = MaterialTheme.typography.labelLarge)
+            }
+            Text(Tr.t(if (enEmission) "lan.audio.alc_tx" else "lan.audio.alc_rx"), style = MaterialTheme.typography.bodySmall)
         }
     }
 
