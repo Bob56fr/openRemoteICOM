@@ -124,5 +124,6 @@
   "lan.tos.texte_2": "La ROE supera 2 durante tu emisión. Comprueba la antena, el cable, el acoplador y la frecuencia. La emisión continúa.",
   "lan.tos.texte_3": "La ROE supera 3 durante tu emisión: el transceptor reduce su potencia y puede calentarse. Deja de emitir y comprueba la antena, el cable, el acoplador y la frecuencia.",
   "lan.tos.ok": "OK",
-  "lan.tos.desactiver": "No mostrar más alertas de ROE (hasta la próxima conexión)"
+  "lan.tos.desactiver": "No mostrar más alertas de ROE (hasta la próxima conexión)",
+  "lan.stop.deconnexion": "Desconexión del transceptor en"
 }

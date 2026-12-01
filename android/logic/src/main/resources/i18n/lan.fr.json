@@ -124,5 +124,6 @@
   "lan.tos.texte_2": "Le TOS dépasse 2 pendant ton émission. Vérifie l’antenne, le câble, le coupleur et la fréquence. L’émission continue.",
   "lan.tos.texte_3": "Le TOS dépasse 3 pendant ton émission : le poste réduit sa puissance et risque de chauffer. Arrête d’émettre et vérifie l’antenne, le câble, le coupleur et la fréquence.",
   "lan.tos.ok": "OK",
-  "lan.tos.desactiver": "Ne plus afficher les alertes TOS (jusqu’à la prochaine connexion)"
+  "lan.tos.desactiver": "Ne plus afficher les alertes TOS (jusqu’à la prochaine connexion)",
+  "lan.stop.deconnexion": "Déconnexion du poste dans"
 }

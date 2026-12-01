@@ -2,6 +2,7 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrxlan.app
 
+import kotlinx.coroutines.launch
 import android.content.Context
 import android.content.res.Configuration
 import android.os.SystemClock
@@ -235,16 +236,31 @@ internal fun RigScope.ControlBar(pttEnabled: Boolean, debounce: Debounce, wfChip
                     }
                     // STOP coupe à l'APPUI (avant le relâcher), toujours actif : connecté ou non, armé ou non ; masque le gros PTT
                     // (tablette : replie le bloc)
+                    // STOP maintenu (2026-12-01) : après 0,5 s, grand compte à rebours 3-2-1 puis déconnexion ; relâcher annule.
+                    val stopScope = androidx.compose.runtime.rememberCoroutineScope()
+                    var restant by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Int?>(null) }
                     Surface(
                         shape = RoundedCornerShape(16.dp), color = TX_RED, contentColor = Color.White,
                         modifier = Modifier.weight(1f).height(if (compact) 52.dp else 64.dp).pointerInput(Unit) {
-                            detectTapGestures(onPress = { RigHub.stop(); bigPttRequested = false; onStop() })
+                            detectTapGestures(onPress = {
+                                RigHub.stop(); bigPttRequested = false; onStop()
+                                val decompte = stopScope.launch {
+                                    kotlinx.coroutines.delay(500)
+                                    for (n in 3 downTo 1) { restant = n; kotlinx.coroutines.delay(1000) }
+                                    restant = null
+                                    onDisconnect()
+                                }
+                                tryAwaitRelease()
+                                decompte.cancel()
+                                restant = null
+                            })
                         },
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Text("STOP", fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                         }
                     }
+                    restant?.let { StopDecompte(it) }
                 }
             }
         }
@@ -302,5 +318,27 @@ internal fun RigScope.RigDialogsHost() {
 internal fun RigScope.RigNoticeBanner() {
     rig.rigNotice.takeIf { it.isNotEmpty() }?.let { text ->
         Box(Modifier.clickable { RigHub.dismissRigNotice() }) { Banner(Tr.t("rigparts.notice_tap_close", "text" to text), if (rig.rigNoticeBad) TX_RED else WARN) }
+    }
+}
+
+/**
+ * Grand compte à rebours du STOP maintenu. Fenêtre NON focalisable : le doigt reste sur STOP, le relâcher annule.
+ */
+@Composable
+private fun StopDecompte(n: Int) {
+    androidx.compose.ui.window.Popup(
+        alignment = Alignment.Center,
+        properties = androidx.compose.ui.window.PopupProperties(focusable = false),
+    ) {
+        Surface(shape = RoundedCornerShape(24.dp), color = TX_RED, contentColor = Color.White) {
+            androidx.compose.foundation.layout.Column(
+                Modifier.padding(horizontal = 40.dp, vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(Tr.t("lan.stop.deconnexion"), fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text("$n", fontSize = 120.sp, fontWeight = FontWeight.Bold, lineHeight = 130.sp)
+                Text(Tr.t("powerviews.hold_release"), fontSize = 18.sp, textAlign = TextAlign.Center)
+            }
+        }
     }
 }

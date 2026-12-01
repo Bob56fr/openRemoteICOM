@@ -124,5 +124,6 @@
   "lan.tos.texte_2": "Das SWR liegt beim Senden über 2. Prüfen Sie Antenne, Kabel, Tuner und Frequenz. Die Sendung läuft weiter.",
   "lan.tos.texte_3": "Das SWR liegt beim Senden über 3: Der Transceiver reduziert seine Leistung und kann überhitzen. Beenden Sie das Senden und prüfen Sie Antenne, Kabel, Tuner und Frequenz.",
   "lan.tos.ok": "OK",
-  "lan.tos.desactiver": "SWR-Warnungen nicht mehr anzeigen (bis zur nächsten Verbindung)"
+  "lan.tos.desactiver": "SWR-Warnungen nicht mehr anzeigen (bis zur nächsten Verbindung)",
+  "lan.stop.deconnexion": "Trennung vom Transceiver in"
 }

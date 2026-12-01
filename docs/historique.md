@@ -228,3 +228,5 @@
 - Règle 6 : constaté sur le S25 (« PTT par le bouton » activé) que l'émission continuait en changeant d'application
   et écran verrouillé. Décision : seul Android Auto permet d'émettre en arrière-plan ou écran verrouillé ; le PTT par
   le bouton du casque n'est plus une exception. Test modifié.
+- STOP maintenu : STOP coupe à l'appui comme avant ; maintenu 0,5 s, grand compte à rebours 3-2-1 (fenêtre non
+  focalisable, le doigt reste sur STOP) puis déconnexion ; relâcher annule.

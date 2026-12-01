@@ -124,5 +124,6 @@
   "lan.tos.texte_2": "SWR is above 2 while you transmit. Check the antenna, the cable, the tuner and the frequency. Transmission continues.",
   "lan.tos.texte_3": "SWR is above 3 while you transmit: the transceiver reduces its power and may overheat. Stop transmitting and check the antenna, the cable, the tuner and the frequency.",
   "lan.tos.ok": "OK",
-  "lan.tos.desactiver": "Stop showing SWR alerts (until the next connection)"
+  "lan.tos.desactiver": "Stop showing SWR alerts (until the next connection)",
+  "lan.stop.deconnexion": "Disconnecting from the transceiver in"
 }
