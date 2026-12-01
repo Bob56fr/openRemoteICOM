@@ -93,5 +93,18 @@
   "lan.bandes.confirmer_titre": "Frequenzprüfung deaktivieren?",
   "lan.bandes.confirmer_texte": "Die App verhindert dann kein Senden außerhalb der Amateurfunkbänder mehr (zum Beispiel für CB). Sie allein sind für die Rechtmäßigkeit Ihrer Sendungen verantwortlich. Alle anderen Schutzmaßnahmen bleiben aktiv (TOT, Ton-Überwachung, FM-Grenze, gelesener Zustand). Diese Wahl bleibt bestehen, bis Sie sie deaktivieren.",
   "lan.bandes.confirmer": "Ich übernehme die Verantwortung",
-  "lan.bandes.annuler": "Abbrechen"
+  "lan.bandes.annuler": "Abbrechen",
+  "lan.liaison.titre": "Verbindung zum Transceiver",
+  "lan.liaison.bonne": "gut",
+  "lan.liaison.moyenne": "mittel",
+  "lan.liaison.mauvaise": "schlecht",
+  "lan.liaison.inconnue": "Messung…",
+  "lan.liaison.sens_bonne": "Das Netzwerk stört Ihre QSOs nicht.",
+  "lan.liaison.sens_moyenne": "Das Netzwerk fügt Verzögerung hinzu oder verliert einige Pakete: Ton manchmal abgehackt, langsamere Reaktion auf Befehle.",
+  "lan.liaison.sens_mauvaise": "Verbindung gestört: Aussetzer im Empfangston und in Ihrer Modulation wahrscheinlich. Gegenstationen können Lücken hören.",
+  "lan.liaison.sens_inconnue": "Messung läuft (einige Sekunden).",
+  "lan.liaison.rtt": "Umlaufzeit: {ms} ms",
+  "lan.liaison.pertes": "Verlorene Tonpakete: {pct} %",
+  "lan.liaison.coupures": "Aussetzer im Empfangston: {n} pro Minute",
+  "lan.liaison.renvois": "Angeforderte Wiederholungen: {n} pro Minute"
 }

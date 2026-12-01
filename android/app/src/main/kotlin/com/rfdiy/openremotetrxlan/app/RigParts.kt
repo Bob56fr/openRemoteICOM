@@ -128,6 +128,8 @@ internal fun RigScope.HeaderAndBanners(driving: DrivingReason) {
                         style = MaterialTheme.typography.labelMedium,
                     )
                 }
+                LiaisonChip(rig.liaison)
+                Spacer(Modifier.width(8.dp))
                 Text(Tr.t("rigparts.mute"), style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.width(6.dp))
                 AppSwitch(checked = ui.muted, onCheckedChange = { RigHub.setMuted(it) })

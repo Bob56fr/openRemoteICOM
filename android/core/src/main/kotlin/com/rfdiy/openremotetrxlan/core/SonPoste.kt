@@ -30,6 +30,9 @@ internal class SonReception(private val frequence: Int = 16_000) {
 
     private val octetsParTranche = frequence / 50 * 2
 
+    /** Trous du tampon (le haut-parleur a manqué de son) depuis le démarrage. */
+    val trous: Long get() = synchronized(verrou) { tampon.trous }
+
     private fun appliquerGain(pcm: ByteArray): ByteArray {
         val g = gainDb
         if (g == 0f) return pcm

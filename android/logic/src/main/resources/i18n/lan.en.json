@@ -93,5 +93,18 @@
   "lan.bandes.confirmer_titre": "Disable the frequency check?",
   "lan.bandes.confirmer_texte": "The app will no longer prevent transmitting outside the amateur bands (for example for CB). You alone are responsible for the legality of your transmissions. All other protections stay active (TOT, sound watchdog, FM limit, read-back state). This choice is kept until you turn it off.",
   "lan.bandes.confirmer": "I take responsibility",
-  "lan.bandes.annuler": "Cancel"
+  "lan.bandes.annuler": "Cancel",
+  "lan.liaison.titre": "Link to the transceiver",
+  "lan.liaison.bonne": "good",
+  "lan.liaison.moyenne": "fair",
+  "lan.liaison.mauvaise": "poor",
+  "lan.liaison.inconnue": "measuring…",
+  "lan.liaison.sens_bonne": "The network is not affecting your QSOs.",
+  "lan.liaison.sens_moyenne": "The network adds delay or loses some packets: audio sometimes choppy, slower response to commands.",
+  "lan.liaison.sens_mauvaise": "Poor link: dropouts likely in received audio and in your modulation. Others may hear gaps.",
+  "lan.liaison.sens_inconnue": "Measuring (a few seconds).",
+  "lan.liaison.rtt": "Round trip: {ms} ms",
+  "lan.liaison.pertes": "Audio packets lost: {pct} %",
+  "lan.liaison.coupures": "Received audio dropouts: {n} per minute",
+  "lan.liaison.renvois": "Retransmissions requested: {n} per minute"
 }

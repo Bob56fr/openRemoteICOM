@@ -93,5 +93,18 @@
   "lan.bandes.confirmer_titre": "Désactiver le contrôle des fréquences ?",
   "lan.bandes.confirmer_texte": "L’application n’empêchera plus d’émettre hors des bandes radioamateurs (par exemple pour la CB). Tu es seul responsable de la légalité de tes émissions. Toutes les autres protections restent actives (TOT, chien de garde du son, plafond FM, état relu). Ce choix est gardé jusqu’à ce que tu le désactives.",
   "lan.bandes.confirmer": "J’en prends la responsabilité",
-  "lan.bandes.annuler": "Annuler"
+  "lan.bandes.annuler": "Annuler",
+  "lan.liaison.titre": "Liaison avec le poste",
+  "lan.liaison.bonne": "bonne",
+  "lan.liaison.moyenne": "moyenne",
+  "lan.liaison.mauvaise": "mauvaise",
+  "lan.liaison.inconnue": "mesure…",
+  "lan.liaison.sens_bonne": "Le réseau ne gêne pas tes QSO.",
+  "lan.liaison.sens_moyenne": "Le réseau ajoute du retard ou perd quelques paquets : son parfois haché, réponse des commandes plus lente.",
+  "lan.liaison.sens_mauvaise": "Liaison dégradée : coupures du son reçu et de ta modulation probables. Tes correspondants peuvent entendre des trous.",
+  "lan.liaison.sens_inconnue": "Mesure en cours (quelques secondes).",
+  "lan.liaison.rtt": "Aller-retour : {ms} ms",
+  "lan.liaison.pertes": "Paquets de son perdus : {pct} %",
+  "lan.liaison.coupures": "Coupures du son reçu : {n} par minute",
+  "lan.liaison.renvois": "Renvois demandés : {n} par minute"
 }

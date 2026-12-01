@@ -93,5 +93,18 @@
   "lan.bandes.confirmer_titre": "¿Desactivar el control de frecuencias?",
   "lan.bandes.confirmer_texte": "La aplicación ya no impedirá emitir fuera de las bandas de radioaficionado (por ejemplo para la CB). Eres el único responsable de la legalidad de tus emisiones. Todas las demás protecciones siguen activas (TOT, vigilancia del audio, límite FM, estado leído). Esta elección se guarda hasta que la desactives.",
   "lan.bandes.confirmer": "Asumo la responsabilidad",
-  "lan.bandes.annuler": "Cancelar"
+  "lan.bandes.annuler": "Cancelar",
+  "lan.liaison.titre": "Enlace con el transceptor",
+  "lan.liaison.bonne": "buena",
+  "lan.liaison.moyenne": "regular",
+  "lan.liaison.mauvaise": "mala",
+  "lan.liaison.inconnue": "midiendo…",
+  "lan.liaison.sens_bonne": "La red no afecta a tus QSO.",
+  "lan.liaison.sens_moyenne": "La red añade retardo o pierde algunos paquetes: audio a veces entrecortado, respuesta más lenta a los mandos.",
+  "lan.liaison.sens_mauvaise": "Enlace degradado: probables cortes del audio recibido y de tu modulación. Tus corresponsales pueden oír huecos.",
+  "lan.liaison.sens_inconnue": "Midiendo (unos segundos).",
+  "lan.liaison.rtt": "Ida y vuelta: {ms} ms",
+  "lan.liaison.pertes": "Paquetes de audio perdidos: {pct} %",
+  "lan.liaison.coupures": "Cortes del audio recibido: {n} por minuto",
+  "lan.liaison.renvois": "Reenvíos solicitados: {n} por minuto"
 }

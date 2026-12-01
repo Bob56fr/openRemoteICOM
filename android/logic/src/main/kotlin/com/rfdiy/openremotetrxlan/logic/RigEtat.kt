@@ -143,6 +143,8 @@ data class RigState(
     val cw: CwUi = CwUi(),
     /** Réglages du poste à corriger (CAHIER-DES-CHARGES.md § 7) ; vide = conformes, ou fenêtre fermée. */
     val reglages: List<Ecart> = emptyList(),
+    /** Qualité de la liaison avec le poste (pastille de l'en-tête) ; null hors connexion. */
+    val liaison: VueLiaison? = null,
     /** Niveau de modulation LAN relu sur le poste (0 à 255) et AF SQL du son LAN (lot L5 ter) ; null = pas lu. */
     val niveauLan: Int? = null,
     val afSqlLan: Boolean? = null,

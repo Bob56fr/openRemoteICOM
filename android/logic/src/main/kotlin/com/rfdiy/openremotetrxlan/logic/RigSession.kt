@@ -106,6 +106,7 @@ class RigSession(
     fun surEtatClient(now: Long, etat: EtatClient, detail: String) {
         when (etat) {
             EtatClient.PRET -> {
+                qualite.vider()
                 if (status == LinkStatus.RECONNECTING) notice = ""
                 status = LinkStatus.CONNECTED
                 if (dejaPret) onAlerte?.invoke(LinkAlert.RESTORED)
@@ -230,6 +231,14 @@ class RigSession(
     fun stop(now: Long, why: String? = null) {
         why?.let { log(it, LogLevel.WARN) }
         pilote.stop(now)
+        publish(now)
+    }
+
+    private val qualite = QualiteLiaison()
+
+    /** Relevé des compteurs de la liaison (environ une fois par seconde, couche Android). */
+    fun mesureLiaison(now: Long, m: MesureLiaison) {
+        qualite.ajouter(m)
         publish(now)
     }
 
@@ -578,6 +587,12 @@ class RigSession(
             rigNotice = notice,
             rigNoticeBad = noticeBad,
             reglages = ecarts,
+            liaison = when (status) {
+                LinkStatus.CONNECTED -> qualite.vue()
+                LinkStatus.RECONNECTING -> VueLiaison(NiveauLiaison.MAUVAISE, null, 0.0, 0.0, 0.0)
+                else -> null
+            },
+            rttMs = if (status == LinkStatus.CONNECTED) qualite.vue().rttMs else null,
             niveauLan = if (status == LinkStatus.CONNECTED) pilote.etat.menu(modele.menuNiveauLan)?.valeur else null,
             afSqlLan = if (status == LinkStatus.CONNECTED) pilote.etat.menu(modele.menuAfSqlLan)?.valeur?.let { it != 0 } else null,
             refus = if (status == LinkStatus.CONNECTED) pilote.refus(t) else emptyList(),

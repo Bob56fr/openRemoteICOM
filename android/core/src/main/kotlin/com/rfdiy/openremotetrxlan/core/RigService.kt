@@ -104,6 +104,7 @@ class RigService : Service() {
     @Volatile private var casqueActif = false
     private var roger: com.rfdiy.openremotetrxlan.logic.GenerateurRoger? = null   // fil du lien
     private var dernierRoger = 0L                                 // fil du lien
+    private var dernierRelevé = 0L                                // fil du lien
     private var reseauActuel: Network? = null
     private val devices = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>?) {
@@ -282,6 +283,14 @@ class RigService : Service() {
             return
         }
         l.apresTic = { c, t ->
+            if (t - dernierRelevé >= 1000) {
+                dernierRelevé = t
+                session.mesureLiaison(t, com.rfdiy.openremotetrxlan.logic.MesureLiaison(
+                    t, c.controle.allerRetourMs, c.son.paquetsRecus, c.son.paquetsPerdus,
+                    c.controle.renvoisDemandes + c.civ.renvoisDemandes + c.son.renvoisDemandes,
+                    reception?.trous ?: 0, c.silenceMs(t),
+                ))
+            }
             session.pilote.securite.micCasque = casqueActif
             session.tick(t, c.silenceMs(t))
             // Roger bip : le son d'émission est le bip (fabriqué ici), le micro se ferme.

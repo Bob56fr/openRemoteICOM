@@ -151,3 +151,10 @@
 - `PlanBandes` : Régions IARU 1, 2, 3 (HF + 50 MHz), plan par défaut selon le pays du téléphone, choix dans
   Réglages > Bandes d'émission. Contrôle des fréquences désactivable (confirmé une fois) ; plafond FM, TOT, chien
   de garde, état relu restent actifs. 3 tests. 134 tests réussis.
+
+## 0.5.4 du 2026-12-01 : qualité de la liaison
+
+- `QualiteLiaison` (`:logic`, 1 test) : fenêtre de 10 s, aller-retour, pertes de son, coupures du son reçu (trous du
+  tampon), renvois ; bonne (< 150 ms, < 1 %, aucune coupure), mauvaise (> 400 ms, > 5 %, >= 3 coupures/min, poste muet
+  > 1 s), moyenne sinon. Pastille colorée dans l'en-tête avec l'aller-retour ; détail et explication au toucher.
+  Relevés par le service chaque seconde. 135 tests réussis.
