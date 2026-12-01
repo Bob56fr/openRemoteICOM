@@ -95,8 +95,8 @@ object Controls {
         }
         function("RIT", "RIT")
         function("XIT", "ΔTX")                                    // ΔTX = XIT : décale la fréquence d'ÉMISSION
-        function("TUNER", "TUNER")
         lv["RFPOWER"]?.let { out += ControlChip("PWR", powerLabel(it, hello?.maxPowerW ?: 0), true) }
+        function("TUNER", "TUNER")                                // juste après la puissance (demande du 2026-12-01)
         return out
     }
 

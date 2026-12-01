@@ -397,4 +397,35 @@ class RigSessionTest {
         b.r.avancer(2000)
         assertFalse(b.etat.alerteTuner, "coupleur arrêté hors émission : pas de message")
     }
+
+    @Test
+    fun boutons_tuner_et_rit() {
+        val b = Banc()
+        b.connecter()
+        b.r.avancer(2000)
+        val chips = Controls.chips(null, b.etat.state).map { it.key }
+        assertTrue(chips.indexOf("TUNER") == chips.indexOf("PWR") + 1, "TUNER juste après la puissance : $chips")
+        assertTrue("RIT" in chips)
+        b.session.pressControl(b.r.t, "TUNER")
+        b.r.avancer(1500)
+        assertEquals(1, b.r.poste.tuner, "coupleur en service")
+        b.session.pressControl(b.r.t, "RIT")
+        b.r.avancer(1500)
+        assertTrue(b.r.poste.rit)
+        assertEquals(true, b.etat.state?.rig?.functions?.get("RIT"))
+        b.session.setOffset(b.r.t, "RIT", -120)
+        b.r.avancer(1500)
+        assertEquals(-120, b.r.poste.ritHz)
+        assertEquals(-120, b.etat.state?.rig?.offsets?.get("RIT"))
+        b.session.setOffset(b.r.t, "RIT", 900)
+        b.r.avancer(1500)
+        assertEquals(150, b.r.poste.ritHz, "borné à +150 Hz")
+    }
+
+    @Test
+    fun decalage_bcd() {
+        for (hz in listOf(0, 7, 150, -150, -42, 9999, -1234)) {
+            assertEquals(hz, com.rfdiy.openremotetrxlan.icomlan.civ.Civ.lireDecalage(com.rfdiy.openremotetrxlan.icomlan.civ.Civ.decalageBcd(hz), 0))
+        }
+    }
 }

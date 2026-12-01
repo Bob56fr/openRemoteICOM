@@ -114,7 +114,7 @@ object Radio {
     fun nudge(hz: Long, step: Long, steps: Int): Long = (hz + step * steps).coerceIn(MIN_HZ, MAX_HZ)
 
     /** RIT limité à ±500 Hz (étape 97, la station refuse aussi au-delà) ; ΔTX : plage annoncée, 9 999 Hz si inconnue (page : clarifierView). */
-    const val RIT_LIMIT_HZ = 500
+    const val RIT_LIMIT_HZ = 150
 
     fun clarifierMax(name: String, declared: Int?): Int {
         val known = declared?.takeIf { it > 0 } ?: 9999

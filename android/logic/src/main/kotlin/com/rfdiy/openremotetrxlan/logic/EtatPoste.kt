@@ -45,6 +45,9 @@ class EtatPoste(private val modele: ModelePoste) {
      */
     var tuner: Lu<Int>? = null; private set
     var tunerEchec = false; private set
+    /** 21 01 : RIT en service ; 21 00 : décalage de réception en Hz. */
+    var rit: Lu<Boolean>? = null; private set
+    var ritHz: Lu<Int>? = null; private set
 
     // Spectre du poste (lot L5) : marche, sortie des données, mode, demi-largeur, vitesse, niveau de référence.
     var scopeMarche: Lu<Boolean>? = null; private set
@@ -83,6 +86,8 @@ class EtatPoste(private val modele: ModelePoste) {
             tr.commencePar(0x14, 0x0A) && c.size == 4 -> puissance = Lu(Civ.lireNiveau(c, 2), t)
             tr.commencePar(0x16, 0x46) && c.size == 3 -> vox = Lu(u(2), t)
             tr.commencePar(0x15, 0x02) && c.size == 4 -> smetre = Lu(Civ.lireNiveau(c, 2), t)
+            tr.commencePar(0x21, 0x01) && c.size == 3 -> rit = Lu(c[2].toInt() != 0, t)
+            tr.commencePar(0x21, 0x00) && c.size == 5 -> ritHz = Lu(Civ.lireDecalage(c, 2), t)
             tr.commencePar(0x1C, 0x01) && c.size == 3 -> {
                 val v = c[2].toInt() and 0xFF
                 val avant = tuner?.valeur
@@ -133,7 +138,7 @@ class EtatPoste(private val modele: ModelePoste) {
         emission = null; puissance = null; vox = null
         scopeMarche = null; scopeSortie = null; scopeMode = null; scopeSpan = null; scopeVitesse = null; scopeRef = null
         smetre = null; po = null; tos = null; alc = null; preampli = null; attenuateur = null; nb = null; nr = null; squelch = null
-        squelchOuvert = null; tuner = null; tunerEchec = false
+        squelchOuvert = null; tuner = null; tunerEchec = false; rit = null; ritHz = null
         menus.clear()
     }
 }

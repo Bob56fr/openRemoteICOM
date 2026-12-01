@@ -14,6 +14,7 @@ class ListeFermee(private val m: ModelePoste) {
     /** Lectures permises : commande sans donnée. */
     private val lectures: List<IntArray> = listOf(
         intArrayOf(0x03), intArrayOf(0x04), intArrayOf(0x0F), intArrayOf(0x1C, 0x00), intArrayOf(0x1C, 0x01), intArrayOf(0x1A, 0x06),
+        intArrayOf(0x21, 0x00), intArrayOf(0x21, 0x01),
         intArrayOf(0x25, 0x00), intArrayOf(0x25, 0x01), intArrayOf(0x19, 0x00), intArrayOf(0x11),
         intArrayOf(0x14, 0x01), intArrayOf(0x14, 0x02), intArrayOf(0x14, 0x03), intArrayOf(0x14, 0x0A),
         intArrayOf(0x15, 0x01), intArrayOf(0x15, 0x02), intArrayOf(0x15, 0x11), intArrayOf(0x15, 0x12), intArrayOf(0x15, 0x13),
@@ -35,6 +36,12 @@ class ListeFermee(private val m: ModelePoste) {
             // Retour en réception : toujours permis. Émission : seulement par la sécurité d'émission.
             c == listOf(0x1C, 0x00, 0x00) -> true
             c == listOf(0x1C, 0x00, 0x01) -> pttPermis
+            // Coupleur : seulement arrêt / en service ; « 02 » (lancer un accord) émet et n'est jamais envoyé.
+            c == listOf(0x1C, 0x01, 0x00) || c == listOf(0x1C, 0x01, 0x01) -> true
+            // RIT : marche / arrêt, décalage de réception ±150 Hz (2 octets BCD + signe)
+            c == listOf(0x21, 0x01, 0x00) || c == listOf(0x21, 0x01, 0x01) -> true
+            commence(0x21, 0x00) && c.size == 5 && bcdValide(corps, 2, 2) && c[4] in 0..1 &&
+                Civ.lireDecalage(corps, 2) in -Radio.RIT_LIMIT_HZ..Radio.RIT_LIMIT_HZ -> true
             // Fréquence (5 octets BCD) et mode : réglages de réception, l'émission est vérifiée à part.
             commence(0x05) && c.size == 6 && bcdValide(corps, 1, 5) -> true
             commence(0x06) && c.size == 3 && c[1] in ModeCiv.PHONIE && c[2] in 1..3 -> true

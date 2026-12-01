@@ -29,6 +29,8 @@ class Scrutateur(private val modele: ModelePoste, private val commandeur: Comman
         Lecture(intArrayOf(0x15, 0x01), 250, 60_000),
         // Coupleur : l'accord émet, donc relu souvent en émission pour voir « accord en cours » puis le résultat.
         Lecture(intArrayOf(0x1C, 0x01), 1000, 250),
+        Lecture(intArrayOf(0x21, 0x01), 1000, 10_000),
+        Lecture(intArrayOf(0x21, 0x00), 1000, 10_000),
         Lecture(intArrayOf(0x15, 0x11), 60_000, 300),
         Lecture(intArrayOf(0x15, 0x12), 60_000, 300),
         Lecture(intArrayOf(0x15, 0x13), 60_000, 300),

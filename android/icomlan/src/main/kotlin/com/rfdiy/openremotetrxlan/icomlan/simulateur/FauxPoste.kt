@@ -81,6 +81,9 @@ class FauxPoste(
     var smetre = 60
     /** Coupleur d'antenne (1C 01) : 0 arrêt, 1 en service, 2 accord en cours. */
     var tuner = 0
+    /** RIT (21 01) et son décalage en Hz (21 00). */
+    var rit = false
+    var ritHz = 0
 
     // Spectre (27 xx) : marche, sortie, mode (0 centré), demi-largeur, vitesse, référence (dixièmes de dB, signe)
     var scopeMarche = false
@@ -347,6 +350,11 @@ class FauxPoste(
             c == listOf(0x15, 0x02) -> byteArrayOf(0x15, 0x02) + Civ.niveauBcd(if (emission) 0 else smetre)
             // Squelch ouvert quand le signal dépasse le seuil (modèle simple du poste).
             c == listOf(0x1C, 0x01) -> byteArrayOf(0x1C, 0x01, tuner.toByte())
+            c.size == 3 && c[0] == 0x1C && c[1] == 0x01 -> { tuner = c[2]; byteArrayOf(Civ.OK.toByte()) }
+            c == listOf(0x21, 0x01) -> byteArrayOf(0x21, 0x01, if (rit) 1 else 0)
+            c.size == 3 && c[0] == 0x21 && c[1] == 0x01 -> { rit = c[2] != 0; byteArrayOf(Civ.OK.toByte()) }
+            c == listOf(0x21, 0x00) -> byteArrayOf(0x21, 0x00) + Civ.decalageBcd(ritHz)
+            c.size == 5 && c[0] == 0x21 && c[1] == 0x00 -> { ritHz = Civ.lireDecalage(tr.corps, 2); byteArrayOf(Civ.OK.toByte()) }
             c == listOf(0x15, 0x01) -> byteArrayOf(0x15, 0x01, if (!emission && smetre >= squelch) 0x01 else 0x00)
             c.size == 2 && c[0] == 0x15 && c[1] in listOf(0x11, 0x12, 0x13) ->
                 byteArrayOf(0x15, c[1].toByte()) + Civ.niveauBcd(if (!emission) 0 else when (c[1]) { 0x11 -> 100; 0x12 -> 20; else -> 30 })

@@ -374,7 +374,10 @@ class RigSession(
     fun hostInfo(now: Long) = Unit
     fun readFilterWidths(now: Long) = Unit
     fun setFilterWidth(now: Long, filter: Int?, hz: Int) = Unit
-    fun setOffset(now: Long, name: String, hz: Int) = Unit
+    /** Décalage du RIT (±150 Hz) ; le ΔTX n'est pas proposé. */
+    fun setOffset(now: Long, name: String, hz: Int) {
+        if (name == "RIT") control(now, Command.SetOffset("RIT", hz.coerceIn(-Radio.RIT_LIMIT_HZ, Radio.RIT_LIMIT_HZ)))
+    }
 
     // ------------------------------------------------------------------ réglages de réception
 
@@ -448,6 +451,8 @@ class RigSession(
             is Command.SetFunction -> when (c.function) {
                 "NB" -> cmd.ecrire(0x16, 0x22, if (c.on) 1 else 0).also { cmd.lire(0x16, 0x22) }
                 "NR" -> cmd.ecrire(0x16, 0x40, if (c.on) 1 else 0).also { cmd.lire(0x16, 0x40) }
+                "TUNER" -> cmd.ecrire(0x1C, 0x01, if (c.on) 1 else 0).also { cmd.lire(0x1C, 0x01) }
+                "RIT" -> cmd.ecrire(0x21, 0x01, if (c.on) 1 else 0).also { cmd.lire(0x21, 0x01) }
                 else -> false
             }
             is Command.SetLevel -> when (c.level) {
@@ -457,6 +462,7 @@ class RigSession(
                 "PREAMP" -> cmd.ecrire(0x16, 0x02, c.value.toInt().coerceIn(0, 2)).also { cmd.lire(0x16, 0x02) }
                 else -> false
             }
+            is Command.SetOffset -> if (c.offset == "RIT") cmd.ecrire(byteArrayOf(0x21, 0x00) + Civ.decalageBcd(c.hz)).also { cmd.lire(0x21, 0x00) } else false
             is Command.SetSquelch -> cmd.ecrire(byteArrayOf(0x14, 0x03) + Civ.niveauBcd((c.value * 255).toInt().coerceIn(0, 255)))
                 .also { cmd.lire(0x14, 0x03) }
             is Command.SpectrumSet -> {
@@ -517,6 +523,8 @@ class RigSession(
         val fonctions = buildMap {
             e.nb?.let { put("NB", it.valeur != 0) }
             e.nr?.let { put("NR", it.valeur != 0) }
+            e.tuner?.let { put("TUNER", it.valeur != 0) }
+            e.rit?.let { put("RIT", it.valeur) }
         }
         val niveaux = buildMap {
             e.preampli?.let { put("PREAMP", it.valeur.toDouble()) }
@@ -563,6 +571,7 @@ class RigSession(
                 functions = fonctions,
                 levels = niveaux,
                 split = split?.let { it == 0x01 },
+                offsets = e.ritHz?.let { mapOf("RIT" to it.valeur) } ?: emptyMap(),
                 txFrequencyHz = if (split == 0x01) e.autreVfo?.valeur else null,
             ),
             spectrum = buildJsonObject {

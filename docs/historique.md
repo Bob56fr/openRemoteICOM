@@ -206,3 +206,10 @@
   réception (`Retour.TUNER_DESACTIVE`), émission désarmée, et refus `TUNER_A_VERIFIER` tant que le message n'est pas
   validé. Grand message plein écran (écran normal et mode conduite) qui ne se ferme que par son bouton.
   2 tests ajoutés (désactivation en émission ; arrêt en réception sans message).
+
+## 0.6.4 du 2026-12-01 : boutons TUNER et RIT
+
+- Bouton TUNER (bascule) juste après le sélecteur de puissance : `1C 01 00` / `01` ; `02` (lancer un accord, émet)
+  reste interdit par la liste fermée.
+- Bouton RIT (bascule, `21 01`) et curseur sous le SQL, ±150 Hz (`21 00`, 2 octets BCD + signe ; toucher la valeur
+  = 0). Faux poste, 2 tests ajoutés.

@@ -73,7 +73,25 @@ object Civ {
         fun d(o: Int) = ((o shr 4) * 10) + (o and 0x0F)
         return d(b[debut].toInt() and 0xFF) * 100 + d(b[debut + 1].toInt() and 0xFF)
     }
+
+    /**
+     * Décalage du clarifieur (21 00) : 2 octets BCD, unités d'abord (10 Hz / 1 Hz, puis 1 kHz / 100 Hz), puis le signe
+     * (00 positif, 01 négatif). ±9999 Hz au plus.
+     */
+    fun decalageBcd(hz: Int): ByteArray {
+        val v = kotlin.math.abs(hz).coerceAtMost(9999)
+        fun b(x: Int) = (((x / 10) shl 4) or (x % 10)).toByte()
+        return byteArrayOf(b(v % 100), b(v / 100), if (hz < 0) 1 else 0)
+    }
+
+    /** Lit le décalage écrit par [decalageBcd] à partir de [debut]. */
+    fun lireDecalage(b: ByteArray, debut: Int): Int {
+        fun d(o: Byte) = ((o.toInt() shr 4) and 0x0F) * 10 + (o.toInt() and 0x0F)
+        val v = d(b[debut]) + d(b[debut + 1]) * 100
+        return if (b[debut + 2].toInt() == 1) -v else v
+    }
 }
+
 
 /** Commandes CI-V utilisées en L1 (lecture), IC-7300MK2 (§ 7.3). Les écritures permises viendront en L2 (liste fermée). */
 object CommandesCiv {
