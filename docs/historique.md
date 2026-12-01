@@ -279,3 +279,13 @@ Ordre des lots changé (décision de l'utilisateur) : L8 avant L7, Google Play e
 - **Lot L8 validé par l'utilisateur le 2026-12-01.** Suite décidée : deux langues de plus (portugais, japonais),
   puis Google Play (L7) en dernier.
 
+
+## 0.8.2 du 2026-12-01 : ménage des textes avant le portugais et le japonais
+
+- 801 clés inutilisées retirées des 4 langues (textes de la station, amis, réveil à distance, CW, voix… repris
+  d'openRemoteTRX au lot L3) : 1 049 clés par langue au lieu de 1 850, catalogue français de 175 à 75 Ko.
+- `CataloguesTest` : chaque langue a exactement les clés et les champs `{nom}` du français ; aucune clé absente des
+  sources (clés écrites en entier, par morceaux `"lan.refus." + …`, pluriels `_one`/`_other`, `Tr.section`).
+- Restent des fichiers Kotlin hérités sans usage (FreeDV, fonctions mobiles…) et le test de `:protocol` qui vise un
+  dossier absent : à retirer à part.
+- 166 tests réussis sur tour radio (`:icomlan`, `:logic`, `:core`) ; APK construit.
