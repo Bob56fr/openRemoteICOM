@@ -119,5 +119,10 @@
   "lan.tuner.texte": "The transceiver’s tuner was on (automatic tuning), but during the last transmission it could not find a match and switched itself off.\n\nThe SWR is probably too high on this frequency. Transmission has returned to receive and is locked.\n\nCheck the antenna, the cable and the frequency before transmitting again, then re-arm transmission.",
   "lan.tuner.ok": "Understood, I will check",
   "lan.retour.tuner_desactive": "Tuner switched off during transmission: back to receive.",
-  "lan.refus.tuner_a_verifier": "Tuner switched off during the last transmission: confirm the message before transmitting again."
+  "lan.refus.tuner_a_verifier": "Tuner switched off during the last transmission: confirm the message before transmitting again.",
+  "lan.tos.titre": "High SWR: {tos}",
+  "lan.tos.texte_2": "SWR is above 2 while you transmit. Check the antenna, the cable, the tuner and the frequency. Transmission continues.",
+  "lan.tos.texte_3": "SWR is above 3 while you transmit: the transceiver reduces its power and may overheat. Stop transmitting and check the antenna, the cable, the tuner and the frequency.",
+  "lan.tos.ok": "OK",
+  "lan.tos.desactiver": "Stop showing SWR alerts (until the next connection)"
 }

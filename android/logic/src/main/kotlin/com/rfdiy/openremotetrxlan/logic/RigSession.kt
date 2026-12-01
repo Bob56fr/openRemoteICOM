@@ -165,6 +165,9 @@ class RigSession(
     fun tick(now: Long, silenceMs: Long) {
         maintenant = now
         pilote.tic(now, silenceMs)
+        val ph = pilote.securite.phase
+        val tos = if (ph == Phase.EMISSION || ph == Phase.ROGER) pilote.etat.tos?.takeIf { it.fraiche(now, 1000) }?.let { Mesures.tos(it.valeur) } else null
+        if (surveillanceTos.relever(now, tos)) onAlerte?.invoke(LinkAlert.SWR_HIGH)
         if (!prefsAppliquees && status == LinkStatus.CONNECTED) appliquerPrefsAudio()
         val r = pilote.securite.dernierRetour
         if (r != null && r != dernierRetour) {
@@ -225,6 +228,14 @@ class RigSession(
             noticeBad = true
             log(notice, LogLevel.WARN)
         }
+        publish(now)
+    }
+
+    private val surveillanceTos = SurveillanceTos()
+
+    /** Alerte TOS fermée ; [desactiver] : plus d'alerte TOS jusqu'à la prochaine connexion. */
+    fun fermerAlerteTos(now: Long, desactiver: Boolean) {
+        surveillanceTos.fermer(desactiver)
         publish(now)
     }
 
@@ -630,6 +641,7 @@ class RigSession(
             rttMs = if (status == LinkStatus.CONNECTED) qualite.vue().rttMs else null,
             niveauLan = if (status == LinkStatus.CONNECTED) pilote.etat.menu(modele.menuNiveauLan)?.valeur else null,
             alerteTuner = pilote.securite.alerteTuner,
+            alerteTos = surveillanceTos.alerte,
             afSqlLan = if (status == LinkStatus.CONNECTED) pilote.etat.menu(modele.menuAfSqlLan)?.valeur?.let { it != 0 } else null,
             refus = if (status == LinkStatus.CONNECTED) pilote.refus(t) else emptyList(),
         )

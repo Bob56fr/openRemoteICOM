@@ -119,5 +119,10 @@
   "lan.tuner.texte": "El acoplador del transceptor estaba activo (sintonía automática), pero durante la última emisión no pudo encontrar sintonía y se desactivó.\n\nProbablemente la ROE es demasiado alta en esta frecuencia. La emisión ha vuelto a recepción y está bloqueada.\n\nComprueba la antena, el cable y la frecuencia antes de volver a emitir, y luego rearma la emisión.",
   "lan.tuner.ok": "Entendido, voy a comprobar",
   "lan.retour.tuner_desactive": "Acoplador desactivado durante la emisión: vuelta a recepción.",
-  "lan.refus.tuner_a_verifier": "Acoplador desactivado en la última emisión: valida el mensaje antes de volver a emitir."
+  "lan.refus.tuner_a_verifier": "Acoplador desactivado en la última emisión: valida el mensaje antes de volver a emitir.",
+  "lan.tos.titre": "ROE alta: {tos}",
+  "lan.tos.texte_2": "La ROE supera 2 durante tu emisión. Comprueba la antena, el cable, el acoplador y la frecuencia. La emisión continúa.",
+  "lan.tos.texte_3": "La ROE supera 3 durante tu emisión: el transceptor reduce su potencia y puede calentarse. Deja de emitir y comprueba la antena, el cable, el acoplador y la frecuencia.",
+  "lan.tos.ok": "OK",
+  "lan.tos.desactiver": "No mostrar más alertas de ROE (hasta la próxima conexión)"
 }

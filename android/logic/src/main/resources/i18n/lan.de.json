@@ -119,5 +119,10 @@
   "lan.tuner.texte": "Der Tuner des Transceivers war eingeschaltet (automatische Abstimmung), konnte aber während der letzten Sendung keine Anpassung finden und hat sich abgeschaltet.\n\nDas SWR ist auf dieser Frequenz wahrscheinlich zu hoch. Die Sendung ist auf Empfang zurückgekehrt und gesperrt.\n\nPrüfen Sie Antenne, Kabel und Frequenz, bevor Sie wieder senden, und geben Sie das Senden dann wieder frei.",
   "lan.tuner.ok": "Verstanden, ich prüfe",
   "lan.retour.tuner_desactive": "Tuner während der Sendung abgeschaltet: zurück auf Empfang.",
-  "lan.refus.tuner_a_verifier": "Tuner bei der letzten Sendung abgeschaltet: bestätigen Sie die Meldung, bevor Sie wieder senden."
+  "lan.refus.tuner_a_verifier": "Tuner bei der letzten Sendung abgeschaltet: bestätigen Sie die Meldung, bevor Sie wieder senden.",
+  "lan.tos.titre": "Hohes SWR: {tos}",
+  "lan.tos.texte_2": "Das SWR liegt beim Senden über 2. Prüfen Sie Antenne, Kabel, Tuner und Frequenz. Die Sendung läuft weiter.",
+  "lan.tos.texte_3": "Das SWR liegt beim Senden über 3: Der Transceiver reduziert seine Leistung und kann überhitzen. Beenden Sie das Senden und prüfen Sie Antenne, Kabel, Tuner und Frequenz.",
+  "lan.tos.ok": "OK",
+  "lan.tos.desactiver": "SWR-Warnungen nicht mehr anzeigen (bis zur nächsten Verbindung)"
 }

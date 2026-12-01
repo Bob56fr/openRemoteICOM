@@ -273,6 +273,7 @@ internal fun RigScope.RecentFreqTracker() {
 internal fun RigScope.RigDialogsHost() {
     RigTotDialog()                                                     // réglages du poste à corriger (VOX, source, TOT)
     TunerAlerte(rig)                                                   // coupleur désactivé pendant l'émission
+    TosAlerte(rig)                                                     // TOS > 2 (silencieuse) ou > 3 (sonore)
     HelpDialog()                                                      // aide courte par appui long
     if (entry) {
         val recents = remember { FreqHistory.decode(prefs.getString(FreqHistory.prefKey(ui.station?.id), null)) }

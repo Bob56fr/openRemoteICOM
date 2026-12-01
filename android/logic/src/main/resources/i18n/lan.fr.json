@@ -119,5 +119,10 @@
   "lan.tuner.texte": "Le coupleur du poste était en service (accord automatique), mais pendant la dernière émission il n’a pas pu trouver d’accord et s’est désactivé.\n\nLe TOS est probablement trop élevé sur cette fréquence. L’émission est revenue en réception et elle est verrouillée.\n\nContrôle l’antenne, le câble et la fréquence avant de réémettre, puis réarme l’émission.",
   "lan.tuner.ok": "J’ai compris, je vais contrôler",
   "lan.retour.tuner_desactive": "Coupleur désactivé pendant l’émission : retour en réception.",
-  "lan.refus.tuner_a_verifier": "Coupleur désactivé à la dernière émission : valide le message avant de réémettre."
+  "lan.refus.tuner_a_verifier": "Coupleur désactivé à la dernière émission : valide le message avant de réémettre.",
+  "lan.tos.titre": "TOS élevé : {tos}",
+  "lan.tos.texte_2": "Le TOS dépasse 2 pendant ton émission. Vérifie l’antenne, le câble, le coupleur et la fréquence. L’émission continue.",
+  "lan.tos.texte_3": "Le TOS dépasse 3 pendant ton émission : le poste réduit sa puissance et risque de chauffer. Arrête d’émettre et vérifie l’antenne, le câble, le coupleur et la fréquence.",
+  "lan.tos.ok": "OK",
+  "lan.tos.desactiver": "Ne plus afficher les alertes TOS (jusqu’à la prochaine connexion)"
 }

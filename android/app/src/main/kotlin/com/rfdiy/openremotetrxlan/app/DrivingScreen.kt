@@ -56,6 +56,7 @@ fun DrivingScreen(ui: RigUi, reason: DrivingReason, modifier: Modifier, onLeaveM
     val mineTx = ptt?.mine == true && ptt.transmitting
     LimitesVoiture()
     TunerAlerte(rig)
+    TosAlerte(rig)
     Column(
         modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),

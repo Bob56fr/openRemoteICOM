@@ -213,3 +213,9 @@
   reste interdit par la liste fermée.
 - Bouton RIT (bascule, `21 01`) et curseur sous le SQL, ±150 Hz (`21 00`, 2 octets BCD + signe ; toucher la valeur
   = 0). Faux poste, 2 tests ajoutés.
+
+## 0.6.5 du 2026-12-01 : alertes TOS
+
+- `SurveillanceTos` (`:logic`, 1 test) : pendant NOTRE émission, TOS > 2 tenu 500 ms = fenêtre rouge silencieuse ;
+  TOS > 3 = fenêtre rouge et son (bip triple, une fois). L'émission continue. « Ne plus afficher » désactive les
+  alertes TOS jusqu'à la prochaine connexion (nouvelle session).

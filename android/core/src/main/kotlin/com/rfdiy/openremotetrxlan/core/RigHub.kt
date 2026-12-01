@@ -243,6 +243,9 @@ object RigHub {
     /** Onglet Audio : squelch appliqué au son LAN (« AF SQL »). */
     fun setAfSqlLan(on: Boolean) { service?.setAfSqlLan(on) }
 
+    /** Alerte TOS fermée ; [desactiver] : plus d'alerte TOS jusqu'à la prochaine connexion. */
+    fun fermerAlerteTos(desactiver: Boolean) { service?.onRig { session, now -> session.fermerAlerteTos(now, desactiver) } }
+
     /** Message du coupleur validé (l'émission reste à réarmer). */
     fun acquitterTuner() { service?.onRig { session, now -> session.acquitterTuner(now) } }
 
