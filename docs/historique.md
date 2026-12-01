@@ -399,3 +399,14 @@ Ordre des lots changé (décision de l'utilisateur) : L8 avant L7, Google Play e
   en 6 langues.
 - Reste : captures d'écran, image de présentation 1024 × 500, création de l'application et envoi dans la Play
   Console (utilisateur). 174 tests réussis sur tour radio.
+
+## Tuto de réglage de l'IC-7300MK2 (2026-12-01, sans changement de version)
+
+- `docs/tuto/reglage-ic7300mk2.html` : tuto pas à pas pour l'opérateur, d'après le manuel de base de l'IC-7300MK2
+  (chapitre 8, SET MODE) : branchement, compte Network User1, Network Control sur ON, TOT du poste à 3 min,
+  redémarrage, adresse par QUICK › IP Information, connexion. Annexes : réglages faits par l'application, adresse
+  fixe ou réservée, dépannage, responsabilité de l'opérateur et limites (dernier recours = TOT du poste, micro de la
+  façade après une interruption, protocole non chiffré, aucune garantie).
+- Écrans du poste redessinés en HTML et CSS, décrits comme données (`ECRANS`) : un écran se corrige sans capture.
+  Élément à toucher : cadre rouge et texte en rouge gras. Dessins validés par l'utilisateur.
+- Page autonome pour GitHub Pages, affichée dans WordPress par un iframe ; elle envoie sa hauteur à la page parente.
