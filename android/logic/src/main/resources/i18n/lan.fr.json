@@ -183,5 +183,13 @@
   "lan.bandes.cb_texte": "Décoché : 11 m, 45 m et 85 m masqués dans l’onglet Station, serveurs Cluster DX CB arrêtés.",
   "lan.cluster.cb_masquee": "arrêté : bandes CB masquées (Réglages > Bandes d’émission)",
   "lan.civ_muet": "Le poste ne répond pas (session précédente encore active) : nouvelle connexion…",
-  "lan.etat_inconnu": "État d’émission inconnu : le poste n’a pas encore été relu depuis la connexion. Émission refusée."
+  "lan.etat_inconnu": "État d’émission inconnu : le poste n’a pas encore été relu depuis la connexion. Émission refusée.",
+  "lan.assistance.titre": "Assistance",
+  "lan.assistance.texte": "Une question, une idée, une correction de traduction ? Écris-nous sur le site ou dans les discussions GitHub.",
+  "lan.assistance.site": "Site rf-diy.com",
+  "lan.assistance.github": "Discussions GitHub",
+  "lan.assistance.source": "Code source (GitHub)",
+  "lan.assistance.emission": "Liens indisponibles pendant l’émission.",
+  "lan.assistance.mentions": "openRemoteTRXLan {version} · © 2026 RF-DIY.COM. Logiciel libre sous licence GNU AGPL v3 ou ultérieure, fourni sans aucune garantie.",
+  "lan.assistance.impossible": "Aucun navigateur pour ouvrir ce lien."
 }

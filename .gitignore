@@ -6,3 +6,8 @@ local.properties
 *.pcapng
 docs/captures/prive/
 __pycache__/
+
+# Clé d'envoi Google Play : jamais dans le dépôt
+keystore.properties
+*.jks
+*.keystore

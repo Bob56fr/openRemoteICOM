@@ -183,5 +183,13 @@
   "lan.bandes.cb_texte": "Unchecked: 11 m, 45 m and 85 m hidden in the Station tab, CB DX Cluster servers stopped.",
   "lan.cluster.cb_masquee": "stopped: CB bands hidden (Settings > Transmit bands)",
   "lan.civ_muet": "The radio does not answer (previous session still active): reconnecting…",
-  "lan.etat_inconnu": "Transmit state unknown: the radio has not been read since connecting. Transmission refused."
+  "lan.etat_inconnu": "Transmit state unknown: the radio has not been read since connecting. Transmission refused.",
+  "lan.assistance.titre": "Support",
+  "lan.assistance.texte": "A question, an idea, a translation fix? Write to us on the website or in the GitHub discussions.",
+  "lan.assistance.site": "Website rf-diy.com",
+  "lan.assistance.github": "GitHub Discussions",
+  "lan.assistance.source": "Source code (GitHub)",
+  "lan.assistance.emission": "Links unavailable while transmitting.",
+  "lan.assistance.mentions": "openRemoteTRXLan {version} · © 2026 RF-DIY.COM. Free software under the GNU AGPL v3 or later, provided without any warranty.",
+  "lan.assistance.impossible": "No browser to open this link."
 }

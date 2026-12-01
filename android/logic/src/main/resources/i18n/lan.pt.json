@@ -183,5 +183,13 @@
   "lan.bandes.cb_texte": "Desmarcado: 11 m, 45 m e 85 m ocultos na aba Estação, servidores Cluster DX CB parados.",
   "lan.cluster.cb_masquee": "parado: faixas CB ocultas (Configurações > Faixas de transmissão)",
   "lan.civ_muet": "O rádio não responde (sessão anterior ainda ativa): nova conexão…",
-  "lan.etat_inconnu": "Estado de transmissão desconhecido: o rádio ainda não foi lido desde a conexão. Transmissão recusada."
+  "lan.etat_inconnu": "Estado de transmissão desconhecido: o rádio ainda não foi lido desde a conexão. Transmissão recusada.",
+  "lan.assistance.titre": "Suporte",
+  "lan.assistance.texte": "Uma pergunta, uma ideia, uma correção de tradução? Escreva para nós no site ou nas discussões do GitHub.",
+  "lan.assistance.site": "Site rf-diy.com",
+  "lan.assistance.github": "Discussões do GitHub",
+  "lan.assistance.source": "Código-fonte (GitHub)",
+  "lan.assistance.emission": "Links indisponíveis durante a transmissão.",
+  "lan.assistance.mentions": "openRemoteTRXLan {version} · © 2026 RF-DIY.COM. Software livre sob a licença GNU AGPL v3 ou posterior, sem nenhuma garantia.",
+  "lan.assistance.impossible": "Nenhum navegador para abrir este link."
 }

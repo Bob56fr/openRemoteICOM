@@ -300,3 +300,16 @@ Ordre des lots changé (décision de l'utilisateur) : L8 avant L7, Google Play e
 - Tests : catalogues présents pour chaque langue proposée, `locales_config.xml` identique à `Tr.OFFERED`, formats et
   pluriel du portugais. 168 tests réussis sur tour radio ; APK construit.
 - Traduction non relue par un lusophone.
+
+## 0.8.4 du 2026-12-01 : assistance, licence et informations du dépôt
+
+- Réglages > Assistance (en dernier, avant « Déconnecter ») : liens vers le site <https://rf-diy.com> et les
+  discussions GitHub (<https://github.com/Bob56fr/openRemoteTRXLan/discussions>), code source, version et mentions
+  de la licence AGPL (sans garantie). Liens désactivés pendant l'émission (le navigateur mettrait l'application en
+  arrière-plan) ; aucun navigateur = message. Textes en 5 langues.
+- Dépôt : `LICENSE` (texte officiel de la GNU AGPL v3, gnu.org), `README.md` (anglais et français : présentation,
+  sécurité d'émission, compilation, assistance, licence, marques), `THIRD-PARTY-NOTICES.md` (table de kappanhang
+  sous licence MIT avec son texte, bibliothèques Apache 2.0, Play Core pour la version Google Play, cty.dat).
+- `.gitignore` : clé d'envoi Google Play exclue (`keystore.properties`, `*.jks`, `*.keystore`).
+- `versionName` remis à jour (0.3.0 → 0.8.4) : c'est la version montrée dans Assistance.
+- 168 tests réussis sur tour radio ; APK construit.

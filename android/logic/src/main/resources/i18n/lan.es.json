@@ -183,5 +183,13 @@
   "lan.bandes.cb_texte": "Sin marcar: 11 m, 45 m y 85 m ocultas en la pestaña Estación, servidores DX Cluster CB detenidos.",
   "lan.cluster.cb_masquee": "detenido: bandas CB ocultas (Ajustes > Bandas de emisión)",
   "lan.civ_muet": "El equipo no responde (sesión anterior aún activa): nueva conexión…",
-  "lan.etat_inconnu": "Estado de emisión desconocido: el equipo aún no se ha leído desde la conexión. Emisión rechazada."
+  "lan.etat_inconnu": "Estado de emisión desconocido: el equipo aún no se ha leído desde la conexión. Emisión rechazada.",
+  "lan.assistance.titre": "Asistencia",
+  "lan.assistance.texte": "¿Una pregunta, una idea, una corrección de la traducción? Escríbenos en la web o en las discusiones de GitHub.",
+  "lan.assistance.site": "Web rf-diy.com",
+  "lan.assistance.github": "Discusiones de GitHub",
+  "lan.assistance.source": "Código fuente (GitHub)",
+  "lan.assistance.emission": "Enlaces no disponibles durante la transmisión.",
+  "lan.assistance.mentions": "openRemoteTRXLan {version} · © 2026 RF-DIY.COM. Software libre bajo licencia GNU AGPL v3 o posterior, sin ninguna garantía.",
+  "lan.assistance.impossible": "Ningún navegador para abrir este enlace."
 }
