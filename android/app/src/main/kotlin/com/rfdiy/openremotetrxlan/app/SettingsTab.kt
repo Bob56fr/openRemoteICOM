@@ -197,14 +197,6 @@ internal fun RigScope.SettingsTab(textPct: Int? = null, onTextPct: (Int) -> Unit
                 Text(Tr.t("settingstab.keep_screen_on"), style = MaterialTheme.typography.bodyMedium)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                AppSwitch(checked = keepTx, onCheckedChange = {
-                    keepTx = it
-                    prefs.edit().putBoolean("keep_tx_background", it).apply()
-                })
-                Spacer(Modifier.width(8.dp))
-                Text(Tr.t("settingstab.keep_tx"), style = MaterialTheme.typography.bodyMedium)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
                 AppSwitch(checked = drivingManual, onCheckedChange = {
                     drivingManual = it
                     prefs.edit().putBoolean(RigHub.PREF_DRIVING, it).apply()

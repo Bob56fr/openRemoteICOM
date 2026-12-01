@@ -172,3 +172,18 @@
 - Cahier des charges (§ 6.2, règle 3) et CLAUDE.md mis à jour. Test ajouté (bornes, coupure à 120 s).
 - Page de connexion : titre « openRemoteTRX » suivi de « LAN » en jaune, plus petit, sur la même ligne de base
   (maquette de l'utilisateur).
+
+## 0.6.0 du 2026-12-01 : lot L6 (début), règle 6 branchée, limites en voiture
+
+- Constat : la couche Android ne transmettait pas son contexte au cœur de sécurité (`RigSession.setContexte` jamais
+  appelé). Seuls la sortie de l'application (STOP à `onStop`, avec le réglage « Rester en émission en quittant
+  l'application ») et la perte du son (appel) ramenaient en réception.
+- `CapteursAppli` (`:logic`) : application visible, Android Auto, PTT par les boutons, mode conduite manuel, écran
+  éteint ou verrouillé, appel (mode audio IN_CALL ou RINGTONE, ou son pris pour un moment). Relevé 4 fois par seconde
+  par le service, décidé par `SecuriteEmission`. Arrière-plan permis seulement avec la session média (voiture,
+  boutons) ; écran verrouillé permis en voiture, en mode conduite ou avec le PTT par les boutons ; appel = réception
+  et émission refusée. 3 tests de panne ajoutés (31 tests de sécurité réussis).
+- Réglage « Rester en émission en quittant l'application » retiré (contraire à la règle 6).
+- Limites rappelées une seule fois à la première entrée en mode conduite (§ 6.2, règle 12), avec le lien vers
+  openRemoteTRX et la phrase de § 11.
+

@@ -110,5 +110,9 @@
   "lan.audio.alc_rx": "L’ALC s’affiche pendant l’émission : émets, parle normalement et règle le curseur.",
   "lan.audio.alc_tx": "Vise une ALC qui bouge sans rester au maximum (zone rouge).",
   "lan.tot.titre": "Durée maximale d’émission",
-  "lan.tot.texte": "L’application repasse en réception au bout de ce temps, avec un bip 10 s avant. Le TOT du poste (3 min) reste la protection si le téléphone ou le réseau tombe."
+  "lan.tot.texte": "L’application repasse en réception au bout de ce temps, avec un bip 10 s avant. Le TOT du poste (3 min) reste la protection si le téléphone ou le réseau tombe.",
+  "lan.voiture.titre": "En voiture : les limites",
+  "lan.voiture.texte": "Sans station, si le téléphone ou le réseau tombe en pleine émission, c’est le poste qui coupe, au bout de son TOT (3 min). Pendant ce temps, il reste en émission.\n\nEn conduite, le PTT de l’écran est désactivé : émets par l’écran de la voiture, les touches du volant ou un bouton Bluetooth.\n\nPour la voiture, openRemoteTRX (avec station) reste la référence : sa sécurité ne dépend ni du téléphone ni de la 4G. Passe sur openRemoteTRX pour plus de fonctionnalités, et ça reste totalement gratuit.",
+  "lan.voiture.compris": "J’ai compris",
+  "lan.voiture.lien": "Voir openRemoteTRX"
 }

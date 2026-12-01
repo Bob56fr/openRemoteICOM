@@ -105,6 +105,26 @@ class RigService : Service() {
     private var roger: com.rfdiy.openremotetrxlan.logic.GenerateurRoger? = null   // fil du lien
     private var dernierRoger = 0L                                 // fil du lien
     private var dernierRelevé = 0L                                // fil du lien
+    private var dernierContexte = 0L                              // fil du lien
+
+    /**
+     * Relevé de la règle 6 (lot L6) : application visible, voiture, boutons, mode conduite, écran, appel. Le cœur
+     * (SecuriteEmission) décide ; ici, seulement lire Android.
+     */
+    private fun capteurs(): com.rfdiy.openremotetrxlan.logic.CapteursAppli {
+        val pm = getSystemService(PowerManager::class.java)
+        val kg = getSystemService(android.app.KeyguardManager::class.java)
+        val mode = getSystemService(AudioManager::class.java)?.mode
+        return com.rfdiy.openremotetrxlan.logic.CapteursAppli(
+            premierPlan = RigHub.premierPlan,
+            voiture = RigMedia.voiture && RigHub.ui.value.carConnected,
+            boutonsPtt = RigMedia.boutons,
+            conduiteManuelle = getSharedPreferences(RigHub.PREFS, MODE_PRIVATE).getBoolean(RigHub.PREF_DRIVING, false),
+            ecranVerrouille = pm?.isInteractive == false || kg?.isKeyguardLocked == true,
+            appelTelephone = mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_RINGTONE,
+            sonPrisPourUnMoment = focusLost,
+        )
+    }
     private var reseauActuel: Network? = null
     private val devices = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>?) {
@@ -293,6 +313,11 @@ class RigService : Service() {
                 ))
             }
             session.pilote.securite.micCasque = casqueActif
+            if (t - dernierContexte >= 250) {                           // règle 6 : relu 4 fois par seconde
+                dernierContexte = t
+                val ctx = capteurs().contexte()
+                if (ctx != session.pilote.contexte) session.setContexte(t, ctx)
+            }
             session.tick(t, c.silenceMs(t))
             // Roger bip : le son d'émission est le bip (fabriqué ici), le micro se ferme.
             if (session.enRoger) {

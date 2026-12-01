@@ -125,8 +125,6 @@ fun RigScreen(ui: RigUi, modifier: Modifier, onDisconnect: () -> Unit) {
     val prefs = remember { context.getSharedPreferences("ui", Context.MODE_PRIVATE) }
     val keepScreenOnS = remember { mutableStateOf(prefs.getBoolean("keep_screen_on", true)) }
     var keepScreenOn by keepScreenOnS
-    val keepTxS = remember { mutableStateOf(prefs.getBoolean("keep_tx_background", false)) }
-    var keepTx by keepTxS
     // Mode conduite (logic.Driving) : réglage, ou automatique quand une voiture est connectée (Android Auto, mode voiture)
     val drivingManualS = remember { mutableStateOf(prefs.getBoolean(RigHub.PREF_DRIVING, false)) }
     var drivingManual by drivingManualS
@@ -184,7 +182,7 @@ fun RigScreen(ui: RigUi, modifier: Modifier, onDisconnect: () -> Unit) {
     val pendingLive = pendingHz?.takeIf { it != radio?.frequencyHz && SystemClock.elapsedRealtime() - pendingAt < 2500 }
     val shownHz = pendingLive ?: radio?.frequencyHz
     val step = Radio.STEPS_HZ[stepIndex]
-    val scope = RigScope(ui, prefs, onDisconnect, keepScreenOnS, keepTxS, drivingManualS, drivingAutoS, bigPttRequestedS, pendingHzS, pendingAtS, stepIndexS, entryS, showLogS, levelsDialogS, showWaterfallS, bandsPrefS, bandsDialogS, memoryDialogS, miniWfS, tabS, squelchDragS, offsetDragS)
+    val scope = RigScope(ui, prefs, onDisconnect, keepScreenOnS, drivingManualS, drivingAutoS, bigPttRequestedS, pendingHzS, pendingAtS, stepIndexS, entryS, showLogS, levelsDialogS, showWaterfallS, bandsPrefS, bandsDialogS, memoryDialogS, miniWfS, tabS, squelchDragS, offsetDragS)
     scope.RecentFreqTracker()                                          // dernières fréquences (étape 410)
 
     fun go(hz: Long) {

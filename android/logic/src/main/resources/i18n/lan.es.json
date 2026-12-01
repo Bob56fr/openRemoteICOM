@@ -110,5 +110,9 @@
   "lan.audio.alc_rx": "El ALC se muestra durante la emisión: emite, habla normalmente y ajusta el control.",
   "lan.audio.alc_tx": "Busca un ALC que se mueva sin quedarse al máximo (zona roja).",
   "lan.tot.titre": "Duración máxima de emisión",
-  "lan.tot.texte": "La aplicación vuelve a recepción tras este tiempo, con un pitido 10 s antes. El TOT del transceptor (3 min) sigue siendo la protección si el teléfono o la red fallan."
+  "lan.tot.texte": "La aplicación vuelve a recepción tras este tiempo, con un pitido 10 s antes. El TOT del transceptor (3 min) sigue siendo la protección si el teléfono o la red fallan.",
+  "lan.voiture.titre": "En el coche: los límites",
+  "lan.voiture.texte": "Sin estación, si el teléfono o la red fallan durante la emisión, es el transceptor el que corta, al cabo de su TOT (3 min). Mientras tanto, sigue emitiendo.\n\nConduciendo, el PTT de la pantalla está desactivado: emite desde la pantalla del coche, los mandos del volante o un botón Bluetooth.\n\nPara el coche, openRemoteTRX (con estación) sigue siendo la referencia: su seguridad no depende ni del teléfono ni del 4G. Pásate a openRemoteTRX para más funciones, y sigue siendo totalmente gratis.",
+  "lan.voiture.compris": "Entendido",
+  "lan.voiture.lien": "Ver openRemoteTRX"
 }

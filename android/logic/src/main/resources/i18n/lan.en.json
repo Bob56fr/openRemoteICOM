@@ -110,5 +110,9 @@
   "lan.audio.alc_rx": "ALC shows while transmitting: transmit, speak normally and adjust the slider.",
   "lan.audio.alc_tx": "Aim for ALC that moves without staying at maximum (red zone).",
   "lan.tot.titre": "Maximum transmit time",
-  "lan.tot.texte": "The app returns to receive after this time, with a beep 10 s before. The transceiver’s TOT (3 min) remains the protection if the phone or network fails."
+  "lan.tot.texte": "The app returns to receive after this time, with a beep 10 s before. The transceiver’s TOT (3 min) remains the protection if the phone or network fails.",
+  "lan.voiture.titre": "In the car: the limits",
+  "lan.voiture.texte": "Without a station, if the phone or the network fails while transmitting, the transceiver stops on its own TOT (3 min). Until then, it keeps transmitting.\n\nWhile driving, the on-screen PTT is disabled: transmit from the car screen, the steering-wheel buttons or a Bluetooth button.\n\nFor the car, openRemoteTRX (with a station) remains the reference: its safety depends neither on the phone nor on 4G. Switch to openRemoteTRX for more features, and it stays completely free.",
+  "lan.voiture.compris": "I understand",
+  "lan.voiture.lien": "See openRemoteTRX"
 }

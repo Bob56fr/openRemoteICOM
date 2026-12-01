@@ -69,9 +69,21 @@ internal object RigMedia {
 
     val token: MediaSession.Token? get() = session?.sessionToken
 
+    /** Lus par le fil du lien (règle 6) : la voiture et le PTT par les boutons tiennent la session média. */
+    @Volatile var voiture = false
+        private set
+    @Volatile var boutons = false
+        private set
+
+    private fun majUtilisateurs() {
+        voiture = USER_CAR in users
+        boutons = USER_BUTTONS in users
+    }
+
     fun acquire(context: Context, user: String) {
         app = context.applicationContext
         users += user
+        majUtilisateurs()
         runCatching { ArtworkProvider.userDir(app) }                   // crée le dossier des pochettes, visible depuis le PC
         if (session != null) {
             refresh(force = true)
@@ -89,6 +101,7 @@ internal object RigMedia {
 
     fun release(user: String) {
         users -= user
+        majUtilisateurs()
         if (users.isNotEmpty()) {
             refresh(force = true)
             return

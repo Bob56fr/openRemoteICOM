@@ -95,14 +95,19 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        RigHub.premierPlan = true
+    }
+
     /**
-     * Sortie de l'application (autre application, écran verrouillé), hors simple rotation : retour en réception si CE
-     * téléphone émet, sauf réglage « Rester en émission en quittant l'application » (désactivé par défaut).
+     * Sortie de l'application (autre application, écran verrouillé), hors simple rotation : le service le voit et le
+     * cœur de sécurité repasse en réception, sauf session média (Android Auto, PTT par les boutons) : règle 6, lot L6.
      */
     override fun onStop() {
         super.onStop()
         if (isChangingConfigurations) return
-        RigHub.leaving(getSharedPreferences("ui", MODE_PRIVATE).getBoolean("keep_tx_background", false))
+        RigHub.premierPlan = false
     }
 
     /**

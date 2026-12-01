@@ -469,4 +469,53 @@ class SecuriteEmissionTest {
         b.r.avancer(500)
         assertFalse(b.poste.emission)
     }
+
+    // ---------------------------------------------------------------- règle 6 relevée par Android (lot L6)
+
+    private val capteursBase = CapteursAppli(
+        premierPlan = true, voiture = false, boutonsPtt = false, conduiteManuelle = false,
+        ecranVerrouille = false, appelTelephone = false, sonPrisPourUnMoment = false,
+    )
+
+    /** En émission, puis contexte relevé : null si l'émission continue, sinon le motif du retour en réception. */
+    private fun emissionPuis(c: CapteursAppli): Retour? {
+        val b = pret()
+        b.emettre()
+        assertTrue(b.poste.emission)
+        b.pilote.contexte = c.contexte()
+        b.r.avancer(1000)
+        return if (b.poste.emission) null else b.pilote.securite.dernierRetour
+    }
+
+    @Test
+    fun capteurs_telephone_tenu_en_main() {
+        val c = capteursBase
+        assertEquals(null, emissionPuis(c), "écran de l'application visible : on émet")
+        assertEquals(Retour.ARRIERE_PLAN, emissionPuis(c.copy(premierPlan = false)), "autre application")
+        assertEquals(Retour.ECRAN_VERROUILLE, emissionPuis(c.copy(ecranVerrouille = true)), "écran verrouillé, application devant")
+        assertEquals(Retour.ARRIERE_PLAN, emissionPuis(c.copy(premierPlan = false, ecranVerrouille = true)), "écran verrouillé")
+        assertEquals(Retour.APPEL, emissionPuis(c.copy(appelTelephone = true)), "appel entrant")
+        assertEquals(Retour.APPEL, emissionPuis(c.copy(sonPrisPourUnMoment = true)), "appel par une messagerie")
+    }
+
+    @Test
+    fun capteurs_voiture_et_boutons() {
+        val auto = capteursBase.copy(premierPlan = false, ecranVerrouille = true, voiture = true)
+        assertEquals(null, emissionPuis(auto), "Android Auto, téléphone verrouillé : on émet")
+        assertEquals(Retour.APPEL, emissionPuis(auto.copy(appelTelephone = true)), "appel en voiture : réception")
+        val casque = capteursBase.copy(premierPlan = false, ecranVerrouille = true, boutonsPtt = true)
+        assertEquals(null, emissionPuis(casque), "PTT au bouton du casque, téléphone en poche")
+        val conduite = capteursBase.copy(ecranVerrouille = true, conduiteManuelle = true)
+        assertEquals(null, emissionPuis(conduite), "mode conduite, écran verrouillé, application devant")
+        assertEquals(Retour.ARRIERE_PLAN, emissionPuis(conduite.copy(premierPlan = false)), "mode conduite sans session média")
+    }
+
+    @Test
+    fun capteurs_refus_avant_emission() {
+        val b = pret()
+        b.pilote.contexte = capteursBase.copy(appelTelephone = true).contexte()
+        assertTrue(Refus.APPEL_EN_COURS in b.emettre())
+        b.pilote.contexte = capteursBase.copy(premierPlan = false).contexte()
+        assertTrue(Refus.ARRIERE_PLAN in b.emettre())
+    }
 }

@@ -169,6 +169,9 @@ object RigHub {
     internal fun carNotice(text: String) = publish { it.copy(carNotice = text) }
 
     /** Voiture connectée ou partie (RigAutoService) ; à la déconnexion, le mode passager retombe. */
+    /** Écran de l'application visible (MainActivity, rotation exclue) : règle 6, lu par le service. */
+    @Volatile var premierPlan = false
+
     internal fun carConnected(on: Boolean) = publish { it.copy(carConnected = on, passenger = on && it.passenger) }
 
     /** « Je suis passager » : lève le mode conduite automatique pour cette connexion de la voiture. */
@@ -178,16 +181,6 @@ object RigHub {
 
     /** STOP : toujours transmis, armé ou non. */
     fun stop() { service?.onRig { session, now -> session.stop(now) } }
-
-    /**
-     * Application quittée (autre application, écran verrouillé) : si CE téléphone émet et que l'utilisateur n'a pas
-     * choisi de rester en émission, retour en réception (STOP), noté au journal.
-     */
-    fun leaving(keepTransmitting: Boolean) {
-        val ptt = _ui.value.rig.ptt ?: return
-        if (keepTransmitting || !(ptt.mine && ptt.transmitting)) return
-        service?.onRig { session, now -> session.stop(now, Tr.t("righub.left_during_tx")) }
-    }
 
     fun setArmed(on: Boolean) { service?.onRig { session, now -> session.setArmed(now, on) } }
 

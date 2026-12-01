@@ -109,7 +109,6 @@ internal class RigScope(
     val prefs: SharedPreferences,
     val onDisconnect: () -> Unit,
     keepScreenOnS: MutableState<Boolean>,
-    keepTxS: MutableState<Boolean>,
     drivingManualS: MutableState<Boolean>,
     drivingAutoS: MutableState<Boolean>,
     bigPttRequestedS: MutableState<Boolean>,
@@ -129,7 +128,6 @@ internal class RigScope(
     offsetDragS: MutableState<Float?>,
 ) {
     var keepScreenOn by keepScreenOnS
-    var keepTx by keepTxS
     var drivingManual by drivingManualS
     var drivingAuto by drivingAutoS
     var bigPttRequested by bigPttRequestedS

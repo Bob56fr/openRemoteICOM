@@ -21,6 +21,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -52,6 +54,7 @@ fun DrivingScreen(ui: RigUi, reason: DrivingReason, modifier: Modifier, onLeaveM
     val radio = rig.state?.rig
     val connected = rig.status == LinkStatus.CONNECTED
     val mineTx = ptt?.mine == true && ptt.transmitting
+    LimitesVoiture()
     Column(
         modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -110,3 +113,34 @@ fun DrivingScreen(ui: RigUi, reason: DrivingReason, modifier: Modifier, onLeaveM
         }
     }
 }
+
+/**
+ * Limites rappelées à la première utilisation en voiture (§ 6.2, règle 12 ; lot L6), une seule fois, avec le lien
+ * vers openRemoteTRX.
+ */
+@Composable
+private fun LimitesVoiture() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = androidx.compose.runtime.remember { context.getSharedPreferences(RigHub.PREFS, android.content.Context.MODE_PRIVATE) }
+    var montrer by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(!prefs.getBoolean(PREF_LIMITES_VUES, false)) }
+    if (!montrer) return
+    val fermer = { montrer = false; prefs.edit().putBoolean(PREF_LIMITES_VUES, true).apply() }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = {},
+        title = { Text(Tr.t("lan.voiture.titre")) },
+        text = { Text(Tr.t("lan.voiture.texte")) },
+        confirmButton = { Button(onClick = fermer) { Text(Tr.t("lan.voiture.compris")) } },
+        dismissButton = {
+            OutlinedButton(onClick = {
+                fermer()
+                runCatching {
+                    context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse("https://play.google.com/store/apps/details?id=com.rfdiy.openremotetrx"))
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+            }) { Text(Tr.t("lan.voiture.lien")) }
+        },
+    )
+}
+
+private const val PREF_LIMITES_VUES = "limites_voiture_vues"
