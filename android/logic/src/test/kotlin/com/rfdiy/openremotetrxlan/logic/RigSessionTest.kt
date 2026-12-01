@@ -146,6 +146,8 @@ class RigSessionTest {
         val ptt = assertNotNull(b.etat.ptt)
         assertTrue(ptt.mine && ptt.transmitting)
         assertNotNull(b.etat.state?.rig?.levels?.get("RFPOWER_METER"), "Po affiché en émission")
+        val reste = assertNotNull(b.etat.state?.ptt?.totRemainingS, "compte à rebours du TOT")
+        assertTrue(reste in 85.0..90.0, "TOT de 90 s, juste après le début : $reste s")
         assertTrue((b.r.poste.puissance) <= 63, "FM plafonnée à 25 W")
         b.session.pressPtt(b.r.t)
         b.r.avancer(1000)

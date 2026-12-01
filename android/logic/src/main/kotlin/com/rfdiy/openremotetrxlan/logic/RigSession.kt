@@ -512,7 +512,7 @@ class RigSession(
             }
         }
         val split = e.split?.valeur
-        val vue = s.vue(0)
+        val vue = s.vue(maintenant)                       // heure du fil du client (et non 0 : compte à rebours faux)
         val ptt = PttStatus(
             state = when (s.phase) {
                 Phase.RECEPTION -> "RX"

@@ -161,3 +161,5 @@
 - Onglet Audio : ALC affiché sous le curseur de modulation ; niveau de modulation LAN réglable PENDANT l'émission
   (seule exception à « aucun réglage en émission », valeur envoyée ~5 fois/s pendant le geste). 136 tests.
 - Validé par l'utilisateur le 2026-12-01 : ALC sous le curseur et réglage de la modulation en émission.
+- Bug corrigé : compte à rebours du TOT énorme (calculé à l'heure 0 au lieu de l'heure courante) ; la coupure à 90 s
+  était juste. Test ajouté.
