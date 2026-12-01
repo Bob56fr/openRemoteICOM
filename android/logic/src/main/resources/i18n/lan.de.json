@@ -80,5 +80,6 @@
   "lan.audio.tx_lu": "Vom Transceiver gelesen: {valeur} %",
   "lan.audio.afsql": "Squelch auf dem Empfangston",
   "lan.audio.afsql_texte": "Wenn der Squelch des Transceivers geschlossen ist, kommt kein Rauschen mehr im Telefon an (Einstellung „AF SQL“ des LAN-Ausgangs).",
-  "lan.audio.deconnecte": "Verbinden Sie sich mit dem Transceiver, um Modulation und Ton-Squelch einzustellen."
+  "lan.audio.deconnecte": "Verbinden Sie sich mit dem Transceiver, um Modulation und Ton-Squelch einzustellen.",
+  "lan.micro_repli_telephone": "Kein Bluetooth-Headset verbunden: Senden mit dem Telefonmikrofon."
 }

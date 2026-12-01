@@ -80,5 +80,6 @@
   "lan.audio.tx_lu": "Leído en el transceptor: {valeur} %",
   "lan.audio.afsql": "Squelch en el audio recibido",
   "lan.audio.afsql_texte": "Cuando el squelch del transceptor está cerrado, no llega ningún soplido al teléfono (ajuste «AF SQL» de la salida LAN).",
-  "lan.audio.deconnecte": "Conéctate al transceptor para ajustar la modulación y el squelch del audio."
+  "lan.audio.deconnecte": "Conéctate al transceptor para ajustar la modulación y el squelch del audio.",
+  "lan.micro_repli_telephone": "Ningún auricular Bluetooth conectado: emisión con el micrófono del teléfono."
 }

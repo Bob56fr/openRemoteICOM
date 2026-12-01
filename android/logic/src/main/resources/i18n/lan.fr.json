@@ -80,5 +80,6 @@
   "lan.audio.tx_lu": "Lu sur le poste : {valeur} %",
   "lan.audio.afsql": "Squelch sur le son reçu",
   "lan.audio.afsql_texte": "Quand le squelch du poste est fermé, plus aucun souffle n’arrive dans le téléphone (réglage « AF SQL » de la sortie LAN).",
-  "lan.audio.deconnecte": "Connecte-toi au poste pour régler la modulation et le squelch du son."
+  "lan.audio.deconnecte": "Connecte-toi au poste pour régler la modulation et le squelch du son.",
+  "lan.micro_repli_telephone": "Aucun casque Bluetooth connecté : émission avec le micro du téléphone."
 }

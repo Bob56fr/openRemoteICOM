@@ -100,6 +100,8 @@ class RigService : Service() {
     private var micVoulu = false                                  // fil du lien
     private var micOuverture: Job? = null                         // fil « rig »
     private var prochainCasque = 0L                               // fil du lien
+    /** Le micro de l'émission en cours est celui du casque (réglage pris ET casque connecté). */
+    @Volatile private var casqueActif = false
     private var roger: com.rfdiy.openremotetrxlan.logic.GenerateurRoger? = null   // fil du lien
     private var dernierRoger = 0L                                 // fil du lien
     private var reseauActuel: Network? = null
@@ -279,7 +281,7 @@ class RigService : Service() {
             return
         }
         l.apresTic = { c, t ->
-            session.pilote.securite.micCasque = headsetMic
+            session.pilote.securite.micCasque = casqueActif
             session.tick(t, c.silenceMs(t))
             // Roger bip : le son d'émission est le bip (fabriqué ici), le micro se ferme.
             if (session.enRoger) {
@@ -296,7 +298,7 @@ class RigService : Service() {
                 micVoulu = voulu
                 executor.execute { setMicOpen(voulu) }
             }
-            if (headsetMic && t >= prochainCasque) {
+            if (casqueActif && t >= prochainCasque) {
                 prochainCasque = t + 400
                 executor.execute { if (foreground) headsetStep(headsetCall.tick(now())) }
             }
@@ -400,8 +402,15 @@ class RigService : Service() {
 
     /** Fil « rig » : micro voulu par la sécurité d'émission (casque Bluetooth en mode appel si ce réglage est pris). */
     private fun setMicOpen(open: Boolean) {
-        Log.i(TAG, "micro voulu : $open (casque : $headsetMic)")
-        if (headsetMic) headsetStep(headsetCall.micWanted(open, now())) else if (open) openMicAfterBeep() else closeMic()
+        // Réglage « micro du casque » pris mais aucun casque connecté : micro du TÉLÉPHONE (constat du 2026-12-01 :
+        // refuser l'émission faisait se comporter le PTT comme un poussoir). Le choix est fait à l'ouverture.
+        if (open) {
+            val am = getSystemService(AudioManager::class.java)
+            casqueActif = headsetMic && am != null && headsetDevice(am) != null
+            if (headsetMic && !casqueActif) onRig { s, t -> s.note(t, Tr.t("lan.micro_repli_telephone")) }
+        }
+        Log.i(TAG, "micro voulu : $open (réglage casque : $headsetMic, casque connecté : $casqueActif)")
+        if (casqueActif) headsetStep(headsetCall.micWanted(open, now())) else if (open) openMicAfterBeep() else closeMic()
     }
 
     /**

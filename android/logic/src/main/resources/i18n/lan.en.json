@@ -80,5 +80,6 @@
   "lan.audio.tx_lu": "Read from the transceiver: {valeur} %",
   "lan.audio.afsql": "Squelch on received audio",
   "lan.audio.afsql_texte": "When the transceiver squelch is closed, no more hiss reaches the phone (“AF SQL” setting of the LAN output).",
-  "lan.audio.deconnecte": "Connect to the transceiver to set modulation and audio squelch."
+  "lan.audio.deconnecte": "Connect to the transceiver to set modulation and audio squelch.",
+  "lan.micro_repli_telephone": "No Bluetooth headset connected: transmitting with the phone microphone."
 }
