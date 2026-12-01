@@ -44,7 +44,7 @@
   "lan.retour.connexion": "PTT desligado na conexão.",
   "lan.retour.emission_non_confirmee": "O rádio não confirmou a transmissão: volta à recepção.",
   "lan.reglages.titre": "Configurações do rádio a corrigir",
-  "lan.reglages.texte": "Para transmitir pela rede com segurança, o aplicativo precisa mudar estas configurações do rádio. Ele guarda os seus valores e os restaura quando você se desconecta.",
+  "lan.reglages.texte": "Para transmitir pela rede com segurança, o aplicativo precisa mudar estas configurações do rádio. Ele guarda os seus valores e os restaura quando você se desconecta; o rádio nunca fica em LAN: o microfone do painel frontal sempre é devolvido.",
   "lan.reglages.source_phonie": "Fonte de modulação (DATA OFF MOD): LAN. O microfone do painel não modula durante a conexão.",
   "lan.reglages.vox": "VOX: desligado.",
   "lan.reglages.tot_poste": "TOT do rádio: 3 min. É a única proteção se o celular cair no meio de uma transmissão.",

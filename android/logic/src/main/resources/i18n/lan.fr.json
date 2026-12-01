@@ -44,7 +44,7 @@
   "lan.retour.connexion": "PTT à 0 à la connexion.",
   "lan.retour.emission_non_confirmee": "Le poste n’a pas confirmé l’émission : retour en réception.",
   "lan.reglages.titre": "Réglages du poste à corriger",
-  "lan.reglages.texte": "Pour émettre par le réseau en toute sécurité, l’application doit changer ces réglages du poste. Elle garde tes valeurs et les remet quand tu te déconnectes.",
+  "lan.reglages.texte": "Pour émettre par le réseau en toute sécurité, l’application doit changer ces réglages du poste. Elle garde tes valeurs et les remet quand tu te déconnectes ; le poste n’est jamais laissé sur LAN : le micro de la façade est toujours rendu.",
   "lan.reglages.source_phonie": "Source de modulation (DATA OFF MOD) : LAN. Le micro de la façade ne module plus pendant la connexion.",
   "lan.reglages.vox": "VOX : coupé.",
   "lan.reglages.tot_poste": "TOT du poste : 3 min. C’est la seule protection si le téléphone tombe en pleine émission.",

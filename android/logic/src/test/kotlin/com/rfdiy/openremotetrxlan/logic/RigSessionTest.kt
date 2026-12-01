@@ -188,6 +188,29 @@ class RigSessionTest {
     }
 
     @Test
+    fun deconnexion_poste_deja_sur_lan_rendu_au_micro() {
+        // Poste laissé sur LAN (arrêt brutal, RS-BA1…) : rien à corriger, origine inconnue
+        val b = Banc()
+        b.r.poste.menus[0x84] = 5
+        b.connecter()
+        assertTrue(b.etat.reglages.isEmpty())
+        b.session.disconnect(b.r.t, remettreReglages = true)
+        b.r.avancer(500)
+        assertEquals(0, b.r.poste.menus[0x84], "jamais laissé sur LAN : MIC")
+    }
+
+    @Test
+    fun source_rendue_en_partant() {
+        val m = ModelePoste.charger("IC-7300MK2")
+        val reg = ReglagesConnexion(m, EtatPoste(m), Commandeur(m) { true }, MemoireEnRam())
+        assertEquals(4, reg.sourceEnPartant(4), "MIC + ACC d'origine gardé")
+        assertEquals(3, reg.sourceEnPartant(3), "MIC + USB d'origine gardé")
+        assertEquals(0, reg.sourceEnPartant(null), "origine inconnue : MIC")
+        assertEquals(0, reg.sourceEnPartant(5), "origine LAN : MIC")
+        assertEquals(0, reg.sourceEnPartant(9), "valeur hors du poste : MIC")
+    }
+
+    @Test
     fun pendant_la_reconnexion_aucun_etat_suppose() {
         val b = Banc()
         b.connecter()

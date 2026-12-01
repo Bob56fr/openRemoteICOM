@@ -328,3 +328,18 @@ Ordre des lots changé (décision de l'utilisateur) : L8 avant L7, Google Play e
 - Textes de la fenêtre ajoutés dans les 5 autres langues (mêmes clés partout).
 - Tests : formats et pluriel du japonais, conditions de la fenêtre. 170 tests réussis sur tour radio ; APK construit.
 - Traduction non relue par un japonophone.
+- Validé par l'utilisateur le 2026-12-01 sur le S25 : fenêtre du japonais, textes japonais et portugais sans
+  débordement, Réglages > Assistance (liens et version).
+
+## 0.8.6 du 2026-12-01 : poste jamais laissé sur LAN à la déconnexion
+
+- Constat de l'utilisateur : après la déconnexion, il fallait remettre le poste sur MIC à la main. Cause : la valeur
+  d'origine n'est connue que si l'application a elle-même passé le poste sur LAN ; poste déjà sur LAN à la connexion
+  (arrêt brutal, essai, RS-BA1) = rien à corriger, rien à remettre.
+- À chaque déconnexion voulue, DATA OFF MOD reçoit la source d'origine si elle est connue et n'est pas LAN (MIC + ACC
+  sur ce poste), sinon **MIC** (`source.mic=0` dans la fiche du modèle), puis est relu. Les autres réglages
+  (VOX, TOT, niveau LAN, AF SQL) sont remis comme avant.
+- Limite : une liaison perdue (réseau, téléphone éteint) ne permet rien d'écrire ; la source d'origine reste gardée
+  et sera rendue à la prochaine déconnexion voulue.
+- Texte « Réglages du poste à corriger » complété dans les 6 langues.
+- 2 tests (poste déjà sur LAN → MIC ; choix de la source rendue). 172 tests réussis sur tour radio ; APK construit.

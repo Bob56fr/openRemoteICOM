@@ -44,7 +44,7 @@
   "lan.retour.connexion": "接続時に「PTT OFF」。",
   "lan.retour.emission_non_confirmee": "無線機が送信を確認しませんでした：受信に戻しました。",
   "lan.reglages.titre": "修正が必要な無線機の設定",
-  "lan.reglages.texte": "ネットワーク経由で安全に送信するため、アプリは無線機の次の設定を変更します。元の値は保存され、切断時に元に戻します。",
+  "lan.reglages.texte": "ネットワーク経由で安全に送信するため、アプリは無線機のこれらの設定を変更します。元の値は保存され、切断時に元に戻します。無線機がLANのまま残ることはなく、フロントパネルのマイクは必ず使える状態に戻ります。",
   "lan.reglages.source_phonie": "変調入力（DATA OFF MOD）：LAN。接続中は本体のマイクで変調されません。",
   "lan.reglages.vox": "VOX：OFF。",
   "lan.reglages.tot_poste": "無線機のTOT：3分。送信中にスマートフォンが落ちたときの唯一の保護です。",

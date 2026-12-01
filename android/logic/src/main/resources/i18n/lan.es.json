@@ -44,7 +44,7 @@
   "lan.retour.connexion": "PTT a 0 al conectar.",
   "lan.retour.emission_non_confirmee": "El transceptor no confirmó la emisión: vuelta a recepción.",
   "lan.reglages.titre": "Ajustes del transceptor a corregir",
-  "lan.reglages.texte": "Para emitir con seguridad por la red, la aplicación debe cambiar estos ajustes del transceptor. Guarda tus valores y los restaura al desconectar.",
+  "lan.reglages.texte": "Para emitir con seguridad por la red, la aplicación debe cambiar estos ajustes del transceptor. Guarda tus valores y los restaura al desconectar; el transceptor nunca se queda en LAN: el micrófono del frontal siempre se devuelve.",
   "lan.reglages.source_phonie": "Fuente de modulación (DATA OFF MOD): LAN. El micrófono frontal no modula durante la conexión.",
   "lan.reglages.vox": "VOX: desactivado.",
   "lan.reglages.tot_poste": "TOT del transceptor: 3 min. Es la única protección si el teléfono falla en plena emisión.",

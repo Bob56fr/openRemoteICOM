@@ -116,12 +116,22 @@ class ReglagesConnexion(
     /** Réglages modifiés par nous lors d'une session précédente et pas encore remis. */
     fun aRemettre(): Map<Reglage, Int> = memoire.lire()
 
-    /** Remet les valeurs d'origine (déconnexion avec « remettre mes réglages en partant »). */
+    /**
+     * Remet les valeurs d'origine (déconnexion). La source de modulation n'est JAMAIS laissée sur LAN : celle
+     * d'origine si on la connaît (MIC + ACC, MIC + USB…), sinon MIC, pour que l'opérateur reprenne la main au micro de
+     * la façade (demande de l'utilisateur du 2026-12-01 : poste déjà sur LAN à la connexion = origine inconnue).
+     */
     fun remettre() {
         val origine = memoire.lire()
-        for ((r, v) in origine) ecrire(r, v)
+        for ((r, v) in origine) if (r != Reglage.SOURCE_PHONIE) ecrire(r, v)
+        ecrire(Reglage.SOURCE_PHONIE, sourceEnPartant(origine[Reglage.SOURCE_PHONIE]))
+        commandeur.lire(0x1A, 0x05, 0x00, modele.menuDataOffMod)
         memoire.effacer()
     }
+
+    /** Source rendue en partant : celle d'origine, sauf inconnue, LAN ou hors des valeurs du poste -> MIC. */
+    fun sourceEnPartant(origine: Int?): Int =
+        origine?.takeIf { it != modele.sourceLan && it in 0..modele.sourceMax } ?: modele.sourceMic
 
     private fun ecrire(r: Reglage, v: Int) {
         when (r) {

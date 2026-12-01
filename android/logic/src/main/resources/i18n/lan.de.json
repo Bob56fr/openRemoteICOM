@@ -44,7 +44,7 @@
   "lan.retour.connexion": "PTT aus beim Verbinden.",
   "lan.retour.emission_non_confirmee": "Der Transceiver hat das Senden nicht bestätigt: zurück auf Empfang.",
   "lan.reglages.titre": "Zu korrigierende Transceiver-Einstellungen",
-  "lan.reglages.texte": "Um sicher über das Netzwerk zu senden, muss die App diese Transceiver-Einstellungen ändern. Sie merkt sich Ihre Werte und stellt sie beim Trennen wieder her.",
+  "lan.reglages.texte": "Um sicher über das Netzwerk zu senden, muss die App diese Transceiver-Einstellungen ändern. Sie merkt sich Ihre Werte und stellt sie beim Trennen wieder her; der Transceiver bleibt nie auf LAN: das Mikrofon an der Front wird immer zurückgegeben.",
   "lan.reglages.source_phonie": "Modulationsquelle (DATA OFF MOD): LAN. Das Frontmikrofon moduliert während der Verbindung nicht.",
   "lan.reglages.vox": "VOX: aus.",
   "lan.reglages.tot_poste": "TOT des Transceivers: 3 min. Das ist der einzige Schutz, wenn das Telefon beim Senden ausfällt.",

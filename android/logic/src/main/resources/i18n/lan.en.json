@@ -44,7 +44,7 @@
   "lan.retour.connexion": "PTT off on connection.",
   "lan.retour.emission_non_confirmee": "The transceiver did not confirm transmitting: back to receive.",
   "lan.reglages.titre": "Transceiver settings to correct",
-  "lan.reglages.texte": "To transmit safely over the network, the app must change these transceiver settings. It keeps your values and restores them when you disconnect.",
+  "lan.reglages.texte": "To transmit safely over the network, the app must change these radio settings. It keeps your values and restores them when you disconnect; the radio is never left on LAN: the front-panel mic is always given back.",
   "lan.reglages.source_phonie": "Modulation source (DATA OFF MOD): LAN. The front microphone does not modulate while connected.",
   "lan.reglages.vox": "VOX: off.",
   "lan.reglages.tot_poste": "Transceiver TOT: 3 min. It is the only protection if the phone fails while transmitting.",

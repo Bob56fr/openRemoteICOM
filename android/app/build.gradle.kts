@@ -16,7 +16,7 @@ android {
         minSdk = 29                                     // Android 10 (décision de l'utilisateur)
         targetSdk = 36
         versionCode = 1
-        versionName = "0.8.5"
+        versionName = "0.8.6"
     }
     // Clé d'envoi Google Play : HORS DU DÉPÔT (docs/android-play-store.md). Fichier android/keystore.properties
     // (storeFile, storePassword, keyAlias, keyPassword), ou un autre chemin par -PkeystoreProperties=...

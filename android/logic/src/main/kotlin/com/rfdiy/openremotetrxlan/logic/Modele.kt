@@ -18,6 +18,8 @@ class ModelePoste(
     val menuAfSqlLan: Int,
     val sourceLan: Int,
     val sourceMax: Int,
+    /** Source rendue à la déconnexion quand celle d'origine est inconnue ou LAN : le micro de la façade. */
+    val sourceMic: Int,
     /** Valeur CI-V du TOT -> durée en secondes (0 = OFF). */
     val totValeurs: Map<Int, Int>,
     val totVoulu: Int,
@@ -52,6 +54,7 @@ class ModelePoste(
                 menuAfSqlLan = hexa("menu.lan_af_sql"),
                 sourceLan = entier("source.lan"),
                 sourceMax = entier("source.max"),
+                sourceMic = entier("source.mic"),
                 totValeurs = tot,
                 totVoulu = entier("tot.voulu"),
                 echellePuissance = entier("puissance.echelle"),
