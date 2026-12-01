@@ -243,6 +243,9 @@ object RigHub {
     /** Onglet Audio : squelch appliqué au son LAN (« AF SQL »). */
     fun setAfSqlLan(on: Boolean) { service?.setAfSqlLan(on) }
 
+    /** Message du coupleur validé (l'émission reste à réarmer). */
+    fun acquitterTuner() { service?.onRig { session, now -> session.acquitterTuner(now) } }
+
     /** Assistant d'étalonnage du squelch ouvert ou fermé (lot L5 bis) : relecture rapide du réglage SQL. */
     fun squelchCalibration(on: Boolean) { service?.onRig { session, now -> session.squelchCalibration(now, on) } }
 

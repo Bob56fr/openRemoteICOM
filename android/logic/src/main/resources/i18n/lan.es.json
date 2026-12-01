@@ -114,5 +114,10 @@
   "lan.voiture.titre": "En el coche: los límites",
   "lan.voiture.texte": "Sin estación, si el teléfono o la red fallan durante la emisión, es el transceptor el que corta, al cabo de su TOT (3 min). Mientras tanto, sigue emitiendo.\n\nConduciendo, el PTT de la pantalla está desactivado: emite desde la pantalla del coche, los mandos del volante o un botón Bluetooth.\n\nPara el coche, openRemoteTRX (con estación) sigue siendo la referencia: su seguridad no depende ni del teléfono ni del 4G. Pásate a openRemoteTRX para más funciones, y sigue siendo totalmente gratis.",
   "lan.voiture.compris": "Entendido",
-  "lan.voiture.lien": "Ver openRemoteTRX"
+  "lan.voiture.lien": "Ver openRemoteTRX",
+  "lan.tuner.titre": "Acoplador de antena desactivado",
+  "lan.tuner.texte": "El acoplador del transceptor estaba activo (sintonía automática), pero durante la última emisión no pudo encontrar sintonía y se desactivó.\n\nProbablemente la ROE es demasiado alta en esta frecuencia. La emisión ha vuelto a recepción y está bloqueada.\n\nComprueba la antena, el cable y la frecuencia antes de volver a emitir, y luego rearma la emisión.",
+  "lan.tuner.ok": "Entendido, voy a comprobar",
+  "lan.retour.tuner_desactive": "Acoplador desactivado durante la emisión: vuelta a recepción.",
+  "lan.refus.tuner_a_verifier": "Acoplador desactivado en la última emisión: valida el mensaje antes de volver a emitir."
 }

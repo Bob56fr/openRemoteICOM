@@ -61,6 +61,8 @@ enum class Refus {
     PUISSANCE_NON_REDUITE, EMISSION_NON_CONFIRMEE,
     /** Retour en réception pas encore confirmé par le poste (connexion, STOP) : patienter. */
     RETOUR_EN_COURS,
+    /** Coupleur désactivé pendant la dernière émission : message à valider avant de réémettre. */
+    TUNER_A_VERIFIER,
 }
 
 /** Pourquoi on est revenu en réception. */
@@ -68,6 +70,8 @@ enum class Retour {
     BASCULE, STOP, TOT_APPLI, SON_ARRETE, LIAISON_PERDUE, ARRIERE_PLAN, ECRAN_VERROUILLE, RESEAU_CHANGE, APPEL,
     HORS_BANDE, FREQUENCE_ILLISIBLE, MODE_CHANGE, PUISSANCE_TROP_FORTE, COUPEE_PAR_LE_POSTE, CONNEXION,
     EMISSION_NON_CONFIRMEE,
+    /** Le coupleur s'est désactivé pendant notre émission (accord impossible, TOS probablement trop élevé). */
+    TUNER_DESACTIVE,
 }
 
 enum class Phase {
@@ -125,6 +129,16 @@ class SecuriteEmission(
     /** Le son d'émission doit être le roger bip (et non le micro). */
     val enRoger get() = phase == Phase.ROGER
 
+    /**
+     * Coupleur désactivé pendant notre émission (2026-12-01) : retour en réception, puis plus d'émission tant que
+     * l'opérateur n'a pas validé le message ([acquitterTuner]).
+     */
+    var alerteTuner = false
+        private set
+    private var tunerVu: Int? = null
+
+    fun acquitterTuner() { alerteTuner = false }
+
     /** Micro du casque Bluetooth utilisé pour l'émission (fourni par la couche Android). */
     var micCasque = false
 
@@ -155,6 +169,7 @@ class SecuriteEmission(
         if (!connecte) return listOf(Refus.NON_CONNECTE)
         val r = mutableListOf<Refus>()
         if (!emissionPermiseParLePoste()) r += Refus.EMISSION_NON_PERMISE_PAR_LE_POSTE
+        if (alerteTuner) r += Refus.TUNER_A_VERIFIER
         contexteInterdit(ctx)?.let { r += it.second }
         fun <T> frais(l: Lu<T>?) = l?.takeIf { it.fraiche(t, config.fraicheurMs) }
         fun <T> fraisMenu(l: Lu<T>?) = l?.takeIf { it.fraiche(t, config.fraicheurMenusMs) }
@@ -250,6 +265,14 @@ class SecuriteEmission(
                 phase = Phase.RECEPTION
             }
             return
+        }
+        // Coupleur en service (ou en accord) qui retombe sur « arrêt » pendant notre émission : l'accord a échoué.
+        val tv = etat.tuner?.valeur
+        val avant = tunerVu
+        tunerVu = tv
+        if (enEmission && tv == 0 && avant != null && avant != 0) {
+            alerteTuner = true
+            return retour(Retour.TUNER_DESACTIVE, t)
         }
         if (enEmission) {
             contexteInterdit(ctx)?.let { return retour(it.first, t) }

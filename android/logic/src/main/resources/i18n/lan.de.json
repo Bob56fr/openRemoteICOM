@@ -114,5 +114,10 @@
   "lan.voiture.titre": "Im Auto: die Grenzen",
   "lan.voiture.texte": "Ohne Station gilt: Fällt das Telefon oder das Netzwerk während des Sendens aus, schaltet der Transceiver erst nach seinem TOT (3 min) ab. Bis dahin sendet er weiter.\n\nWährend der Fahrt ist die PTT-Taste auf dem Bildschirm deaktiviert: Senden Sie über den Bildschirm des Autos, die Lenkradtasten oder eine Bluetooth-Taste.\n\nFür das Auto bleibt openRemoteTRX (mit Station) die Referenz: Seine Sicherheit hängt weder vom Telefon noch von 4G ab. Wechseln Sie zu openRemoteTRX für mehr Funktionen, es bleibt völlig kostenlos.",
   "lan.voiture.compris": "Verstanden",
-  "lan.voiture.lien": "openRemoteTRX ansehen"
+  "lan.voiture.lien": "openRemoteTRX ansehen",
+  "lan.tuner.titre": "Antennentuner abgeschaltet",
+  "lan.tuner.texte": "Der Tuner des Transceivers war eingeschaltet (automatische Abstimmung), konnte aber während der letzten Sendung keine Anpassung finden und hat sich abgeschaltet.\n\nDas SWR ist auf dieser Frequenz wahrscheinlich zu hoch. Die Sendung ist auf Empfang zurückgekehrt und gesperrt.\n\nPrüfen Sie Antenne, Kabel und Frequenz, bevor Sie wieder senden, und geben Sie das Senden dann wieder frei.",
+  "lan.tuner.ok": "Verstanden, ich prüfe",
+  "lan.retour.tuner_desactive": "Tuner während der Sendung abgeschaltet: zurück auf Empfang.",
+  "lan.refus.tuner_a_verifier": "Tuner bei der letzten Sendung abgeschaltet: bestätigen Sie die Meldung, bevor Sie wieder senden."
 }

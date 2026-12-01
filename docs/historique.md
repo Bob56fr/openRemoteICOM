@@ -199,3 +199,10 @@
 - `1C 01` relu (1 s en réception, 250 ms en émission : l'accord émet) ; voyant TUNE après la puissance : vert en
   service, « TUNE… » pendant l'accord, gris arrêté, rouge si un accord retombe sur « arrêt » sans passer par « en
   service » (le poste ne dit pas l'échec). Lecture seule, ajoutée à la liste fermée. Faux poste et test ajoutés.
+
+## 0.6.3 du 2026-12-01 : coupleur désactivé pendant l'émission
+
+- `SecuriteEmission` : coupleur en service (ou en accord) qui retombe sur « arrêt » pendant NOTRE émission = retour en
+  réception (`Retour.TUNER_DESACTIVE`), émission désarmée, et refus `TUNER_A_VERIFIER` tant que le message n'est pas
+  validé. Grand message plein écran (écran normal et mode conduite) qui ne se ferme que par son bouton.
+  2 tests ajoutés (désactivation en émission ; arrêt en réception sans message).

@@ -169,6 +169,7 @@ class RigSession(
         val r = pilote.securite.dernierRetour
         if (r != null && r != dernierRetour) {
             dernierRetour = r
+            if (r == Retour.TUNER_DESACTIVE) armed = false            // émission reverrouillée
             if (r != Retour.CONNEXION && r != Retour.BASCULE) {
                 notice = Tr.t("lan.retour." + r.name.lowercase())
                 noticeBad = r != Retour.STOP
@@ -224,6 +225,12 @@ class RigSession(
             noticeBad = true
             log(notice, LogLevel.WARN)
         }
+        publish(now)
+    }
+
+    /** Message du coupleur validé par l'opérateur : l'émission peut être réarmée. */
+    fun acquitterTuner(now: Long) {
+        pilote.securite.acquitterTuner()
         publish(now)
     }
 
@@ -613,6 +620,7 @@ class RigSession(
             },
             rttMs = if (status == LinkStatus.CONNECTED) qualite.vue().rttMs else null,
             niveauLan = if (status == LinkStatus.CONNECTED) pilote.etat.menu(modele.menuNiveauLan)?.valeur else null,
+            alerteTuner = pilote.securite.alerteTuner,
             afSqlLan = if (status == LinkStatus.CONNECTED) pilote.etat.menu(modele.menuAfSqlLan)?.valeur?.let { it != 0 } else null,
             refus = if (status == LinkStatus.CONNECTED) pilote.refus(t) else emptyList(),
         )

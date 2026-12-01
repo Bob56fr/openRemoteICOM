@@ -114,5 +114,10 @@
   "lan.voiture.titre": "In the car: the limits",
   "lan.voiture.texte": "Without a station, if the phone or the network fails while transmitting, the transceiver stops on its own TOT (3 min). Until then, it keeps transmitting.\n\nWhile driving, the on-screen PTT is disabled: transmit from the car screen, the steering-wheel buttons or a Bluetooth button.\n\nFor the car, openRemoteTRX (with a station) remains the reference: its safety depends neither on the phone nor on 4G. Switch to openRemoteTRX for more features, and it stays completely free.",
   "lan.voiture.compris": "I understand",
-  "lan.voiture.lien": "See openRemoteTRX"
+  "lan.voiture.lien": "See openRemoteTRX",
+  "lan.tuner.titre": "Antenna tuner switched off",
+  "lan.tuner.texte": "The transceiver’s tuner was on (automatic tuning), but during the last transmission it could not find a match and switched itself off.\n\nThe SWR is probably too high on this frequency. Transmission has returned to receive and is locked.\n\nCheck the antenna, the cable and the frequency before transmitting again, then re-arm transmission.",
+  "lan.tuner.ok": "Understood, I will check",
+  "lan.retour.tuner_desactive": "Tuner switched off during transmission: back to receive.",
+  "lan.refus.tuner_a_verifier": "Tuner switched off during the last transmission: confirm the message before transmitting again."
 }

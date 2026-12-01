@@ -148,6 +148,8 @@ data class RigState(
     /** Niveau de modulation LAN relu sur le poste (0 à 255) et AF SQL du son LAN (lot L5 ter) ; null = pas lu. */
     val niveauLan: Int? = null,
     val afSqlLan: Boolean? = null,
+    /** Coupleur désactivé pendant la dernière émission : grand message à valider (null = rien). */
+    val alerteTuner: Boolean = false,
     /** Raisons pour lesquelles une émission serait refusée maintenant (affichage). */
     val refus: List<Refus> = emptyList(),
 ) {

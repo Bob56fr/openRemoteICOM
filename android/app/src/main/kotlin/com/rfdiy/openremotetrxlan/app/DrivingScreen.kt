@@ -55,6 +55,7 @@ fun DrivingScreen(ui: RigUi, reason: DrivingReason, modifier: Modifier, onLeaveM
     val connected = rig.status == LinkStatus.CONNECTED
     val mineTx = ptt?.mine == true && ptt.transmitting
     LimitesVoiture()
+    TunerAlerte(rig)
     Column(
         modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),

@@ -354,4 +354,47 @@ class RigSessionTest {
         b.r.avancer(1500)
         assertEquals(Indicator("TUNE", true), voyant(), "accord réussi ensuite : vert")
     }
+
+    @Test
+    fun coupleur_desactive_pendant_l_emission() {
+        val b = Banc()
+        b.connecter()
+        b.r.poste.tuner = 1
+        b.session.corrigerReglages(b.r.t)
+        b.r.avancer(4000)
+        b.session.setArmed(b.r.t, true)
+        b.micro = true
+        b.session.pressPtt(b.r.t)
+        b.r.avancer(1500)
+        assertTrue(b.r.poste.emission)
+        b.r.poste.tuner = 0                                   // accord impossible : le poste coupe le coupleur
+        b.r.avancer(1000)
+        assertFalse(b.r.poste.emission, "retour en réception")
+        val st = assertNotNull(b.etat)
+        assertTrue(st.alerteTuner, "grand message affiché")
+        assertFalse(st.armed, "émission reverrouillée")
+        b.session.setArmed(b.r.t, true)
+        b.session.pressPtt(b.r.t)
+        b.r.avancer(1000)
+        assertFalse(b.r.poste.emission, "pas d'émission tant que le message n'est pas validé")
+        b.session.acquitterTuner(b.r.t)
+        b.r.avancer(500)
+        assertFalse(b.etat.alerteTuner)
+        b.session.pressPtt(b.r.t)
+        b.r.avancer(1500)
+        assertTrue(b.r.poste.emission, "message validé et émission réarmée : on peut émettre")
+        b.session.pressPtt(b.r.t)
+        b.r.avancer(1000)
+    }
+
+    @Test
+    fun coupleur_arrete_en_reception_sans_message() {
+        val b = Banc()
+        b.connecter()
+        b.r.poste.tuner = 1
+        b.r.avancer(2000)
+        b.r.poste.tuner = 0
+        b.r.avancer(2000)
+        assertFalse(b.etat.alerteTuner, "coupleur arrêté hors émission : pas de message")
+    }
 }
