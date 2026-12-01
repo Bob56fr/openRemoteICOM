@@ -343,6 +343,8 @@ class FauxPoste(
                 byteArrayOf(Civ.OK.toByte())
             }
             c == listOf(0x15, 0x02) -> byteArrayOf(0x15, 0x02) + Civ.niveauBcd(if (emission) 0 else smetre)
+            // Squelch ouvert quand le signal dépasse le seuil (modèle simple du poste).
+            c == listOf(0x15, 0x01) -> byteArrayOf(0x15, 0x01, if (!emission && smetre >= squelch) 0x01 else 0x00)
             c.size == 2 && c[0] == 0x15 && c[1] in listOf(0x11, 0x12, 0x13) ->
                 byteArrayOf(0x15, c[1].toByte()) + Civ.niveauBcd(if (!emission) 0 else when (c[1]) { 0x11 -> 100; 0x12 -> 20; else -> 30 })
             else -> byteArrayOf(Civ.NG.toByte())

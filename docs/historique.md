@@ -187,3 +187,9 @@
 - Limites rappelées une seule fois à la première entrée en mode conduite (§ 6.2, règle 12), avec le lien vers
   openRemoteTRX et la phrase de § 11.
 
+
+## 0.6.1 du 2026-12-01 : puissance et squelch ouvert
+
+- Voyant de la puissance réglée sur le poste (14 0A, en watts, vert) après NB et NR au-dessus du S-mètre.
+- État du squelch lu sur le poste (`15 01` : 00 fermé, 01 ouvert, comme le voyant vert), relu toutes les 250 ms en
+  réception : curseur SQL et mot « SQL » en vert quand le squelch est ouvert. Faux poste et test ajoutés.

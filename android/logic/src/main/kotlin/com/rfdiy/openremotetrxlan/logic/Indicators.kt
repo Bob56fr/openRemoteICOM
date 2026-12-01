@@ -37,6 +37,8 @@ object Indicators {
         if ("ANF" in fn || "MN" in fn) out += Indicator("NOTCH", fn["ANF"] == true || fn["MN"] == true)
         fn["NB"]?.let { out += Indicator("NB", it) }
         fn["NR"]?.let { out += Indicator("NR", it) }
+        // Puissance réglée sur le poste (14 0A), en watts, toujours en vert (demande du 2026-12-01)
+        rig.levels["RFPOWER_W"]?.let { out += Indicator("${it.roundToInt()} W", true) }
         // ALC en surcharge pendant une émission, quel que soit l'usage (même seuil que la page et la station)
         rig.levels["ALC"]?.let { if (it >= ALC_OVERLOAD) out += Indicator("OVERLOAD ALC", on = true, alert = true) }   // i18n-ok : voyant du poste, comme la page
         return out

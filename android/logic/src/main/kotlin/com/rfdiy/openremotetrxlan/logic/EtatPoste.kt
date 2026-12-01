@@ -37,6 +37,8 @@ class EtatPoste(private val modele: ModelePoste) {
     var nb: Lu<Int>? = null; private set
     var nr: Lu<Int>? = null; private set
     var squelch: Lu<Int>? = null; private set
+    /** 15 01 : squelch ouvert (01, le son passe) ou fermé (00), comme le voyant vert du poste. */
+    var squelchOuvert: Lu<Boolean>? = null; private set
 
     // Spectre du poste (lot L5) : marche, sortie des données, mode, demi-largeur, vitesse, niveau de référence.
     var scopeMarche: Lu<Boolean>? = null; private set
@@ -75,6 +77,7 @@ class EtatPoste(private val modele: ModelePoste) {
             tr.commencePar(0x14, 0x0A) && c.size == 4 -> puissance = Lu(Civ.lireNiveau(c, 2), t)
             tr.commencePar(0x16, 0x46) && c.size == 3 -> vox = Lu(u(2), t)
             tr.commencePar(0x15, 0x02) && c.size == 4 -> smetre = Lu(Civ.lireNiveau(c, 2), t)
+            tr.commencePar(0x15, 0x01) && c.size == 3 -> squelchOuvert = Lu(c[2].toInt() != 0, t)
             tr.commencePar(0x15, 0x11) && c.size == 4 -> po = Lu(Civ.lireNiveau(c, 2), t)
             tr.commencePar(0x15, 0x12) && c.size == 4 -> tos = Lu(Civ.lireNiveau(c, 2), t)
             tr.commencePar(0x15, 0x13) && c.size == 4 -> alc = Lu(Civ.lireNiveau(c, 2), t)
@@ -118,6 +121,7 @@ class EtatPoste(private val modele: ModelePoste) {
         emission = null; puissance = null; vox = null
         scopeMarche = null; scopeSortie = null; scopeMode = null; scopeSpan = null; scopeVitesse = null; scopeRef = null
         smetre = null; po = null; tos = null; alc = null; preampli = null; attenuateur = null; nb = null; nr = null; squelch = null
+        squelchOuvert = null
         menus.clear()
     }
 }

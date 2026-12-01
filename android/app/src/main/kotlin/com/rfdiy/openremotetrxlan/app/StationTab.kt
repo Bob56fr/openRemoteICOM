@@ -207,10 +207,15 @@ internal fun RigScope.StationDisplay() {
                             Text("SQL", style = MaterialTheme.typography.labelLarge, modifier = Modifier.width(36.dp),
                                 color = if (sqlOpen) SQL_OPEN else Color.Unspecified,
                                 fontWeight = if (sqlOpen) FontWeight.Bold else FontWeight.Normal)
+                            // Curseur vert quand le poste dit le squelch ouvert (15 01, voyant vert du poste), couleur
+                            // habituelle sinon.
                             Slider(
                                 value = shown, onValueChange = { squelchDrag = it }, enabled = canSet,
                                 onValueChangeFinished = { squelchDrag?.let { RigHub.setSquelch(it.toDouble()) }; squelchDrag = null },
                                 modifier = Modifier.weight(1f),
+                                colors = if (sqlOpen) androidx.compose.material3.SliderDefaults.colors(
+                                    thumbColor = SQL_OPEN, activeTrackColor = SQL_OPEN,
+                                ) else androidx.compose.material3.SliderDefaults.colors(),
                             )
                             val percent = (shown * 100).roundToInt()
                             Text(if (percent == 0) Tr.t("stationtab.squelch_open") else Radio.squelchSText(shown.toDouble(), Radio.squelchCal(hello?.squelchCal?.points)) ?: "$percent %", style = MaterialTheme.typography.labelLarge,

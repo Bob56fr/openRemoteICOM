@@ -515,6 +515,7 @@ class RigSession(
             e.preampli?.let { put("PREAMP", it.valeur.toDouble()) }
             e.attenuateur?.let { put("ATT", if (it.valeur != 0) 20.0 else 0.0) }
             e.puissance?.let { put("RFPOWER", it.valeur.toDouble() / modele.echellePuissance) }
+            e.puissance?.let { put("RFPOWER_W", modele.watts(it.valeur)) }
             e.squelch?.let { put("SQL", it.valeur / 255.0) }
             if (enEmission) {
                 e.po?.let { put("RFPOWER_METER", Mesures.po(it.valeur)) }
@@ -549,6 +550,7 @@ class RigSession(
                 mode = mode,
                 passbandHz = if (mode != null && filtre != null) LARGEURS[mode]?.getOrNull(filtre - 1) else null,
                 strengthDb = if (!enEmission) e.smetre?.let { Mesures.smetreDb(it.valeur) } else null,
+                dcd = if (!enEmission) e.squelchOuvert?.valeur else null,
                 functions = fonctions,
                 levels = niveaux,
                 split = split?.let { it == 0x01 },

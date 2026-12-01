@@ -315,4 +315,20 @@ class RigSessionTest {
         b.r.avancer(20_000)
         assertFalse(b.r.poste.emission, "coupé par le TOT de l'application à 120 s, avant celui du poste")
     }
+
+    @Test
+    fun squelch_ouvert_et_puissance_relus() {
+        val b = Banc()
+        b.connecter()
+        b.r.poste.smetre = 60
+        b.r.poste.squelch = 0
+        b.r.avancer(3000)
+        assertEquals(true, b.etat.state?.rig?.dcd, "signal au-dessus du seuil : squelch ouvert")
+        b.r.poste.squelch = 200
+        b.r.avancer(1000)
+        assertEquals(false, b.etat.state?.rig?.dcd, "signal sous le seuil : squelch fermé")
+        val w = assertNotNull(b.etat.state?.rig?.levels?.get("RFPOWER_W"), "puissance en watts")
+        assertTrue(w in 0.0..100.0)
+        assertTrue(Indicators.of(null, b.etat.state).any { it.label == "${Math.round(w)} W" && it.on }, "voyant de puissance")
+    }
 }
