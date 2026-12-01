@@ -219,3 +219,4 @@
 - `SurveillanceTos` (`:logic`, 1 test) : pendant NOTRE émission, TOS > 2 tenu 500 ms = fenêtre rouge silencieuse ;
   TOS > 3 = fenêtre rouge et son (bip triple, une fois). L'émission continue. « Ne plus afficher » désactive les
   alertes TOS jusqu'à la prochaine connexion (nouvelle session).
+- Validé par l'utilisateur le 2026-12-01 : alertes TOS ; affichage d'Android Auto dans le simulateur (DHU sur tour radio).
