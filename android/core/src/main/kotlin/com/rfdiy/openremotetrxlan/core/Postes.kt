@@ -21,6 +21,19 @@ class MemoryStore(context: Context) {
     }
 }
 
+/** Étalonnage du squelch (lot L5 bis), par compte : 10 valeurs SQL de 0 à 1 séparées par « ; ». */
+class SquelchStore(context: Context) {
+    private val prefs = context.getSharedPreferences("squelch", Context.MODE_PRIVATE)
+
+    fun load(compte: String): List<Double>? =
+        prefs.getString(compte, null)?.split(';')?.mapNotNull { it.toDoubleOrNull() }?.takeIf { it.size == 10 }
+
+    fun save(compte: String, points: List<Double>?) {
+        if (points == null) prefs.edit().remove(compte).apply()
+        else prefs.edit().putString(compte, points.joinToString(";")).apply()
+    }
+}
+
 /**
  * Valeurs d'origine des réglages du poste changés par l'application (§ 7), par compte : gardées même si
  * l'application est tuée, pour les remettre à la déconnexion suivante. Écrites tout de suite (commit).

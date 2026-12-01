@@ -34,6 +34,9 @@ class Scrutateur(private val modele: ModelePoste, private val commandeur: Comman
         Lecture(intArrayOf(0x14, 0x03), 2000, 10_000),
     )
 
+    /** Étalonnage du squelch en cours : réglage SQL relu toutes les 300 ms (lot L5 bis). */
+    var squelchRapide = false
+
     /** Spectre affiché : ses réglages sont relus (lot L5). */
     var spectre = false
 
@@ -54,7 +57,8 @@ class Scrutateur(private val modele: ModelePoste, private val commandeur: Comman
         val toutes = if (spectre) lectures + lecturesSpectre else lectures
         for (l in toutes.sortedWith(compareBy({ it.corps[0] != 0x1C }, { it.derniere }))) {
             if (n >= parTic) break
-            val periode = if (enEmission) l.periodeTx else l.periodeRx
+            val periode = if (squelchRapide && l.corps.contentEquals(intArrayOf(0x14, 0x03))) 300L
+                else if (enEmission) l.periodeTx else l.periodeRx
             if (t - l.derniere >= periode) {
                 commandeur.lire(*l.corps)
                 l.derniere = t

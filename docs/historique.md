@@ -128,3 +128,10 @@
   écrans repris (`HfScopeView`, waterfall) ; réglages mode, span, vitesse, référence relus et écrits par la liste fermée.
 - Le poste n'envoie ses balayages que pendant que la vue est ouverte (`27 11`), pour économiser la 4G ; coupés à
   la déconnexion. Faux poste avec spectre. 125 tests réussis.
+
+## 0.5.1 du 2026-12-01 : lot L5 bis, étalonnage du squelch
+
+- `EtalonnageSquelch` (`:logic`, 2 tests) : assistant des 10 points (S1 à S9, 9+10), points strictement croissants.
+- Réglages > « Étalonnage du squelch » : assistant (réglage SQL relu toutes les 300 ms pendant l'étalonnage, lecture
+  seule), table gardée dans le téléphone par poste, donnée aux écrans (`hello.squelchCal`, source « phone »),
+  effaçable. Textes en 4 langues. 127 tests réussis.

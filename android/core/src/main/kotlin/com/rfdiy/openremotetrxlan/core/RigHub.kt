@@ -196,6 +196,12 @@ object RigHub {
     /** Fenêtre du TOT du poste fermée (docs/tot-poste-cahier-des-charges.md). */
     fun dismissRigTot() { service?.onRig { session, now -> session.dismissRigTot(now) } }
 
+    /** Assistant d'étalonnage du squelch ouvert ou fermé (lot L5 bis) : relecture rapide du réglage SQL. */
+    fun squelchCalibration(on: Boolean) { service?.onRig { session, now -> session.squelchCalibration(now, on) } }
+
+    /** Étalonnage du squelch terminé (10 points) ou effacé (null) : gardé dans le téléphone pour ce poste. */
+    fun saveSquelchCal(points: List<Double>?) { service?.saveSquelchCal(points) }
+
     /** « Corriger » : réglages du poste mis comme il faut pour émettre, valeurs d'origine gardées (§ 7). */
     fun corrigerReglages() { service?.onRig { session, now -> session.corrigerReglages(now) } }
 

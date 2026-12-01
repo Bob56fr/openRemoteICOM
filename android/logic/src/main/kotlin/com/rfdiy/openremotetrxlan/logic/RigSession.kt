@@ -13,6 +13,7 @@ import com.rfdiy.openremotetrxlan.protocol.RigSpecFilters
 import com.rfdiy.openremotetrxlan.protocol.RigSpecInfo
 import com.rfdiy.openremotetrxlan.protocol.RigStatus
 import com.rfdiy.openremotetrxlan.protocol.SpectrumCapability
+import com.rfdiy.openremotetrxlan.protocol.SquelchCalInfo
 import com.rfdiy.openremotetrxlan.protocol.SpectrumFrame
 import com.rfdiy.openremotetrxlan.protocol.State
 import kotlinx.serialization.json.JsonObject
@@ -52,6 +53,9 @@ class RigSession(
     var onBandes: ((Map<String, BandSpot>) -> Unit)? = null
     /** Balayage du spectre du poste (lot L5), sur le fil du client. */
     var onSpectre: ((SpectrumFrame) -> Unit)? = null
+
+    /** Étalonnage du squelch gardé dans le téléphone pour ce poste (lot L5 bis), ou null. */
+    private var squelchCal: List<Double>? = null
 
     private var spectreVoulu = false
     private var seqSpectre = 0L
@@ -257,6 +261,19 @@ class RigSession(
 
     fun setLang(now: Long, lang: String): Boolean = false
 
+    /** Étalonnage du squelch (lot L5 bis) : table enregistrée (ou effacée), donnée aux écrans par `hello.squelchCal`. */
+    fun setSquelchCal(now: Long, points: List<Double>?) {
+        squelchCal = Radio.squelchCal(points)
+        if (hello != null) hello = construireHello()
+        publish(now)
+    }
+
+    /** Assistant d'étalonnage ouvert : le réglage SQL est relu toutes les 300 ms. */
+    fun squelchCalibration(now: Long, on: Boolean) {
+        pilote.scrutateur.squelchRapide = on
+        publish(now)
+    }
+
     // Fonctions des écrans repris que le poste n'offre pas (ou pas encore : spectre au lot L5) : sans effet.
     /** Vue du spectre ouverte ou fermée : le poste n'envoie ses balayages que pendant qu'on les regarde (4G). */
     fun watchSpectrum(now: Long, on: Boolean) {
@@ -410,6 +427,7 @@ class RigSession(
         // Spectre du poste par le CI-V (lot L5) ; « civ_port » : FIL agit sur FIL1/2/3 du poste (écrans repris).
         spectrum = SpectrumCapability(source = "civ_port", levelMax = SpectreIcom.NIVEAU_MAX),
         features = listOf("memories"),
+        squelchCal = squelchCal?.let { SquelchCalInfo(it, Radio.SQUELCH_LEVELS_DB, "phone") },
     )
 
     private fun etatAffiche(): State? {

@@ -51,5 +51,20 @@
   "lan.reglages.corriger": "Corregir",
   "lan.reglages.plus_tard": "Más tarde (solo recepción)",
   "lan.reconnexion": "Reconectando con el transceptor… (tras un corte, el transceptor puede tardar hasta un minuto).",
-  "lan.reconnexion_tx": "Se perdió el enlace durante la emisión: el transceptor puede seguir emitiendo. Cortará en su TOT; pulsa TRANSMIT en el panel frontal para cortar ya."
+  "lan.reconnexion_tx": "Se perdió el enlace durante la emisión: el transceptor puede seguir emitiendo. Cortará en su TOT; pulsa TRANSMIT en el panel frontal para cortar ya.",
+  "lan.sqlcal.titre": "Calibración del squelch",
+  "lan.sqlcal.explication": "Para que la marca del squelch y el valor «S5,4» sigan la pantalla del transceptor: pon el squelch del transceptor en cada nivel pedido y valida. No se escribe nada en el transceptor, sin emisión.",
+  "lan.sqlcal.etape": "Punto {n} de 10: gira el squelch del transceptor hasta que su pantalla indique S{cible}.",
+  "lan.sqlcal.lu": "Ajuste SQL leído en el transceptor: {valeur} %",
+  "lan.sqlcal.trop_bas": "Cada punto debe ser más alto que el anterior.",
+  "lan.sqlcal.valider": "Validar este punto",
+  "lan.sqlcal.precedent": "Punto anterior",
+  "lan.sqlcal.enregistrer": "Guardar",
+  "lan.sqlcal.termine": "Los 10 puntos están tomados.",
+  "lan.sqlcal.annuler": "Cancelar",
+  "lan.sqlcal.etalonner": "Calibrar el squelch",
+  "lan.sqlcal.effacer": "Borrar la calibración",
+  "lan.sqlcal.etat_oui": "Squelch calibrado para este transceptor.",
+  "lan.sqlcal.etat_non": "Squelch no calibrado: marca estimada.",
+  "lan.sqlcal.connecte": "Conéctate al transceptor para calibrarlo."
 }

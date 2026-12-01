@@ -140,6 +140,7 @@ class RigService : Service() {
         s.onAlerte = { kind -> sounds.play(kind) }
         s.onBip = { sounds.play(LinkAlert.SWR_HIGH) }
         if (compte != null) {
+            SquelchStore(this).load(compte.id)?.let { s.setSquelchCal(now(), it) }
             s.onMemoires = { m -> MemoryStore(this).save(compte.id, m) }
             s.onBandes = { b -> BandStore(this).save(compte.id, b) }
         }
@@ -223,6 +224,12 @@ class RigService : Service() {
             prise = sink
             reception?.prise = sink
         }
+    }
+
+    /** Étalonnage du squelch enregistré (ou effacé, null) pour le poste connecté. */
+    internal fun saveSquelchCal(points: List<Double>?) {
+        executor.execute { request?.let { SquelchStore(this).save(it.account.id, points) } }
+        onRig { s, t -> s.setSquelchCal(t, points) }
     }
 
     internal fun setMuted(on: Boolean) {

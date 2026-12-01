@@ -51,5 +51,20 @@
   "lan.reglages.corriger": "Correct",
   "lan.reglages.plus_tard": "Later (receive only)",
   "lan.reconnexion": "Reconnecting to the transceiver… (after an outage, the transceiver may take up to a minute).",
-  "lan.reconnexion_tx": "The link was lost while transmitting: the transceiver may still be transmitting. It will stop at its TOT; press TRANSMIT on the front panel to stop now."
+  "lan.reconnexion_tx": "The link was lost while transmitting: the transceiver may still be transmitting. It will stop at its TOT; press TRANSMIT on the front panel to stop now.",
+  "lan.sqlcal.titre": "Squelch calibration",
+  "lan.sqlcal.explication": "So that the squelch marker and the “S5.4” value follow the transceiver display: set the transceiver squelch to each requested level, then confirm. Nothing is written to the transceiver, no transmission.",
+  "lan.sqlcal.etape": "Point {n} of 10: turn the transceiver squelch until its display shows S{cible}.",
+  "lan.sqlcal.lu": "SQL setting read from the transceiver: {valeur} %",
+  "lan.sqlcal.trop_bas": "Each point must be higher than the previous one.",
+  "lan.sqlcal.valider": "Confirm this point",
+  "lan.sqlcal.precedent": "Previous point",
+  "lan.sqlcal.enregistrer": "Save",
+  "lan.sqlcal.termine": "All 10 points are taken.",
+  "lan.sqlcal.annuler": "Cancel",
+  "lan.sqlcal.etalonner": "Calibrate the squelch",
+  "lan.sqlcal.effacer": "Clear the calibration",
+  "lan.sqlcal.etat_oui": "Squelch calibrated for this transceiver.",
+  "lan.sqlcal.etat_non": "Squelch not calibrated: estimated marker.",
+  "lan.sqlcal.connecte": "Connect to the transceiver to calibrate it."
 }

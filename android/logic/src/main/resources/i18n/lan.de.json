@@ -51,5 +51,20 @@
   "lan.reglages.corriger": "Korrigieren",
   "lan.reglages.plus_tard": "Später (nur Empfang)",
   "lan.reconnexion": "Neue Verbindung zum Transceiver… (nach einer Unterbrechung kann der Transceiver bis zu einer Minute brauchen).",
-  "lan.reconnexion_tx": "Die Verbindung ging beim Senden verloren: der Transceiver sendet möglicherweise noch. Er schaltet bei seinem TOT ab; TRANSMIT an der Front beendet sofort."
+  "lan.reconnexion_tx": "Die Verbindung ging beim Senden verloren: der Transceiver sendet möglicherweise noch. Er schaltet bei seinem TOT ab; TRANSMIT an der Front beendet sofort.",
+  "lan.sqlcal.titre": "Squelch-Kalibrierung",
+  "lan.sqlcal.explication": "Damit die Squelch-Markierung und der Wert „S5,4“ der Anzeige des Transceivers folgen: Stellen Sie den Squelch des Transceivers auf jede verlangte Stufe und bestätigen Sie. Es wird nichts an den Transceiver geschrieben, kein Senden.",
+  "lan.sqlcal.etape": "Punkt {n} von 10: Drehen Sie den Squelch des Transceivers, bis seine Anzeige S{cible} zeigt.",
+  "lan.sqlcal.lu": "Vom Transceiver gelesene SQL-Einstellung: {valeur} %",
+  "lan.sqlcal.trop_bas": "Jeder Punkt muss höher als der vorherige sein.",
+  "lan.sqlcal.valider": "Diesen Punkt bestätigen",
+  "lan.sqlcal.precedent": "Vorheriger Punkt",
+  "lan.sqlcal.enregistrer": "Speichern",
+  "lan.sqlcal.termine": "Alle 10 Punkte sind erfasst.",
+  "lan.sqlcal.annuler": "Abbrechen",
+  "lan.sqlcal.etalonner": "Squelch kalibrieren",
+  "lan.sqlcal.effacer": "Kalibrierung löschen",
+  "lan.sqlcal.etat_oui": "Squelch für diesen Transceiver kalibriert.",
+  "lan.sqlcal.etat_non": "Squelch nicht kalibriert: geschätzte Markierung.",
+  "lan.sqlcal.connecte": "Verbinden Sie sich mit dem Transceiver, um ihn zu kalibrieren."
 }

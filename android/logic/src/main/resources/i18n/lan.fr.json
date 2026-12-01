@@ -51,5 +51,20 @@
   "lan.reglages.corriger": "Corriger",
   "lan.reglages.plus_tard": "Plus tard (réception seule)",
   "lan.reconnexion": "Reconnexion au poste… (après une coupure, le poste peut demander jusqu’à une minute).",
-  "lan.reconnexion_tx": "La liaison a été perdue pendant l’émission : le poste peut encore émettre. Il coupera à son TOT ; TRANSMIT en façade pour couper tout de suite."
+  "lan.reconnexion_tx": "La liaison a été perdue pendant l’émission : le poste peut encore émettre. Il coupera à son TOT ; TRANSMIT en façade pour couper tout de suite.",
+  "lan.sqlcal.titre": "Étalonnage du squelch",
+  "lan.sqlcal.explication": "Pour que le repère du squelch et la valeur « S5,4 » suivent l’afficheur du poste : tu mets le squelch du poste sur chaque niveau demandé, puis tu valides. Rien n’est écrit au poste, aucune émission.",
+  "lan.sqlcal.etape": "Point {n} sur 10 : tourne le squelch du poste jusqu’à ce que son afficheur indique S{cible}.",
+  "lan.sqlcal.lu": "Réglage SQL lu sur le poste : {valeur} %",
+  "lan.sqlcal.trop_bas": "Chaque point doit être plus haut que le précédent.",
+  "lan.sqlcal.valider": "Valider ce point",
+  "lan.sqlcal.precedent": "Point précédent",
+  "lan.sqlcal.enregistrer": "Enregistrer",
+  "lan.sqlcal.termine": "Les 10 points sont pris.",
+  "lan.sqlcal.annuler": "Annuler",
+  "lan.sqlcal.etalonner": "Étalonner le squelch",
+  "lan.sqlcal.effacer": "Effacer l’étalonnage",
+  "lan.sqlcal.etat_oui": "Squelch étalonné pour ce poste.",
+  "lan.sqlcal.etat_non": "Squelch non étalonné : repère estimé.",
+  "lan.sqlcal.connecte": "Connecte-toi au poste pour l’étalonner."
 }
