@@ -170,3 +170,5 @@
   d'émission », de 30 à 150 s par pas de 5 s, **60 s par défaut** (au lieu de 90 s, plafond 120 s). Pris en compte
   tout de suite, gardé dans le téléphone. Le TOT du poste (3 min) reste le filet de sécurité.
 - Cahier des charges (§ 6.2, règle 3) et CLAUDE.md mis à jour. Test ajouté (bornes, coupure à 120 s).
+- Page de connexion : titre « openRemoteTRX » suivi de « LAN » en jaune, plus petit, sur la même ligne de base
+  (maquette de l'utilisateur).
