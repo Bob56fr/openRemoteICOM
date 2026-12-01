@@ -19,13 +19,13 @@ import java.util.concurrent.ConcurrentHashMap
  * une clé absente partout s'affiche telle quelle (jamais d'exception : l'écran doit toujours s'afficher).
  */
 object Tr {
-    val LANGS = listOf("fr", "en", "de", "es", "pt")
+    val LANGS = listOf("fr", "en", "de", "es", "pt", "ja")
 
     /**
      * Langues PROPOSÉES par l'application : une langue n'y entre que lorsque ses catalogues sont complets (lot T5 :
-     * anglais ; allemand et espagnol au lot T6 ; portugais du Brésil en 0.8.3) — CataloguesTest le vérifie.
+     * anglais ; allemand et espagnol au lot T6 ; portugais du Brésil en 0.8.3 ; japonais en 0.8.5) — CataloguesTest le vérifie.
      */
-    val OFFERED = listOf("fr", "en", "de", "es", "pt")
+    val OFFERED = listOf("fr", "en", "de", "es", "pt", "ja")
 
     private val DOMAINS = listOf("client", "shared", "app", "lan")
     private val json = Json { ignoreUnknownKeys = true }
@@ -41,6 +41,9 @@ object Tr {
     /** Langues où 0 se dit au singulier (« 0 spot ») : français, portugais du Brésil, pseudo-langue. */
     private val ZERO_SINGULAR = setOf("fr", "pt", PSEUDO)
 
+    /** Langues sans pluriel (japonais) : toujours la clé `_other`. */
+    private val NO_PLURAL = setOf("ja")
+
     /** Langue en cours ; une langue inconnue devient le français. */
     @Volatile
     var lang: String = "fr"
@@ -50,7 +53,7 @@ object Tr {
     val stationLang: String get() = if (lang == PSEUDO) "fr" else lang
 
     /**
-     * Locale de la langue CHOISIE (formats de date du cahier § 3.5 : fr-FR, en-GB, de-DE, es-ES, pt-BR ;
+     * Locale de la langue CHOISIE (formats de date du cahier § 3.5 : fr-FR, en-GB, de-DE, es-ES, pt-BR, ja-JP ;
      * pseudo-langue = français), jamais celle du téléphone. Les nombres décimaux passent par [Format.decimal].
      */
     val locale: Locale get() = when (lang) {
@@ -58,6 +61,7 @@ object Tr {
         "de" -> Locale.GERMANY
         "es" -> Locale.forLanguageTag("es-ES")
         "pt" -> Locale.forLanguageTag("pt-BR")
+        "ja" -> Locale.JAPAN
         else -> Locale.FRANCE
     }
 
@@ -114,16 +118,31 @@ object Tr {
 
     /**
      * Texte qui dépend d'un nombre : clé `<clé>_one` ou `<clé>_other` selon la règle de la langue (français : 0 et 1
-     * au singulier, comme le portugais du Brésil ; anglais, allemand, espagnol : 1 seul), champ `{n}` rempli d'office.
+     * au singulier, comme le portugais du Brésil ; anglais, allemand, espagnol : 1 seul ; japonais : pas de pluriel,
+     * toujours `_other`), champ `{n}` rempli d'office.
      */
     fun plural(key: String, n: Long, vararg fields: Pair<String, Any?>): String {
-        val one = if (lang in ZERO_SINGULAR) n in -1L..1L else n == 1L || n == -1L
+        val one = when (lang) {
+            in NO_PLURAL -> false
+            in ZERO_SINGULAR -> n in -1L..1L
+            else -> n == 1L || n == -1L
+        }
         return t(if (one) "${key}_one" else "${key}_other", "n" to n, *fields)
     }
 
     fun plural(key: String, n: Int, vararg fields: Pair<String, Any?>): String = plural(key, n.toLong(), *fields)
 
     fun has(key: String): Boolean = find(key) != null
+
+    /**
+     * Empreinte des textes d'une langue (tous domaines) : change dès qu'un texte change. Sert à remontrer la fenêtre
+     * de la traduction japonaise après une mise à jour de ses textes, et seulement dans ce cas.
+     */
+    fun signature(lang: String): String {
+        val text = catalog(lang).entries.sortedBy { it.key }.joinToString("\n") { it.key + "=" + it.value }
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))
+        return digest.take(8).joinToString("") { "%02x".format(it) }
+    }
 
     /** Codes d'une section (« refus » -> out_of_band, tx_active…), hors clés techniques « _… ». */
     fun section(prefix: String): Map<String, String> = (catalog("fr").keys + catalog(lang).keys)

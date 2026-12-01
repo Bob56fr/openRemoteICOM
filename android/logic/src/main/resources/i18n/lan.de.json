@@ -191,5 +191,10 @@
   "lan.assistance.source": "Quellcode (GitHub)",
   "lan.assistance.emission": "Links während des Sendens nicht verfügbar.",
   "lan.assistance.mentions": "openRemoteTRXLan {version} · © 2026 RF-DIY.COM. Freie Software unter der GNU AGPL v3 oder später, ohne jede Gewährleistung.",
-  "lan.assistance.impossible": "Kein Browser zum Öffnen dieses Links."
+  "lan.assistance.impossible": "Kein Browser zum Öffnen dieses Links.",
+  "lan.japon.titre": "An die japanischen Funkamateure",
+  "lan.japon.texte": "Mit unserem Dank an das Land von Icom und Yaesu: hier ist die japanische Version. Wir haben unser Bestes gegeben, aber manche Formulierungen klingen vielleicht unnatürlich. Ihre Hinweise sind willkommen. 73!",
+  "lan.japon.avis": "Feedback geben (GitHub)",
+  "lan.japon.compris": "Verstanden",
+  "lan.japon.anglais": "We did our best with this translation — your advice is welcome."
 }

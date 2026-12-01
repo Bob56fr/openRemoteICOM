@@ -34,8 +34,8 @@ object Format {
     /** Secondes -> « 1:05 ». */
     fun duration(seconds: Int): String = "%d:%02d".format(Locale.ROOT, seconds / 60, seconds % 60)
 
-    /** Séparateur décimal de la langue choisie : point en anglais, virgule en français, allemand, espagnol. */
-    val separator: Char get() = if (Tr.lang == "en") '.' else ','
+    /** Séparateur décimal de la langue choisie : point en anglais et en japonais, virgule en français, allemand, espagnol, portugais. */
+    val separator: Char get() = if (Tr.lang == "en" || Tr.lang == "ja") '.' else ','
 
     /**
      * Nombre déjà écrit avec un point (« 3.5 », « -2.25 ») -> séparateur de la langue. SEULE fonction de
@@ -52,6 +52,7 @@ object Format {
 
     private fun pattern(withYear: Boolean): String = when (Tr.lang) {
         "de" -> if (withYear) "dd.MM.yyyy HH:mm:ss" else "dd.MM. HH:mm:ss"   // i18n-ok : motifs de date
+        "ja" -> if (withYear) "yyyy/MM/dd HH:mm:ss" else "MM/dd HH:mm:ss"   // i18n-ok : motifs de date
         else -> if (withYear) "dd/MM/yyyy HH:mm:ss" else "dd/MM HH:mm:ss"   // i18n-ok : motifs de date
     }
 

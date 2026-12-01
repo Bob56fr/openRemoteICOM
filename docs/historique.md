@@ -313,3 +313,18 @@ Ordre des lots changé (décision de l'utilisateur) : L8 avant L7, Google Play e
 - `.gitignore` : clé d'envoi Google Play exclue (`keystore.properties`, `*.jks`, `*.keystore`).
 - `versionName` remis à jour (0.3.0 → 0.8.4) : c'est la version montrée dans Assistance.
 - 168 tests réussis sur tour radio ; APK construit.
+
+## 0.8.5 du 2026-12-01 : japonais
+
+- Sixième langue : japonais (`ja`, 🇯🇵 日本語), 1 062 textes, dans Réglages > Langue et la liste d'Android 13+.
+  Formats : point décimal, dates aaaa/mm/jj ; pas de pluriel (toujours `_other`). Kanji affichés en glyphes
+  japonais (`localeList` ja-JP dans la typographie) même si le téléphone n'est pas en japonais.
+- Glossaire : 無線機, 送信 / 受信, 「PTT OFF」, アンテナチューナー, SWR, バンド, コールサイン, 設定, スマートフォン,
+  ダミーロード, WEB配信 (témoin DIFFUSION), ビジター ; SSB (et non BLU).
+- Fenêtre « clin d'œil » (`AvisTraduction`) : en japonais, après l'image d'ouverture, à la première utilisation puis
+  seulement quand les textes japonais changent (empreinte des textes mémorisée) ; jamais pendant une émission
+  (cachée dès qu'une émission commence, pour ne pas couvrir le STOP). Bouton vers la discussion GitHub
+  <https://github.com/Bob56fr/openRemoteTRXLan/discussions/1> (créée le 2026-12-01, japonais et anglais).
+- Textes de la fenêtre ajoutés dans les 5 autres langues (mêmes clés partout).
+- Tests : formats et pluriel du japonais, conditions de la fenêtre. 170 tests réussis sur tour radio ; APK construit.
+- Traduction non relue par un japonophone.

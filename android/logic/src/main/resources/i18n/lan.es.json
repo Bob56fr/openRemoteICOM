@@ -191,5 +191,10 @@
   "lan.assistance.source": "Código fuente (GitHub)",
   "lan.assistance.emission": "Enlaces no disponibles durante la transmisión.",
   "lan.assistance.mentions": "openRemoteTRXLan {version} · © 2026 RF-DIY.COM. Software libre bajo licencia GNU AGPL v3 o posterior, sin ninguna garantía.",
-  "lan.assistance.impossible": "Ningún navegador para abrir este enlace."
+  "lan.assistance.impossible": "Ningún navegador para abrir este enlace.",
+  "lan.japon.titre": "A los radioaficionados japoneses",
+  "lan.japon.texte": "Con nuestra gratitud al país de Icom y Yaesu, aquí está la versión japonesa. Hemos hecho lo posible con la traducción, pero algunas frases pueden sonar poco naturales. Tus consejos son bienvenidos. ¡73!",
+  "lan.japon.avis": "Dar mi opinión (GitHub)",
+  "lan.japon.compris": "Entendido",
+  "lan.japon.anglais": "We did our best with this translation — your advice is welcome."
 }

@@ -51,7 +51,10 @@ import com.rfdiy.openremotetrxlan.logic.LinkStatus
  */
 private fun compactTypography(factor: Float = 0.85f): Typography {
     val t = Typography()
-    fun TextStyle.small() = copy(fontSize = fontSize * factor, lineHeight = lineHeight * factor)
+    // Japonais : glyphes japonais des kanji (sinon Android peut prendre la forme chinoise si le téléphone n'est pas
+    // réglé en japonais)
+    val locales = if (com.rfdiy.openremotetrxlan.logic.Tr.lang == "ja") androidx.compose.ui.text.intl.LocaleList("ja-JP") else null
+    fun TextStyle.small() = copy(fontSize = fontSize * factor, lineHeight = lineHeight * factor, localeList = locales)
     return Typography(
         displayLarge = t.displayLarge.small(), displayMedium = t.displayMedium.small(), displaySmall = t.displaySmall.small(),
         headlineLarge = t.headlineLarge.small(), headlineMedium = t.headlineMedium.small(), headlineSmall = t.headlineSmall.small(),
@@ -90,6 +93,7 @@ class MainActivity : ComponentActivity() {
                         App(store, Modifier.padding(padding))
                     }
                     Splash()
+                    AvisTraductionDialog()
                 }
             }
         }

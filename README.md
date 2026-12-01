@@ -14,7 +14,8 @@ or from anywhere through your own VPN (for example WireGuard on your internet bo
 - Tested on the **IC-7300MK2**. Other Icom network radios (IC-705, IC-9700, IC-7610, IC-905…) use the same protocol
   and are planned, not yet tested.
 - Not yet on Google Play: build it from source (see below).
-- Languages: English, French, German, Spanish, Brazilian Portuguese. Japanese is in progress.
+- Languages: English, French, German, Spanish, Brazilian Portuguese, Japanese (not yet reviewed by native speakers:
+  advice welcome in [this discussion](https://github.com/Bob56fr/openRemoteTRXLan/discussions/1)).
 
 ## Transmit safety
 

@@ -6,6 +6,9 @@ import java.time.ZoneOffset
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 
 /** Formats de la langue CHOISIE (cahier de la traduction § 3.5, lot T7) : séparateur décimal, dates, fréquences. */
 class LocaleFormatTest {
@@ -85,5 +88,30 @@ class LocaleFormatTest {
         // Téléphone en portugais (Brésil ou Portugal) : portugais du Brésil
         assertEquals("pt", Tr.chooseLang(null, listOf("pt-BR")))
         assertEquals("pt", Tr.chooseLang(null, listOf("pt-PT", "en-GB")))
+    }
+
+    @Test
+    fun `japonais - point decimal, dates annee d'abord, pas de pluriel`() {
+        assertEquals("3.46", inLang("ja") { Format.decimal(3.456, 2) })
+        assertEquals("2026/11/20 14:03:05", inLang("ja") { Format.dateTime(nov20, ZoneOffset.UTC) })
+        assertEquals("11/20 14:03:05", inLang("ja") { Format.dayTime(nov20, ZoneOffset.UTC) })
+        assertEquals(Locale.JAPAN, inLang("ja") { Tr.locale })
+        for (n in listOf(0, 1, 2)) {
+            assertEquals(inLang("ja") { Tr.t("clusterstatus.rate_10min_other", "n" to n) }, inLang("ja") { Tr.plural("clusterstatus.rate_10min", n) })
+        }
+        assertEquals("ja", Tr.chooseLang(null, listOf("ja-JP")))
+        for (lang in Tr.LANGS) inLang(lang) { assertEquals("14 074 000 Hz", Format.frequency(14_074_000)) }
+    }
+
+    @Test
+    fun `fenetre de la traduction japonaise - premiere fois, textes changes, jamais en emission`() {
+        val sig = Tr.signature("ja")
+        assertTrue(AvisTraduction.aMontrer("ja", null, emission = false))           // première utilisation
+        assertTrue(AvisTraduction.aMontrer("ja", "ancienne", emission = false))     // textes japonais changés
+        assertFalse(AvisTraduction.aMontrer("ja", sig, emission = false))           // déjà vue pour ces textes
+        assertFalse(AvisTraduction.aMontrer("ja", null, emission = true))           // jamais pendant une émission
+        for (lang in Tr.LANGS - "ja") assertFalse(AvisTraduction.aMontrer(lang, null, emission = false))
+        assertEquals(sig, Tr.signature("ja"))
+        assertNotEquals(sig, Tr.signature("fr"))
     }
 }
