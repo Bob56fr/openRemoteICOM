@@ -3,7 +3,6 @@
 package com.rfdiy.openremotetrxlan.logic
 
 import com.rfdiy.openremotetrxlan.protocol.Memory
-import com.rfdiy.openremotetrxlan.protocol.ServerMessages
 import com.rfdiy.openremotetrxlan.protocol.State
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -19,7 +18,7 @@ class CarTest {
 
     private fun rig(ptt: PttView?, armed: Boolean, hz: Long = 7_100_000) = RigState(
         status = LinkStatus.CONNECTED, ptt = ptt, armed = armed, memories = memories,
-        state = ServerMessages.decode(
+        state = StationJson.decode(
             """{"type":"state","ptt":{"state":"RX"},"rig":{"connected":true,"frequency_hz":$hz,"mode":"LSB","strength_db":-12}}"""
         ) as State,
     )
@@ -45,52 +44,6 @@ class CarTest {
             "Maison", false, true)
         assertEquals("S7  M: 40 mètres", fav.subtitle)              // favori : son nom, pas son rang
         assertEquals(listOf(CarAction.ARM, CarAction.STOP), ids(s))   // cadenas à la place du micro
-    }
-
-    @Test
-    fun `liaison faible - en tete du sous-titre seulement quand la liaison est rouge`() {
-        val weak = NetUi.view((ServerMessages.decode("""{"type":"state","net":{"level":"red","outage":true}}""") as State).net)
-        val s = Car.screen(rig(ptt(false, false), armed = false).copy(net = weak), "Maison", muted = false, micAllowed = true)
-        assertEquals("Liaison faible  S7  VFO", s.subtitle)
-        val orange = NetUi.view((ServerMessages.decode("""{"type":"state","net":{"level":"orange"}}""") as State).net)
-        assertEquals("S7  VFO", Car.screen(rig(ptt(false, false), armed = false).copy(net = orange), "Maison", false, true).subtitle)
-    }
-
-    @Test
-    fun `selcall - ouvert ou envoi en tete, veille en fin, desactive absent, jamais delta ni SB`() {
-        val base = rig(ptt(false, false), armed = false)
-        fun sel(state: String, sending: String = "") =
-            SelcallStatus(state, "4721", emptyList(), "attenuate", 20, SelcallCall("4721", -42.0, 14.0, 0.0), sending = sending)
-        fun sub(s: SelcallStatus?) = Car.screen(base, "Maison", muted = false, micAllowed = true, selcall = s).subtitle
-        assertEquals("S7  VFO", sub(null))
-        assertEquals("S7  VFO", sub(sel(SelcallStatus.DISABLED)))
-        assertEquals("S7  VFO  SEL 4721", sub(sel(SelcallStatus.STANDBY)))
-        assertEquals("SEL OUVERT  S7  VFO", sub(sel(SelcallStatus.OPEN)))
-        assertEquals("SEL 2/3  S7  VFO", sub(sel(SelcallStatus.STANDBY, "2/3")))
-        assertEquals("SEL ENVOI  S7  VFO", sub(sel(SelcallStatus.STANDBY, "réglage -20 dBFS : ALC 5 %")))
-        val weak = NetUi.view((ServerMessages.decode("""{"type":"state","net":{"level":"red","outage":true}}""") as State).net)
-        assertEquals("Liaison faible  SEL OUVERT  S7  VFO",
-            Car.screen(base.copy(net = weak), "Maison", false, true, selcall = sel(SelcallStatus.OPEN)).subtitle)
-        assertFalse(sub(sel(SelcallStatus.OPEN)).contains("42") || sub(sel(SelcallStatus.OPEN)).contains("14"))
-        // trop long : la veille (en fin) est coupée la première, jamais la tête
-        val long = Car.settings(null, null, eq = true, listOf("S9+20", "M: 40 mètres et +"), listOf("SEL 4721"))
-        assertTrue(long.length <= Car.SETTINGS_MAX && long.startsWith("S9+20"))
-    }
-
-    @Test
-    fun `freedv - etat seul en tete du sous-titre, aucun bouton`() {
-        val base = rig(ptt(false, false), armed = false)
-        fun fdv(json: String) = FreeDvs.view(
-            (ServerMessages.decode("""{"type":"state","freedv":$json}""") as State).freedv, 0.0)
-        fun screen(json: String) = Car.screen(base.copy(freedv = fdv(json)), "Maison", muted = false, micAllowed = true)
-        assertEquals("S7  VFO", screen("""{"on":false}""").subtitle)
-        assertEquals("FDV  S7  VFO", screen("""{"on":true,"engine":"ecoute","confirmed":true,"snr_db":6}""").subtitle)
-        assertEquals("FDV …  S7  VFO", screen("""{"on":true,"engine":"ecoute","confirmed":false}""").subtitle)
-        assertEquals("FDV PANNE  S7  VFO", screen("""{"on":false,"fault":"radae_rx gelé"}""").subtitle)
-        assertEquals(ids(Car.screen(base, "Maison", false, true)), ids(screen("""{"on":true,"engine":"ecoute","confirmed":true}""")))
-        val weak = NetUi.view((ServerMessages.decode("""{"type":"state","net":{"level":"red","outage":true}}""") as State).net)
-        assertEquals("Liaison faible  FDV  S7  VFO", Car.screen(base.copy(net = weak,
-            freedv = fdv("""{"on":true,"engine":"ecoute","confirmed":true}""")), "Maison", false, true).subtitle)
     }
 
     private fun lock(s: CarScreen) = s.buttons.single { it.icon.name.startsWith("LOCK") }

@@ -69,9 +69,6 @@ class RigSessionTest {
         assertNotNull(rig.strengthDb)
         assertTrue("NB" in rig.functions && "NR" in rig.functions)
         assertEquals(1.0, rig.levels["RFPOWER"])
-        assertFalse(e.listener)
-        // Fonctions de la station : absentes, donc cachées
-        assertNull(e.selcall); assertNull(e.presence); assertNull(e.friends); assertNull(e.diffusion)
     }
 
     @Test

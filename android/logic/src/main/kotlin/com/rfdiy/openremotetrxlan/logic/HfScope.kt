@@ -125,21 +125,6 @@ object HfScope {
     fun windowT(value: Double, win: ColorWindow, gainDb: Int): Float =
         ((value + gainDb * LEVELS_PER_DB - win.bottom) / win.span).coerceIn(0.0, 1.0).toFloat()
 
-    /** `width` valeurs interpolées entre les points du poste (on lisse, on n'invente pas de signal). */
-    fun interpolateRow(frame: SpectrumFrame, width: Int, out: FloatArray? = null): FloatArray {
-        val result = if (out != null && out.size == width) out else FloatArray(width)
-        val n = frame.size
-        if (n == 1) { result.fill(frame.level(0).toFloat()); return result }
-        val scale = if (width > 1) (n - 1).toDouble() / (width - 1) else 0.0
-        for (x in 0 until width) {
-            val pos = x * scale
-            val i = minOf(n - 2, floor(pos).toInt())
-            val k = pos - i
-            result[x] = (frame.level(i) * (1 - k) + frame.level(i + 1) * k).toFloat()
-        }
-        return result
-    }
-
     private fun tickStep(spanHz: Double, maxTicks: Int): Double = TICK_STEPS.firstOrNull { spanHz / it <= maxTicks } ?: TICK_STEPS.last()
 
     fun mhzLabel(hz: Long, stepHz: Double): String {

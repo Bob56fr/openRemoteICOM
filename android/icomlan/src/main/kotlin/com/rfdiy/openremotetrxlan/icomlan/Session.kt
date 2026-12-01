@@ -29,7 +29,6 @@ class Capacites(
 
     companion object {
         const val DEBUT_BLOC = 0x42
-        const val TAILLE_BLOC = 0x66
 
         fun lire(d: ByteArray): Capacites {
             val b = DEBUT_BLOC

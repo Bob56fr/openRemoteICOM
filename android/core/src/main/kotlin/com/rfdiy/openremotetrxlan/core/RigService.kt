@@ -793,7 +793,7 @@ class RigService : Service() {
                 ptt.transmitting -> Tr.t("rigservice.other_client", "label" to ptt.label)
                 else -> ptt.label
             }
-            LinkStatus.RECONNECTING -> state.reconnect?.let { Tr.t("rigservice.reconnecting_time", "seconds" to it.remainingS) } ?: Tr.t("rigservice.reconnecting")
+            LinkStatus.RECONNECTING -> Tr.t("rigservice.reconnecting")
             LinkStatus.CONNECTING -> Tr.t("rigservice.connecting")
             LinkStatus.DISCONNECTED -> Tr.t("rigservice.disconnected")
         }

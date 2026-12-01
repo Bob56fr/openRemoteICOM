@@ -4,7 +4,6 @@ package com.rfdiy.openremotetrxlan.logic
 
 import com.rfdiy.openremotetrxlan.protocol.Hello
 import com.rfdiy.openremotetrxlan.protocol.Memory
-import com.rfdiy.openremotetrxlan.protocol.ServerMessages
 import com.rfdiy.openremotetrxlan.protocol.State
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -60,11 +59,10 @@ class FavoritesTest {
 
     @Test
     fun `boutons Suivant Precedent - seulement avec des favoris`() {
-        val state = ServerMessages.decode("""{"type":"state","ptt":{"state":"RX"},"rig":{"connected":true,"frequency_hz":7100000,"mode":"LSB"}}""") as State
+        val state = StationJson.decode("""{"type":"state","ptt":{"state":"RX"},"rig":{"connected":true,"frequency_hz":7100000,"mode":"LSB"}}""") as State
         val withFav = RigState(status = LinkStatus.CONNECTED, state = state, memories = all)
         assertTrue(Car.screen(withFav, "M", false, true).canSkip)
         assertFalse(Car.screen(withFav.copy(memories = listOf(plain)), "M", false, true).canSkip)
-        assertFalse(Car.screen(withFav.copy(listener = true), "M", false, true).canSkip)
         assertEquals("7.100.00 LSB", Car.screen(withFav, "M", false, true, preview = null).title)
         assertEquals("M: Réseau 40", Car.screen(withFav, "M", false, true).subtitle)
         val chosen = Car.screen(withFav, "M", false, true, preview = b)    // choisi au volant, pas encore envoyé
@@ -77,7 +75,7 @@ class FavoritesTest {
 
     @Test
     fun `micro et STOP en tete (gauche), memoires ensuite (droite), cadenas apres`() {
-        val tx = ServerMessages.decode("""{"type":"state","ptt":{"state":"RX"},"rig":{"connected":true,"frequency_hz":7100000,"mode":"LSB"}}""") as State
+        val tx = StationJson.decode("""{"type":"state","ptt":{"state":"RX"},"rig":{"connected":true,"frequency_hz":7100000,"mode":"LSB"}}""") as State
         val armed = RigState(status = LinkStatus.CONNECTED, state = tx, memories = all, armed = true)
         val ids = Car.screen(armed, "M", false, true).buttons.map { it.action }
         assertEquals(listOf(CarAction.PTT, CarAction.STOP, CarAction.MEM_PREV, CarAction.MEM_NEXT, CarAction.DISARM), ids)
@@ -86,11 +84,11 @@ class FavoritesTest {
         assertFalse(CarAction.MEM_NEXT in none)                             // aucun favori : pas de bouton mémoire
     }
 
-    private fun state(levels: String, functions: String) = ServerMessages.decode(
+    private fun state(levels: String, functions: String) = StationJson.decode(
         """{"type":"state","ptt":{"state":"RX"},"rig":{"connected":true,"frequency_hz":14195000,"mode":"USB","levels":{$levels},"functions":{$functions}}}""",
     ) as State
 
-    private fun hello(maxW: Int, preamps: String = "[10,20]") = ServerMessages.decode(
+    private fun hello(maxW: Int, preamps: String = "[10,20]") = StationJson.decode(
         """{"type":"hello","protocol":1,"client_id":"x","version":"0","max_power_w":$maxW,"capabilities":{"preamps":$preamps}}""",
     ) as Hello
 

@@ -96,11 +96,11 @@ object Car {
 
     /**
      * `eq` : égaliseur de la voix émise en service (F3) ; `preview` : favori choisi au volant, pas encore envoyé (F1,
-     * regroupement des appuis) ; `selcall` : état SELCALL de la station (lot 6 : affichage seul, jamais de commande).
+     * regroupement des appuis).
      */
     fun screen(
         rig: RigState, station: String?, muted: Boolean, micAllowed: Boolean, notice: String = "",
-        eq: Boolean = false, preview: Memory? = null, selcall: SelcallStatus? = null,
+        eq: Boolean = false, preview: Memory? = null,
     ): CarScreen {
         val name = station ?: "openRemoteTRX" // i18n-ok
         val ptt = rig.ptt
@@ -111,7 +111,7 @@ object Car {
             )
             LinkStatus.CONNECTING -> return CarScreen(Tr.t("car.connecting"), name, false, connecting = true, connected = false, buttons = listOf(LOCK_UNKNOWN))
             LinkStatus.RECONNECTING -> return CarScreen(
-                rig.reconnect?.let { Tr.t("car.reconnecting_in", "s" to it.remainingS) } ?: Tr.t("car.reconnecting"),
+                Tr.t("car.reconnecting"),
                 Tr.t("car.reconnecting_sub", "name" to name),
                 playing = false, connecting = true, connected = false, buttons = listOf(LOCK_UNKNOWN),
             )
@@ -127,8 +127,6 @@ object Car {
         val freq = listOfNotNull(carFrequency(preview?.hz ?: r?.frequencyHz), (preview?.mode ?: r?.mode)?.let { Radio.modeLabel(it) })
             .joinToString(" ")
         val title = when {
-            // Poste éteint ou qui s'allume (fonction « power ») : état seul en titre, aucun bouton d'allumage (décision v4)
-            rig.powerCarTitle != null && !mine -> rig.powerCarTitle
             mine -> ptt?.totSeconds?.let { Tr.t("car.title_tx_tot", "freq" to freq, "tot" to Format.duration(it)) }
                 ?: Tr.t("car.title_tx", "freq" to freq)
             ptt?.transmitting == true -> Tr.t("car.title_other_tx", "freq" to freq, "label" to ptt.label)
@@ -140,13 +138,11 @@ object Car {
             if (!micAllowed) add(Tr.t("car.rx_only"))
             else if (!rig.armed && !mine) add(Tr.t("car.tx_not_allowed"))
             if (muted) add(Tr.t("car.muted"))
-            if (selcall?.open == true) add(Tr.t("car.selcall_open"))
-            rig.freedv?.takeIf { it.on || it.level == FreeDvLevel.BAD }?.let { add(it.text) }
             add(name)
         }
         val buttons = buildList {
             val other = ptt?.transmitting == true && !mine
-            if (micAllowed && rig.protocolOk) {
+            if (micAllowed) {
                 when {
                     mine -> add(CarButton(CarAction.PTT, Tr.t("car.button_end_tx")))
                     rig.armed && !other -> add(CarButton(CarAction.PTT, Tr.t("car.button_tx")))
@@ -155,25 +151,20 @@ object Car {
             add(CarButton(CarAction.STOP, "STOP")) // i18n-ok
             // Cadenas = état actuel (pictogramme et libellé) ; un appui le bascule, l'icône suit l'état relu (jamais supposé).
             when {
-                !micAllowed || !rig.protocolOk -> add(CarButton(CarAction.LOCK_INFO, Tr.t("car.lock_rx_only"), CarIcon.LOCK_CLOSED))
+                !micAllowed -> add(CarButton(CarAction.LOCK_INFO, Tr.t("car.lock_rx_only"), CarIcon.LOCK_CLOSED))
                 mine -> add(CarButton(CarAction.LOCK_INFO, Tr.t("car.lock_in_tx"), CarIcon.LOCK_TX))
                 rig.armed -> add(CarButton(CarAction.DISARM, Tr.t("car.lock_tx_allowed"), CarIcon.LOCK_OPEN))
                 else -> add(CarButton(CarAction.ARM, Tr.t("car.lock_tx_locked"), CarIcon.LOCK_CLOSED))
             }
             if (ptt?.canReleaseLocal == true) add(CarButton(CarAction.RELEASE_LOCAL, Tr.t("car.release_local")))
         }
-        val canSkip = !rig.listener && favorites.isNotEmpty()
+        val canSkip = favorites.isNotEmpty()
         // Sous-titre (la voiture n'affiche pas la ligne secondaire) : niveau, puis « M: <nom du favori> » ou « VFO », puis
         // les réglages (exemples de l'utilisateur : « S3  M: 430  NB NR  Preamp 100w », « S4  VFO  NB NR  100w »).
         val place = memory?.let { "M: ${it.name.take(NAME_MAX)}" } ?: "VFO" // i18n-ok
         val signal = if (mine) null else r?.strengthDb?.let { Format.sMeter(it) }
-        // Sonde réseau : liaison rouge = « Liaison faible » en TÊTE du sous-titre (cahier § 9.3), sans bip ni voix
-        val weak = if (rig.net?.weak == true) WEAK_LINK else null
-        val (selHead, selTail) = selcallParts(selcall)
-        // FreeDV (lot F1, cahier § 8) : état seul en tête (« FDV », « FDV … », « FDV PANNE »), aucun bouton
-        val fdv = FreeDvs.carPart(rig.freedv)
         return CarScreen(title.ifEmpty { name },
-            settings(rig.hello, rig.state, eq, listOfNotNull(weak, fdv, selHead, signal, place), listOfNotNull(selTail)),
+            settings(rig.hello, rig.state, eq, listOfNotNull(signal, place), emptyList()),
             playing = !muted, connecting = false,
             connected = true, buttons = arrange(buttons, canSkip), error = notice, secondary = parts.joinToString(" · "),
             canSkip = canSkip)
@@ -197,25 +188,8 @@ object Car {
     private fun order(ptt: List<CarButton>, stop: List<CarButton>, mem: List<CarButton>, rest: List<CarButton>) =
         ptt + stop + mem + rest
 
-    private val SENDING_STEP = Regex("""^\d+/\d+$""")
-
-    /**
-     * SELCALL dans le sous-titre (cahier § 10.2, lot 6 ; choix de l'utilisateur du 2026-11-09 : selon l'importance).
-     * Retourne (tête, fin) : envoi en cours « SEL 2/3 » (réglage : « SEL ENVOI ») ou « SEL OUVERT » en TÊTE ; veille
-     * « SEL 4721 » en FIN (coupé en premier si le sous-titre est trop long) ; désactivé : rien. Jamais de Δ ni de S/B.
-     */
-    fun selcallParts(s: SelcallStatus?): Pair<String?, String?> = when {
-        s == null -> null to null
-        s.sending.isNotEmpty() -> (if (SENDING_STEP.matches(s.sending)) "SEL ${s.sending}" else Tr.t("car.sel_sending")) to null // i18n-ok
-        s.open -> Tr.t("car.sel_open") to null
-        s.state == SelcallStatus.STANDBY && s.code.isNotEmpty() -> null to "SEL ${s.code}" // i18n-ok
-        else -> null to null
-    }
-
     /** Longueur maximale du sous-titre (F3) et du nom de mémoire qu'il montre. */
     const val SETTINGS_MAX = 40
-    /** Sonde réseau : liaison rouge (coupure en cours ou seuils d'alerte), en Android Auto et en mode conduite. */
-    val WEAK_LINK: String get() = Tr.t("car.weak_link")
     const val NAME_MAX = 12
 
     /**

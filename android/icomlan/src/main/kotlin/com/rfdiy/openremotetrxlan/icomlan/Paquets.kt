@@ -43,12 +43,7 @@ object Nature {
 
 /** Codecs du son (§ 8.1). Les postes Icom n'ont ni Opus ni ADPCM. */
 object Codec {
-    const val ULAW_MONO = 0x01
-    const val PCM8_MONO = 0x02
     const val PCM16_MONO = 0x04
-    const val PCM8_STEREO = 0x08
-    const val PCM16_STEREO = 0x10
-    const val ULAW_STEREO = 0x20
 }
 
 /** En-tête commun de 16 octets (§ 3), le reste du paquet à zéro. */

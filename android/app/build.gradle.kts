@@ -16,7 +16,7 @@ android {
         minSdk = 29                                     // Android 10 (décision de l'utilisateur)
         targetSdk = 36
         versionCode = 1
-        versionName = "0.8.6"
+        versionName = "0.8.7"
     }
     // Clé d'envoi Google Play : HORS DU DÉPÔT (docs/android-play-store.md). Fichier android/keystore.properties
     // (storeFile, storePassword, keyAlias, keyPassword), ou un autre chemin par -PkeystoreProperties=...
@@ -57,9 +57,6 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling.preview)
-    // Lecture du QR code d'appairage (Apache-2.0, sans services Google)
-    implementation(libs.zxing.embedded)
-    implementation(libs.zxing.core)
     debugImplementation(libs.compose.ui.tooling)
     // Version Google Play seulement (étape 392) : nouvelle version signalée par Google Play (Play Core « In-app updates »)
     "playImplementation"(libs.play.app.update)

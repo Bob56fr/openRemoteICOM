@@ -39,36 +39,6 @@ data class Spot(
 /** Étiquette d'un ou plusieurs spots sur le spectre : position (px), rangée, texte, identifiants, regroupement. */
 data class SpotLabel(val x: Float, val row: Int, val text: String, val ids: List<Long>, val group: Boolean)
 
-/** Carnet des spots reçus (page : SpotBook) ; Kotlin pur. */
-class SpotBook {
-    private val map = LinkedHashMap<Long, Spot>()
-
-    fun clear() = map.clear()
-
-    /** Message `module` du cluster (`data`) : instantané ou changements ; vrai si quelque chose a changé. */
-    fun apply(data: JsonElement, nowMs: Long): Boolean {
-        val obj = data as? JsonObject ?: return false
-        if (obj.text("kind") != "spots") return false
-        val spots = obj["spots"] as? JsonArray ?: return false
-        when (obj.text("op")) {
-            "snapshot" -> map.clear()
-            "delta" -> Unit
-            else -> return false
-        }
-        for (raw in spots.take(500)) Spots.clean(raw, nowMs)?.let { map[it.id] = it }
-        (obj["removed"] as? JsonArray)?.forEach { id -> (id as? JsonPrimitive)?.longOrNull?.let { map.remove(it) } }
-        return true
-    }
-
-    fun all(): List<Spot> = map.values.toList()
-
-    fun get(id: Long): Spot? = map[id]
-
-    fun visible(lowHz: Long, highHz: Long): List<Spot> = map.values.filter { it.hz in lowHz..highHz }.sortedBy { it.hz }
-
-    private fun JsonObject.text(key: String) = (this[key] as? JsonPrimitive)?.contentOrNull
-}
-
 object Spots {
     const val FRESH_S = 120
     private const val FADE_TO = 0.35
@@ -105,20 +75,8 @@ object Spots {
     /** Heure d'arrivée du spot (ms, horloge murale) : sa réception moins l'âge qu'il avait alors. */
     fun arrivalMs(spot: Spot): Long = spot.receivedMs - (spot.age0 * 1000).roundToLong()
 
-    /** Message « recent » du cluster (station 0.56.0+) : derniers spots toutes bandes, le plus récent en tête ; null si autre message. */
-    fun recentOf(data: JsonElement, nowMs: Long): List<Spot>? {
-        val obj = data as? JsonObject ?: return null
-        if ((obj["kind"] as? JsonPrimitive)?.contentOrNull != "recent") return null
-        val spots = obj["spots"] as? JsonArray ?: return emptyList()
-        return recent(spots.take(60).mapNotNull { clean(it, nowMs) })
-    }
-
     /** « Tout afficher » de la rubrique Cluster DX : les `n` derniers spots, le plus récent en tête. */
     fun recent(spots: List<Spot>, n: Int = 30): List<Spot> = spots.sortedByDescending { arrivalMs(it) }.take(n)
-
-    /** Source d'un spot : type (DX, RBN, CB…) et indicatif de celui qui l'a signalé. */
-    fun sourceLabel(spot: Spot): String =
-        if (spot.de.isNotEmpty()) Tr.t("spots.source_by", "kind" to kindLabel(spot.kind), "de" to spot.de) else kindLabel(spot.kind)
 
     fun ageSeconds(spot: Spot, nowMs: Long): Double = spot.age0 + max(0.0, (nowMs - spot.receivedMs) / 1000.0)
 
@@ -156,10 +114,6 @@ object Spots {
         "off" -> Tr.t("spots.health_off")
         else -> ""
     }
-
-    /** Fréquence et mode du QSY ; `adapt` = mode utilisable par ce poste (Radio.adaptMode) ou null. */
-    fun qsyTarget(spot: Spot, adapt: (String) -> String?): Pair<Long, String?> =
-        spot.hz to spot.qsyMode.takeIf { it.isNotEmpty() }?.let(adapt)
 
     /** Texte des étiquettes (bouton PAYS, étape 410) : indicatif, pays, ou les deux. */
     const val LABEL_CALL = 0

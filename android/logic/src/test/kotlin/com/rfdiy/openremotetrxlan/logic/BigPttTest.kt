@@ -15,9 +15,9 @@ class BigPttTest {
         assertTrue(BigPtt.visible(requested = true, connected = true, driving = false))
         assertFalse(BigPtt.visible(requested = true, connected = true, driving = true))
         assertFalse(BigPtt.visible(requested = true, connected = false, driving = false))
-        assertFalse(BigPtt.canShow(connected = true, protocolOk = true, micAllowed = false, driving = false))
-        assertFalse(BigPtt.canShow(connected = true, protocolOk = true, micAllowed = true, driving = true))
-        assertTrue(BigPtt.canShow(connected = true, protocolOk = true, micAllowed = true, driving = false))
+        assertFalse(BigPtt.canShow(connected = true, micAllowed = false, driving = false))
+        assertFalse(BigPtt.canShow(connected = true, micAllowed = true, driving = true))
+        assertTrue(BigPtt.canShow(connected = true, micAllowed = true, driving = false))
     }
 
     @Test

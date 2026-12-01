@@ -88,10 +88,6 @@ object ClusterStatus {
     }
 }
 
-/** Rubrique « Cluster DX » à l'instant `nowMs` (horloge murale), ou null si le module n'a rien dit. */
-fun RigState.clusterView(nowMs: Long): ClusterView? =
-    clusterStatus?.let { ClusterStatus.view(it, (nowMs - clusterStatusAtMs) / 1000.0) }
-
 /** Pastilles des boutons de bande ; aucune si l'état du cluster est trop ancien (page : idem). */
 fun RigState.bandDots(nowMs: Long): Map<String, BandDot> {
     val data = clusterStatus ?: return emptyMap()

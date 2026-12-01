@@ -18,8 +18,6 @@ class EtalonnageSquelch {
     /** Ce que l'afficheur du poste doit montrer à cette étape : « 1 » … « 9 », « 9+10 ». */
     val cible: String get() = if (etape >= 9) "9+10" else "${etape + 1}"   // i18n-ok
 
-    val captures: List<Double> get() = points.toList()
-
     /** Le point proposé serait-il accepté ? (strictement au-dessus du précédent, au-dessus de 0). */
     fun acceptable(sql: Double?): Boolean =
         sql != null && !termine && sql > 0 && sql <= 1 && sql > (points.lastOrNull() ?: 0.0)
@@ -34,8 +32,6 @@ class EtalonnageSquelch {
     fun annulerDernier() {
         points.removeLastOrNull()
     }
-
-    fun recommencer() = points.clear()
 
     /** Table finale validée, ou null tant que l'assistant n'est pas terminé. */
     fun resultat(): List<Double>? = if (termine) Radio.squelchCal(points) else null

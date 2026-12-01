@@ -9,9 +9,6 @@ class TrameCiv(val destination: Int, val source: Int, val corps: ByteArray) {
     /** Par le réseau, le poste renvoie l'écho de chaque commande (§ 9.1) : à ignorer. */
     fun estEcho(controleur: Int = Civ.CONTROLEUR) = source == controleur
 
-    val estOk get() = corps.size == 1 && commande == Civ.OK
-    val estRefus get() = corps.size == 1 && commande == Civ.NG
-
     /** Vrai si le corps commence par [prefixe] (commande et sous-commandes). */
     fun commencePar(vararg prefixe: Int): Boolean =
         corps.size >= prefixe.size && prefixe.indices.all { (corps[it].toInt() and 0xFF) == prefixe[it] }
@@ -92,7 +89,6 @@ object Civ {
     }
 }
 
-
 /** Commandes CI-V utilisées en L1 (lecture), IC-7300MK2 (§ 7.3). Les écritures permises viendront en L2 (liste fermée). */
 object CommandesCiv {
     val FREQUENCE = intArrayOf(0x03)
@@ -100,7 +96,6 @@ object CommandesCiv {
     val ETAT_EMISSION = intArrayOf(0x1C, 0x00)
     val MODE_DATA = intArrayOf(0x1A, 0x06)
     val DATA_OFF_MOD = intArrayOf(0x1A, 0x05, 0x00, 0x84)
-    val DATA_MOD = intArrayOf(0x1A, 0x05, 0x00, 0x85)
     val NIVEAU_LAN = intArrayOf(0x1A, 0x05, 0x00, 0x83)
     val TOT = intArrayOf(0x1A, 0x05, 0x00, 0x32)
     val VOX = intArrayOf(0x16, 0x46)

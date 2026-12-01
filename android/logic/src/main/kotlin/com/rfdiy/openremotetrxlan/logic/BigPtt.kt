@@ -16,8 +16,8 @@ object BigPtt {
     fun visible(requested: Boolean, connected: Boolean, driving: Boolean): Boolean = requested && connected && !driving
 
     /** L'appui long sur le PTT habituel peut-il le faire apparaître ? (micro refusé = réception seule : non) */
-    fun canShow(connected: Boolean, protocolOk: Boolean, micAllowed: Boolean, driving: Boolean): Boolean =
-        connected && protocolOk && micAllowed && !driving
+    fun canShow(connected: Boolean, micAllowed: Boolean, driving: Boolean): Boolean =
+        connected && micAllowed && !driving
 
     fun look(ptt: PttView?, armed: Boolean, enabled: Boolean): Look = when {
         ptt != null && ptt.mine && ptt.transmitting -> Look.MINE_TX

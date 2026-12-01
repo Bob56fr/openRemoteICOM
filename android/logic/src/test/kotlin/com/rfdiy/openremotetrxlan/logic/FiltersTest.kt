@@ -4,7 +4,6 @@ package com.rfdiy.openremotetrxlan.logic
 
 import com.rfdiy.openremotetrxlan.protocol.Command
 import com.rfdiy.openremotetrxlan.protocol.Hello
-import com.rfdiy.openremotetrxlan.protocol.ServerMessages
 import com.rfdiy.openremotetrxlan.protocol.State
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -17,17 +16,17 @@ import kotlinx.serialization.json.JsonPrimitive
 /** Largeur des filtres (étape 395), comme client.js : paliers du FTDX10, appui bref 1.8 à 4.0 k, trois curseurs Icom. */
 class FiltersTest {
     private val ssb = "[300,400,600,850,1100,1200,1500,1650,1800,1950,2100,2250,2400,2450,2500,2600,2700,2800,2900,3000,3200,3500,4000]"
-    private val yaesu = ServerMessages.decode(
+    private val yaesu = StationJson.decode(
         """{"type":"hello","protocol":1,"client_id":"phone","capabilities":{"modes":["USB","CW"],"filters":{"USB":[3000,2400]}},
            "rig_spec":{"model":1042,"filters":{"kind":"steps","steps":{"USB":$ssb,"CW":[50,100,500,1200,2400,4000]},
            "quick":[1800,2400,2800,3000,3500,4000]}}}"""
     ) as Hello
-    private val icom = ServerMessages.decode(
+    private val icom = StationJson.decode(
         """{"type":"hello","protocol":1,"client_id":"phone","spectrum":{"source":"civ_port"},
            "rig_spec":{"model":3094,"filters":{"kind":"presets","presets":3}}}"""
     ) as Hello
 
-    private fun state(mode: String, passband: Int, spectrum: String = "{}", ptt: String = "RX") = ServerMessages.decode(
+    private fun state(mode: String, passband: Int, spectrum: String = "{}", ptt: String = "RX") = StationJson.decode(
         """{"type":"state","ptt":{"state":"$ptt"},"spectrum":$spectrum,
            "rig":{"connected":true,"mode":"$mode","passband_hz":$passband,"levels":{},"functions":{}}}"""
     ) as State

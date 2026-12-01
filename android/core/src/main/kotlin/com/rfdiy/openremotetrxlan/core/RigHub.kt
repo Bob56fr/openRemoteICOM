@@ -30,8 +30,6 @@ data class RigUi(
     val carConnected: Boolean = false,
     /** « Je suis passager » : mode conduite levé jusqu'à la déconnexion de la voiture. */
     val passenger: Boolean = false,
-    /** Radio du téléphone (sonde réseau) : type de réseau, niveau 4G / 5G ; null tant que rien n'est relevé. */
-    val radio: com.rfdiy.openremotetrxlan.logic.RadioSample? = null,
 )
 
 /**
@@ -46,14 +44,6 @@ object RigHub {
     private val _spectrum = MutableStateFlow<SpectrumFrame?>(null)
     val spectrum: StateFlow<SpectrumFrame?> = _spectrum.asStateFlow()
     @Volatile private var lastSeq: Long? = null
-
-    /** Trame reçue (fil de WebRTC) : illisible ou plus ancienne que la dernière = jetée (canal non ordonné). */
-    internal fun offerSpectrum(bytes: ByteArray) {
-        val frame = SpectrumFrame.parse(bytes) ?: return
-        if (!SpectrumFrame.newer(frame.seq, lastSeq)) return
-        lastSeq = frame.seq
-        _spectrum.value = frame
-    }
 
     /** Balayage du spectre du poste (lot L5), déjà décodé ; fil du client. */
     internal fun publishSpectrum(frame: SpectrumFrame) {
@@ -98,24 +88,9 @@ object RigHub {
 
     /** Réglages du téléphone lus par le service (fichier de préférences de l'application). */
     const val PREFS = "ui"
-    const val PREF_DEVICE = "device_id"
-    /** Sonde réseau : repérer les changements de cellule (autorisation de localisation, hors Google Play). */
-    const val PREF_NET_CELLS = "net_cells"
 
-    /** Identifiant d'appareil de la sonde réseau : 128 bits tirés au hasard UNE fois, rien de personnel. */
-    fun deviceId(context: android.content.Context): String {
-        val prefs = context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
-        prefs.getString(PREF_DEVICE, null)?.takeIf { Regex("[0-9a-f]{32}").matches(it) }?.let { return it }
-        val bytes = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }
-        val id = bytes.joinToString("") { "%02x".format(it) }
-        prefs.edit().putString(PREF_DEVICE, id).apply()
-        return id
-    }
     const val PREF_MEDIA_PTT = "media_ptt"
     const val PREF_HEADSET_MIC = "headset_mic"
-    const val PREF_MIC_PROFILE = "mic_profile"
-    const val PREF_MIC_ECHO = "mic_echo"
-    const val PREF_MIC_NOISE = "mic_noise"
     const val PREF_DRIVING = "driving_manual"
     /** Onglet Audio (lot L5 ter) : roger bip (TypeRoger.cle) et gain du son reçu (dB). */
     const val PREF_ROGER = "roger_bip"
@@ -276,14 +251,6 @@ object RigHub {
     /** « Corriger » : réglages du poste mis comme il faut pour émettre, valeurs d'origine gardées (§ 7). */
     fun corrigerReglages() { service?.onRig { session, now -> session.corrigerReglages(now) } }
 
-    /** Export reçu en entier : à partager par l'écran (puis `netExportTaken`). */
-    private val _netExport = MutableStateFlow<Pair<String, ByteArray>?>(null)
-    val netExportReady: StateFlow<Pair<String, ByteArray>?> = _netExport.asStateFlow()
-
-    /** « Signaler un problème » (lot A3) : texte préparé par la session, montré à l'utilisateur, puis envoyé tel quel. */
-    private val _problemText = MutableStateFlow<String?>(null)
-    val problemText: StateFlow<String?> = _problemText.asStateFlow()
-
     fun setFrequency(hz: Long) { service?.onRig { session, now -> session.setFrequency(now, hz) } }
 
     fun setMode(mode: String) { service?.onRig { session, now -> session.setMode(now, mode) } }
@@ -294,10 +261,6 @@ object RigHub {
 
     /** QSY sur un spot du Cluster DX (mode adapté au poste, puis fréquence). */
     fun qsySpot(id: Long) { service?.onRig { session, now -> session.qsySpot(now, id) } }
-
-    private val _monitoringReport = MutableStateFlow<Pair<String, ByteArray>?>(null)
-    /** Rapport de dépannage reçu en entier : à partager par l'écran (puis `monitoringReportTaken`). */
-    val monitoringReportReady: StateFlow<Pair<String, ByteArray>?> = _monitoringReport.asStateFlow()
 
     /** Valeurs Kotlin (texte, nombre, booléen, Map, JsonElement) -> JSON, objets imbriqués compris (profil d'envoi). */
     private fun toJson(value: Any?): kotlinx.serialization.json.JsonElement = when (value) {

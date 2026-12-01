@@ -55,7 +55,6 @@ import com.rfdiy.openremotetrxlan.logic.FreqHistory
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.BoxWithConstraints
-import com.rfdiy.openremotetrxlan.logic.BigPtt
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
@@ -81,22 +80,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rfdiy.openremotetrxlan.core.RigHub
-import com.rfdiy.openremotetrxlan.core.RigUi
 import com.rfdiy.openremotetrxlan.logic.Band
-import com.rfdiy.openremotetrxlan.logic.Controls
-import com.rfdiy.openremotetrxlan.logic.Driving
-import com.rfdiy.openremotetrxlan.logic.DrivingReason
 import com.rfdiy.openremotetrxlan.logic.Format
-import com.rfdiy.openremotetrxlan.logic.HfScope
-import com.rfdiy.openremotetrxlan.logic.Indicators
-import com.rfdiy.openremotetrxlan.logic.bandDots
-import com.rfdiy.openremotetrxlan.logic.clusterView
-import com.rfdiy.openremotetrxlan.logic.LinkStatus
-import com.rfdiy.openremotetrxlan.logic.LogLevel
-import com.rfdiy.openremotetrxlan.logic.Meter
 import com.rfdiy.openremotetrxlan.logic.Radio
 import com.rfdiy.openremotetrxlan.logic.RigSession
-import com.rfdiy.openremotetrxlan.logic.RigState
 import com.rfdiy.openremotetrxlan.logic.Tr
 import com.rfdiy.openremotetrxlan.protocol.Hello
 import java.util.Locale
@@ -108,7 +95,6 @@ import androidx.compose.runtime.MutableState
 private val TX_RED = Page.TX                     // couleurs de la page web (client.css)
 private val WARN = Page.ALERTE
 private val SQL_OPEN = Page.SUCCES
-private val HEALTH = mapOf("green" to Page.SUCCES, "orange" to Page.ALERTE, "red" to Page.TX, "off" to Page.TEXTE_2)
 private val DOT_COLORS = mapOf(1 to Page.TEXTE_2, 2 to Page.ALERTE, 3 to Page.TX)    // pastilles des bandes (page : lvl1..3)
 
 // Fenêtres de l'écran de la station (découpées de RigScreen.kt, étape 148 : déplacement sans changement).

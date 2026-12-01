@@ -51,7 +51,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
-import com.rfdiy.openremotetrxlan.logic.BigPtt
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
@@ -78,23 +77,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rfdiy.openremotetrxlan.core.RigHub
 import com.rfdiy.openremotetrxlan.core.RigUi
-import com.rfdiy.openremotetrxlan.logic.Band
-import com.rfdiy.openremotetrxlan.logic.Controls
-import com.rfdiy.openremotetrxlan.logic.Driving
-import com.rfdiy.openremotetrxlan.logic.DrivingReason
 import com.rfdiy.openremotetrxlan.logic.Format
-import com.rfdiy.openremotetrxlan.logic.HfScope
-import com.rfdiy.openremotetrxlan.logic.Indicators
-import com.rfdiy.openremotetrxlan.logic.bandDots
-import com.rfdiy.openremotetrxlan.logic.clusterView
 import com.rfdiy.openremotetrxlan.logic.LinkStatus
-import com.rfdiy.openremotetrxlan.logic.LogLevel
 import com.rfdiy.openremotetrxlan.logic.Meter
 import com.rfdiy.openremotetrxlan.logic.Radio
-import com.rfdiy.openremotetrxlan.logic.RigSession
 import com.rfdiy.openremotetrxlan.logic.RigState
 import com.rfdiy.openremotetrxlan.logic.Tr
-import com.rfdiy.openremotetrxlan.protocol.Hello
 import java.util.Locale
 import kotlin.math.roundToInt
 import android.content.SharedPreferences
@@ -106,7 +94,6 @@ import androidx.compose.runtime.MutableState
 private val TX_RED = Page.TX                     // couleurs de la page web (client.css)
 private val WARN = Page.ALERTE
 private val SQL_OPEN = Page.SUCCES
-private val HEALTH = mapOf("green" to Page.SUCCES, "orange" to Page.ALERTE, "red" to Page.TX, "off" to Page.TEXTE_2)
 private val DOT_COLORS = mapOf(1 to Page.TEXTE_2, 2 to Page.ALERTE, 3 to Page.TX)    // pastilles des bandes (page : lvl1..3)
 
 /** Anti-rebond du PTT : Android peut livrer un « clic fantôme » juste après un appui (CLAUDE.md, page web). */
@@ -148,7 +135,6 @@ internal fun LandscapeScope(ui: RigUi, canSet: Boolean, onTune: (Long) -> Unit, 
             CompactChip("+1k", onClick = { radio?.frequencyHz?.let { onTune(Radio.nudge(it, 1000, 1)) } }, enabled = canSet && radio?.frequencyHz != null) // i18n-ok
             Text(Format.sMeter(radio?.strengthDb), style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.weight(1f))
-            rig.reconnect?.let { Text(Tr.t("rigwidgets.link_lost"), color = TX_RED, fontWeight = FontWeight.Bold) }
             if (ptt != null) {
                 Text(
                     if (ptt.mine && ptt.transmitting) ptt.totSeconds?.let { Tr.t("rigwidgets.tx_in_progress_time", "time" to Format.duration(it)) } ?: Tr.t("rigwidgets.tx_in_progress") else ptt.label,

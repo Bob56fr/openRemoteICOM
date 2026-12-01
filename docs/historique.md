@@ -345,3 +345,22 @@ Ordre des lots changé (décision de l'utilisateur) : L8 avant L7, Google Play e
 - 2 tests (poste déjà sur LAN → MIC ; choix de la source rendue). 172 tests réussis sur tour radio ; APK construit.
 - Validé par l'utilisateur le 2026-12-01 sur l'IC-7300MK2 : poste sur LAN, connexion puis déconnexion → DATA OFF MOD
   repassé sur MIC. Cas « MIC + ACC d'origine remis » : tests seulement, pas encore essayé sur le poste.
+
+## 0.8.7 du 2026-12-01 : ménage du code hérité d'openRemoteTRX
+
+- Code retiré parce qu'inatteignable depuis les points d'entrée (écran, service, Android Auto, outils d'essai) ou
+  toujours vide sans station : CW, WOL, profils et effets du micro (égaliseur, chorus, réverbération, effet spatial,
+  brouilleur), FreeDV, Breizh Audio Box, sonde réseau, amis, monitoring, visiteurs et compte visiteur, SELCALL,
+  diffusion, allumage et arrêt à distance, rapports de problème, mesure de TOS de la station, santé de la machine,
+  appairage par QR code ; 51 commandes et une partie des messages du protocole de la station ; champs de `RigState`
+  jamais remplis (dont `protocolOk`, toujours vrai, et `reconnect`, toujours vide).
+- Sources principales : 21 643 → 16 514 lignes (`:protocol` 1 112 → 581, `:logic` 10 605 → 6 308). Textes :
+  1 062 → 657 par langue. Bibliothèques ZXing et partage de fichiers (FileProvider) retirés.
+- **Code de sécurité d'émission inchangé** (`RigSession`, `SecuriteEmission`, `PilotePoste`, `ListeFermee`,
+  `ReglagesConnexion`, `Scrutateur`) ; conditions d'émission simplifiées sans changer leur valeur (`protocolOk`
+  toujours vrai, compte visiteur jamais).
+- Tests : ceux des fonctions retirées supprimés (MobileFeatures, liaison faible et FreeDV de la voiture, SELCALL) ;
+  tests de `:protocol` retirés (ils lisaient des exemples de la station absents du dépôt : la tâche échouait) ;
+  données de départ des tests en JSON par `StationJson`. 166 tests réussis sur tour radio ; APK debug et release
+  construits.
+- Gardés exprès : faux poste et réseau simulé (tests de panne), `StoreUpdates` (mises à jour Google Play, lot L7).

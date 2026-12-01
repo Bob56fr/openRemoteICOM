@@ -11,8 +11,6 @@ internal fun ByteArray.le16(i: Int): Int = u8(i) or (u8(i + 1) shl 8)
 
 internal fun ByteArray.be16(i: Int): Int = (u8(i) shl 8) or u8(i + 1)
 
-internal fun ByteArray.le32(i: Int): Int = le16(i) or (le16(i + 2) shl 16)
-
 internal fun ByteArray.be32(i: Int): Int = (be16(i) shl 16) or be16(i + 2)
 
 internal fun ByteArray.ecrireLe16(i: Int, v: Int) {

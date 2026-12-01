@@ -76,24 +76,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rfdiy.openremotetrxlan.core.RigHub
 import com.rfdiy.openremotetrxlan.core.RigUi
-import com.rfdiy.openremotetrxlan.logic.Band
-import com.rfdiy.openremotetrxlan.logic.Controls
 import com.rfdiy.openremotetrxlan.logic.Driving
-import com.rfdiy.openremotetrxlan.logic.DrivingReason
-import com.rfdiy.openremotetrxlan.logic.Format
 import com.rfdiy.openremotetrxlan.logic.HfScope
-import com.rfdiy.openremotetrxlan.logic.Indicators
-import com.rfdiy.openremotetrxlan.logic.bandDots
-import com.rfdiy.openremotetrxlan.logic.clusterView
 import com.rfdiy.openremotetrxlan.logic.LinkStatus
-import com.rfdiy.openremotetrxlan.logic.LogLevel
-import com.rfdiy.openremotetrxlan.logic.Meter
 import com.rfdiy.openremotetrxlan.logic.Radio
-import com.rfdiy.openremotetrxlan.logic.RigSession
-import com.rfdiy.openremotetrxlan.logic.RigState
 import com.rfdiy.openremotetrxlan.logic.ScreenLayout
 import com.rfdiy.openremotetrxlan.logic.ScreenLayouts
-import com.rfdiy.openremotetrxlan.protocol.Hello
 import java.util.Locale
 import kotlin.math.roundToInt
 import android.content.SharedPreferences
@@ -103,7 +91,6 @@ import androidx.compose.runtime.MutableState
 private val TX_RED = Page.TX                     // couleurs de la page web (client.css)
 private val WARN = Page.ALERTE
 private val SQL_OPEN = Page.SUCCES
-private val HEALTH = mapOf("green" to Page.SUCCES, "orange" to Page.ALERTE, "red" to Page.TX, "off" to Page.TEXTE_2)
 private val DOT_COLORS = mapOf(1 to Page.TEXTE_2, 2 to Page.ALERTE, 3 to Page.TX)    // pastilles des bandes (page : lvl1..3)
 
 /**
@@ -118,9 +105,8 @@ fun RigScreen(ui: RigUi, modifier: Modifier, onDisconnect: () -> Unit) {
     val hello = rig.hello
     val connected = rig.status == LinkStatus.CONNECTED
     // Compte VISITEUR : réception seule, toutes les commandes inertes (la session n'envoie rien, la station refuserait)
-    val listener = rig.listener
     // Réglages du poste : seulement en réception (la station les refuse pendant l'émission, comme la page).
-    val canSet = connected && rig.protocolOk && !listener && (rig.state?.ptt?.state ?: "RX") == "RX"
+    val canSet = connected && (rig.state?.ptt?.state ?: "RX") == "RX"
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("ui", Context.MODE_PRIVATE) }
     val keepScreenOnS = remember { mutableStateOf(prefs.getBoolean("keep_screen_on", true)) }
@@ -205,7 +191,7 @@ fun RigScreen(ui: RigUi, modifier: Modifier, onDisconnect: () -> Unit) {
         return
     }
 
-    val pttEnabled = connected && rig.protocolOk && ui.micAllowed && !listener && (mineTx || (ptt?.transmitting != true && rig.armed))
+    val pttEnabled = connected && ui.micAllowed && (mineTx || (ptt?.transmitting != true && rig.armed))
     if (wide) {
         scope.TabletLayout(modifier, driving, pttEnabled, debounce)
         scope.RigDialogsHost()

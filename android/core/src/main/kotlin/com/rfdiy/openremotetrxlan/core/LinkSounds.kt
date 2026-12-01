@@ -29,10 +29,6 @@ class LinkSounds(private val context: Context) {
             listOf(Triple(330, 420, 140), Triple(330, 420, 140), Triple(247, 700, 0)),
             longArrayOf(0, 400, 150, 400, 150, 700),
         ),
-        // SELCALL : appel du groupe reçu, le son de la station revient (même carillon que la page)
-        LinkAlert.SELCALL_CALL to Alert(listOf(Triple(880, 120, 40), Triple(1320, 160, 0)), longArrayOf(0, 100, 60, 160)),
-        // Breizh Audio Box perdu pendant MON émission : la fin part en direct (même bip court que la page)
-        LinkAlert.BREIZH_FALLBACK to Alert(listOf(Triple(660, 120, 60), Triple(440, 200, 0)), longArrayOf(0, 120, 60, 200)),
         LinkAlert.SWR_HIGH to Alert(listOf(Triple(880, 150, 80), Triple(880, 150, 80), Triple(880, 150, 0)),
                                     longArrayOf(0, 150, 80, 150, 80, 150)),
     )
@@ -59,12 +55,6 @@ class LinkSounds(private val context: Context) {
 
     fun refused(volume: Float = 0.5f) {
         play(refusedAlert, volume)
-    }
-
-    /** « Écouter » un bip de fin de la station : segments (Hz, ms), 0 Hz = silence ; ici seulement, jamais émis. */
-    fun playSequence(segments: List<Pair<Int, Int>>, volume: Float = 0.5f) {
-        if (segments.isEmpty()) return
-        runCatching { playPcm(render(Alert(segments.map { (hz, ms) -> Triple(hz, ms, 0) }, longArrayOf())), volume) }
     }
 
     private fun play(alert: Alert, volume: Float) {

@@ -80,24 +80,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rfdiy.openremotetrxlan.core.RigHub
-import com.rfdiy.openremotetrxlan.core.RigUi
-import com.rfdiy.openremotetrxlan.logic.Band
-import com.rfdiy.openremotetrxlan.logic.Controls
-import com.rfdiy.openremotetrxlan.logic.Driving
 import com.rfdiy.openremotetrxlan.logic.DrivingReason
-import com.rfdiy.openremotetrxlan.logic.Format
 import com.rfdiy.openremotetrxlan.logic.HfScope
-import com.rfdiy.openremotetrxlan.logic.Indicators
-import com.rfdiy.openremotetrxlan.logic.bandDots
-import com.rfdiy.openremotetrxlan.logic.clusterView
 import com.rfdiy.openremotetrxlan.logic.LinkStatus
-import com.rfdiy.openremotetrxlan.logic.LogLevel
-import com.rfdiy.openremotetrxlan.logic.Meter
 import com.rfdiy.openremotetrxlan.logic.Radio
-import com.rfdiy.openremotetrxlan.logic.RigSession
-import com.rfdiy.openremotetrxlan.logic.RigState
 import com.rfdiy.openremotetrxlan.logic.Tr
-import com.rfdiy.openremotetrxlan.protocol.Hello
 import java.util.Locale
 import kotlin.math.roundToInt
 import android.content.SharedPreferences
@@ -107,7 +94,6 @@ import androidx.compose.runtime.MutableState
 private val TX_RED = Page.TX                     // couleurs de la page web (client.css)
 private val WARN = Page.ALERTE
 private val SQL_OPEN = Page.SUCCES
-private val HEALTH = mapOf("green" to Page.SUCCES, "orange" to Page.ALERTE, "red" to Page.TX, "off" to Page.TEXTE_2)
 private val DOT_COLORS = mapOf(1 to Page.TEXTE_2, 2 to Page.ALERTE, 3 to Page.TX)    // pastilles des bandes (page : lvl1..3)
 
 // Parties communes au téléphone et à la tablette (sorties de RigScreen.kt, étape 149 : mêmes corps).
@@ -135,17 +121,7 @@ internal fun RigScope.HeaderAndBanners(driving: DrivingReason) {
                 Spacer(Modifier.width(6.dp))
                 AppSwitch(checked = ui.muted, onCheckedChange = { RigHub.setMuted(it) })
             }
-            if (listener) Banner(Tr.t("rigparts.visitor"), Page.SELECTION, textColor = Page.TEXTE)
             RigNoticeBanner()
-
-            rig.reconnect?.let { r ->
-                Banner(
-                    Tr.t("rigparts.link_lost", "seconds" to r.remainingS, "attempts" to r.attempts) +
-                        (if (r.lastError.isNotEmpty()) "\n${r.lastError}" else "") + "\n" + Tr.t("rigparts.link_lost_tx_cut"),
-                    TX_RED,
-                )
-            }
-            if (!rig.protocolOk) Banner(Tr.t("rigparts.protocol_unknown"), WARN)
 
             // Avertissements de l'émission (l'état lui-même est dans l'afficheur)
             if (ptt != null) {
@@ -190,7 +166,7 @@ internal fun RigScope.ControlBar(pttEnabled: Boolean, debounce: Debounce, wfChip
         Surface(tonalElevation = 6.dp) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (!compact) Row(verticalAlignment = Alignment.CenterVertically) {
-                    AppSwitch(checked = rig.armed, onCheckedChange = { RigHub.setArmed(it) }, enabled = connected && rig.protocolOk && !listener)
+                    AppSwitch(checked = rig.armed, onCheckedChange = { RigHub.setArmed(it) }, enabled = connected)
                     Spacer(Modifier.width(8.dp))
                     Text(if (!ui.micAllowed) Tr.t("rigparts.armed_no_mic") else Tr.t("rigparts.armed"), modifier = Modifier.weight(1f))
                 }
@@ -198,7 +174,7 @@ internal fun RigScope.ControlBar(pttEnabled: Boolean, debounce: Debounce, wfChip
                 if (compact || showWf) Row(verticalAlignment = Alignment.CenterVertically) {
                     // Tablette (compact) : l'armement sur cette ligne, place gagnée pour l'afficheur
                     if (compact) {
-                        AppSwitch(checked = rig.armed, onCheckedChange = { RigHub.setArmed(it) }, enabled = connected && rig.protocolOk && !listener)
+                        AppSwitch(checked = rig.armed, onCheckedChange = { RigHub.setArmed(it) }, enabled = connected)
                         Spacer(Modifier.width(6.dp))
                         Text(if (!ui.micAllowed) Tr.t("rigparts.rx_only") else Tr.t("rigparts.armed_short"), style = MaterialTheme.typography.labelMedium)
                         Spacer(Modifier.width(10.dp))
@@ -209,7 +185,7 @@ internal fun RigScope.ControlBar(pttEnabled: Boolean, debounce: Debounce, wfChip
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val canShowBig = !listener && BigPtt.canShow(connected, rig.protocolOk, ui.micAllowed, driving = false)
+                    val canShowBig = BigPtt.canShow(connected, ui.micAllowed, driving = false)
                     val pttColors = if (mineTx) ButtonDefaults.buttonColors(containerColor = TX_RED, contentColor = Color.White) else ButtonDefaults.buttonColors()
                     Surface(
                         shape = RoundedCornerShape(16.dp),

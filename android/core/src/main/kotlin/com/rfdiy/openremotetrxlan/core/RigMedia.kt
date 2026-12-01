@@ -124,7 +124,7 @@ internal object RigMedia {
         val ui = RigHub.ui.value
         return Car.screen(
             ui.rig, ui.station?.name, ui.muted, ui.micAllowed, ui.carNotice,
-            eq = false, preview = stepper.pending, selcall = ui.rig.selcall,
+            eq = false, preview = stepper.pending,
         )
     }
 
@@ -218,7 +218,7 @@ internal object RigMedia {
      */
     private fun skip(forward: Boolean) {
         val rig = RigHub.ui.value.rig
-        if (rig.status != LinkStatus.CONNECTED || rig.listener) return
+        if (rig.status != LinkStatus.CONNECTED) return
         if (rig.ptt?.transmitting == true) {
             stepper.cancel()
             note(Tr.t("rigmedia.change_refused_tx"))

@@ -43,13 +43,7 @@ class LocaleFormatTest {
     }
 
     @Test
-    fun `textes affiches - TOS, dB, kHz suivent la langue`() {
-        assertEquals("1,35", SwrUi.swrText(1.35))
-        assertEquals("1.35", inLang("en") { SwrUi.swrText(1.35) })
-        assertEquals("+7,5 dB", FreeDvs.db(7.5))
-        assertEquals("+7.5 dB", inLang("en") { FreeDvs.db(7.5) })
-        assertEquals("14236,0 kHz", FreeDvActivities.freqText(14_236_000))
-        assertEquals("14236.0 kHz", inLang("en") { FreeDvActivities.freqText(14_236_000) })
+    fun `textes affiches - dB, kHz suivent la langue`() {
         assertEquals("REF +2,5", inLang("de") { HfScope.refLabel(2.5) })
         assertEquals("REF +2.5", inLang("en") { HfScope.refLabel(2.5) })
         assertEquals("14 074,00 kHz", Car.frequency(14_074_000))

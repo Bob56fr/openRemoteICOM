@@ -42,7 +42,6 @@ Used as compiled dependencies, under the Apache License, Version 2.0
 - AndroidX (Core KTX, Activity Compose, Lifecycle) and Jetpack Compose (UI, Material 3) — Google / The Android Open
   Source Project
 - kotlinx.serialization — JetBrains
-- ZXing core and ZXing Android Embedded (QR code reading) — ZXing authors, JourneyApps
 - Kotlin standard library — JetBrains
 
 ## Google Play version only

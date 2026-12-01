@@ -2,7 +2,6 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrxlan.logic
 
-import com.rfdiy.openremotetrxlan.protocol.Memory
 import kotlin.math.roundToLong
 
 /** Bande de la page (client.js, BANDS) : bornes, point de départ et mode usuel. RadioTest vérifie l'égalité. */
@@ -198,36 +197,4 @@ object Radio {
     /** Part de la barre du S-mètre : S0 (-54 dB) .. S9+60. */
     fun sMeterFraction(db: Double?): Float = if (db == null) 0f else ((db + 54) / 114).toFloat().coerceIn(0f, 1f)
 
-    /** Favorites d'abord, puis par fréquence croissante, puis par nom (même règle que la station et la page). */
-    fun sortMemories(list: List<Memory>): List<Memory> =
-        list.sortedWith(compareBy<Memory>({ !it.favorite }, { it.hz }, { it.name }))
-}
-
-/**
- * Mémoire des bandes (page : rememberBand, BAND_STABLE_MS) : une fréquence restée 1,5 s sur une bande devient sa
- * « dernière fréquence ». Kotlin pur ; l'application la garde dans ses préférences.
- */
-class BandMemory(initial: Map<String, BandSpot> = emptyMap(), private val stableMs: Long = 1500) {
-    var spots: Map<String, BandSpot> = initial.filter { (key, spot) ->
-        Radio.BANDS.firstOrNull { it.key == key }?.let { spot.hz in it.lo..it.hi } == true
-    }
-        private set
-    private var seen: BandSpot? = null
-    private var since = 0L
-
-    /** Renvoie vrai si la mémoire a changé (à enregistrer). */
-    fun observe(now: Long, hz: Long?, mode: String?): Boolean {
-        if (hz == null || mode.isNullOrEmpty()) return false
-        val spot = BandSpot(hz, mode)
-        if (spot != seen) {
-            seen = spot
-            since = now
-            return false
-        }
-        if (now - since < stableMs) return false
-        val band = Radio.bandOf(hz) ?: return false
-        if (spots[band.key] == spot) return false
-        spots = spots + (band.key to spot)
-        return true
-    }
 }
