@@ -411,3 +411,12 @@ Ordre des lots changé (décision de l'utilisateur) : L8 avant L7, Google Play e
   Élément à toucher : cadre rouge et texte en rouge gras. Dessins validés par l'utilisateur.
 - Page autonome pour GitHub Pages, affichée dans WordPress par un iframe ; elle envoie sa hauteur à la page parente.
 - Nom écrit openRemoteTRX*LAN* : « LAN » en italique, plus petit, jaune sur fond foncé, dégradé de gris sur fond clair.
+
+## Tuto en quatre langues (2026-12-01, sans changement de version)
+
+- Tuto classé par langue : `docs/tuto/fr/`, `en/`, `de/` (vouvoiement), `es/`, page `ic7300mk2.html` dans
+  chacun, avec un choix de langue en haut. Libellés du poste toujours en anglais ; termes repris des catalogues de
+  l'application (Transceiver, TOT des Transceivers, Verbinden, transceptor, Conectar).
+- Style et écrans du poste communs : `docs/tuto/commun/tuto.css` et `docs/tuto/commun/ecrans.js`. Un écran corrigé
+  l'est pour les quatre langues.
+- L'ancienne adresse `docs/tuto/reglage-ic7300mk2.html` renvoie vers la version française.

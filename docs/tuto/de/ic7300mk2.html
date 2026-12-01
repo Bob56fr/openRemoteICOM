@@ -1,0 +1,252 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 RF-DIY.COM -->
+<!-- Tuto de réglage de l'IC-7300MK2 pour openRemoteTRXlan, en allemand (vouvoiement). Même page en fr/, en/, es/.
+     Les libellés du poste restent en anglais dans toutes les langues. Style et écrans communs :
+     ../commun/tuto.css et ../commun/ecrans.js. -->
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IC-7300MK2 einrichten</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../commun/tuto.css">
+
+<div class="ortt">
+
+<header class="band tete">
+<nav class="langues" aria-label="Sprache"><a href="../fr/ic7300mk2.html" hreflang="fr">FR</a><a href="../en/ic7300mk2.html" hreflang="en">EN</a><b>DE</b><a href="../es/ic7300mk2.html" hreflang="es">ES</a></nav>
+<div class="in">
+  <div>
+    <h1>Ihren IC-7300MK2 für <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> einrichten</h1>
+    <p class="chapeau">Vier Einstellungen am Transceiver und ein Neustart: etwa 10 Minuten, nur einmal.</p>
+    <p><span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> ist eine <b>Android-App</b>, die sich direkt über das Netzwerk mit dem Transceiver verbindet, ohne Computer an der Station. Dazu muss der Transceiver an Ihrem Router angeschlossen sein, ein Benutzerkonto haben und die Fernsteuerung zulassen.</p>
+    <ul class="besoin"><li>Ein Ethernet-Kabel</li><li>Ihr Router (das Telefon im WLAN desselben Routers)</li><li>Der Transceiver eingeschaltet</li><li>Ein Android-Telefon oder -Tablet mit <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span></li></ul>
+    <p style="font-size:15px;margin-top:14px">Nur für qualifizierte Funkamateure: Lesen Sie vor dem Senden den Abschnitt „Verantwortung und Grenzen“ unten auf der Seite.</p>
+  </div>
+  <figure><div class="scr" data-ecran="remote1"></div><figcaption style="color:#c8d8e6">Die wichtigste Einstellung: „Network Control“ auf ON. Der rote Rahmen zeigt, wo Sie tippen.</figcaption></figure>
+</div></header>
+
+<section class="band resume"><div class="in">
+  <h2>Was Sie einstellen</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Einstellung am Transceiver</th><th>Wo</th><th>Wert</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Einstellung">Benutzerkonto</td><td data-l="Wo"><code>SET › Network › Remote Settings › Network User1</code></td><td data-l="Wert" class="val">ID + Passwort</td></tr>
+      <tr><td data-l="Einstellung">Fernsteuerung</td><td data-l="Wo"><code>SET › Network › Remote Settings</code></td><td data-l="Wert" class="val">Network Control: ON</td></tr>
+      <tr><td data-l="Einstellung">TOT des Transceivers</td><td data-l="Wo"><code>SET › Function</code></td><td data-l="Wert" class="val">3 min</td></tr>
+      <tr><td data-l="Einstellung">Netzwerkadresse</td><td data-l="Wo"><code>SET › Network</code></td><td data-l="Wert" class="val">DHCP: ON (Werkseinstellung)</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:12px">Alles andere (Ports 50001 bis 50003, Modulationsquelle, Netzwerk-Audio) bleibt unverändert oder wird von der App eingestellt.</p>
+</div></section>
+
+<main class="band"><div class="in">
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">1</span>Transceiver anschließen</h2>
+      <p>Verbinden Sie die Buchse <b>[LAN]</b> auf der Rückseite des Transceivers mit einem Ethernet-Kabel mit einem freien Anschluss Ihres Routers.</p>
+      <p>Die Leuchten <b>LINK/ACT</b> der Buchse leuchten, sobald der Router antwortet.</p>
+      <div class="note bleu">Das Telefon muss im WLAN desselben Routers sein. Unterwegs nutzen Sie das VPN Ihres Routers: Das wird in einer anderen Anleitung beschrieben.</div>
+    </div>
+    <div class="lan">
+      <svg viewBox="0 0 440 200" role="img" aria-label="Ethernet-Kabel in der LAN-Buchse des Transceivers">
+        <rect x="10" y="20" width="250" height="160" rx="10" fill="#2a2e33"/>
+        <text x="135" y="48" fill="#cfd4d8" font-size="15" font-weight="700" text-anchor="middle">[LAN]</text>
+        <rect x="80" y="62" width="110" height="90" rx="4" fill="#0e1012" stroke="#6b7075" stroke-width="2"/>
+        <rect x="98" y="62" width="74" height="16" fill="#2a2e33"/>
+        <g fill="#c9a13b"><rect x="104" y="128" width="6" height="16"/><rect x="113" y="128" width="6" height="16"/><rect x="122" y="128" width="6" height="16"/><rect x="131" y="128" width="6" height="16"/><rect x="140" y="128" width="6" height="16"/><rect x="149" y="128" width="6" height="16"/><rect x="158" y="128" width="6" height="16"/><rect x="167" y="128" width="6" height="16"/></g>
+        <circle cx="62" cy="70" r="7" fill="#46d36b"/><text x="62" y="98" fill="#cfd4d8" font-size="12" text-anchor="middle">LINK</text>
+        <circle cx="208" cy="70" r="7" fill="#f3b33d"/><text x="208" y="98" fill="#cfd4d8" font-size="12" text-anchor="middle">ACT</text>
+        <path d="M190 108 H300 C330 108 340 108 360 90 S400 60 430 60" fill="none" stroke="#1d7fd6" stroke-width="14" stroke-linecap="round"/>
+        <rect x="186" y="92" width="40" height="32" rx="4" fill="#1d7fd6"/>
+        <text x="345" y="140" fill="#10202e" font-size="14" font-weight="700" text-anchor="middle">zum Router</text>
+      </svg>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">2</span>Netzwerkeinstellungen öffnen</h2>
+      <ol class="faire">
+        <li>Drücken Sie die Taste <b>MENU</b> links unter dem Display.</li>
+        <li>Tippen Sie auf <b>SET</b>.</li>
+        <li>Blättern Sie mit ▼ (oder dem Knopf MULTI) und tippen Sie auf <b>Network</b>.</li>
+      </ol>
+      <p>In allen Menüs: ▲ ▼ blättern, Tippen auf eine Zeile öffnet sie, <b>EXIT</b> geht zurück.</p>
+      <div class="note bleu">Bei einem Fehler öffnen Sie die Einstellung, drücken <b>QUICK</b> und tippen auf <b>Default</b>: Der Werkswert ist wieder da.</div>
+    </div>
+    <div class="ecrans deux">
+      <figure><div class="scr" data-ecran="menu"></div><figcaption>MENU: auf SET tippen.</figcaption></figure>
+      <figure><div class="scr" data-ecran="set2"></div><figcaption>SET, Seite 2: auf Network tippen.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">3</span>Ihr Konto anlegen</h2>
+      <span class="chemin">SET › Network › Remote Settings › Network User1</span>
+      <ol class="faire">
+        <li>Blättern Sie in <b>Network</b> bis <b>Remote Settings</b> und tippen Sie darauf.</li>
+        <li>Blättern Sie bis <b>Network User1</b> und tippen Sie darauf.</li>
+        <li><b>Network User1 ID</b>: Geben Sie Ihren Benutzernamen ein (zum Beispiel Ihr Rufzeichen), dann <b>ENT</b>.</li>
+        <li><b>Network User1 Password</b>: Geben Sie Ihr Passwort ein, dann <b>ENT</b>.</li>
+        <li><b>Network User1 Administrator</b>: auf <b>YES</b> stellen.</li>
+      </ol>
+      <h3>Regeln für das Passwort</h3>
+      <p>8 bis 16 Zeichen, nicht nur ein einziges wiederholtes Zeichen, kein Leerzeichen und kein <code>\</code>. Die Taste <b>[ab]</b> wechselt die Tastatur (Klein-, Großbuchstaben, Ziffern, Symbole).</p>
+      <div class="note">Notieren Sie ID und Passwort: Die App fragt danach. Geben Sie sie nur Personen, die mit Ihrem Transceiver senden dürfen.</div>
+    </div>
+    <div class="ecrans">
+      <figure><div class="scr" data-ecran="remote2"></div><figcaption>Remote Settings: auf Network User1 tippen.</figcaption></figure>
+      <div class="ecrans deux">
+        <figure><div class="scr" data-ecran="user1"></div><figcaption>Die drei Zeilen des Kontos.</figcaption></figure>
+        <figure><div class="scr" data-ecran="clavier"></div><figcaption>ID eingeben, dann ENT.</figcaption></figure>
+      </div>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">4</span>Fernsteuerung zulassen</h2>
+      <span class="chemin">SET › Network › Remote Settings</span>
+      <ol class="faire">
+        <li>Gehen Sie zurück zu <b>Remote Settings</b> (einmal <b>EXIT</b> drücken).</li>
+        <li>Tippen Sie auf <b>Network Control</b>, dann auf <b>ON</b>.</li>
+      </ol>
+      <p>Ab Werk steht es auf OFF: Das wird am häufigsten vergessen. Ohne diese Einstellung lehnt der Transceiver jede Verbindung ab.</p>
+      <p>Ändern Sie weder die Ports (<code>50001</code>, <code>50002</code>, <code>50003</code>) noch <b>Internet Access Line</b>.</p>
+    </div>
+    <div class="ecrans deux">
+      <figure><div class="scr" data-ecran="remote1"></div><figcaption>Auf Network Control tippen.</figcaption></figure>
+      <figure><div class="scr" data-ecran="choixnc"></div><figcaption>Auf ON tippen.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">5</span>TOT des Transceivers auf 3 min stellen</h2>
+      <span class="chemin">SET › Function › Time-Out Timer (CI-V)</span>
+      <ol class="faire">
+        <li>Drücken Sie <b>EXIT</b>, bis Sie wieder in <b>SET</b> sind, und tippen Sie auf <b>Function</b>.</li>
+        <li>Blättern Sie bis <b>Time-Out Timer (CI-V)</b> und tippen Sie darauf.</li>
+        <li>Tippen Sie auf <b>3min</b>.</li>
+      </ol>
+      <p>Dieser Timer beendet das Senden nach 3 min. Er schützt Sie, wenn Telefon oder Netzwerk während des Sendens ausfallen: Der Transceiver schaltet dann selbst auf Empfang zurück.</p>
+      <div class="note bleu">Falls Sie es vergessen, erkennt die App das beim Verbinden, lehnt das Senden ab und bietet an, es mit einem Tippen einzustellen.</div>
+    </div>
+    <div class="ecrans deux">
+      <figure><div class="scr" data-ecran="function"></div><figcaption>Function: auf Time-Out Timer (CI-V) tippen.</figcaption></figure>
+      <figure><div class="scr" data-ecran="choixtot"></div><figcaption>Auf 3min tippen.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">6</span>Transceiver aus- und wieder einschalten</h2>
+      <p>Drücken Sie mehrmals <b>EXIT</b>, schalten Sie den Transceiver mit <b>POWER</b> aus und wieder ein.</p>
+      <p>Die Netzwerkeinstellungen, auch Network Control, gelten erst nach dem Wiedereinschalten.</p>
+    </div>
+    <div class="note" style="align-self:center;font-size:17px">Ohne diesen Neustart kann sich die App nicht verbinden, auch wenn alles richtig eingestellt ist.</div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">7</span>Adresse des Transceivers notieren</h2>
+      <ol class="faire">
+        <li>Drücken Sie <b>QUICK</b>.</li>
+        <li>Tippen Sie auf <b>IP Information</b>.</li>
+        <li>Notieren Sie die <b>IP Address</b> (zum Beispiel <code>192.168.1.50</code>).</li>
+      </ol>
+      <p>Ihr Router vergibt diese Adresse an den Transceiver (Einstellung DHCP). Damit sie sich nicht ändert, reservieren Sie sie im Router (siehe unten).</p>
+    </div>
+    <div class="ecrans deux">
+      <figure><div class="scr" data-ecran="quick"></div><figcaption>QUICK: auf IP Information tippen.</figcaption></figure>
+      <figure><div class="scr" data-ecran="ipinfo"></div><figcaption>Die Adresse für die App.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">8</span>Mit der App verbinden</h2>
+      <ol class="faire">
+        <li>Geben Sie in <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> die <b>Adresse</b> des Transceivers, die <b>ID</b> und das <b>Passwort</b> aus Schritt 3 ein.</li>
+        <li>Tippen Sie auf <b>Verbinden</b>.</li>
+      </ol>
+      <p>Während der Sitzung erscheint oben im Display des Transceivers ein kleines Netzwerksymbol.</p>
+      <p>Beim Verbinden prüft die App die Einstellungen des Transceivers und stellt selbst ein, was sie braucht. Beim Trennen stellt sie alles wieder her.</p>
+    </div>
+    <div class="note bleu" style="align-self:center">Nur ein Programm gleichzeitig: Schließen Sie RS-BA1, wfview oder jedes andere mit dem Transceiver verbundene Programm, bevor Sie sich verbinden.</div>
+  </article>
+
+</div></main>
+
+<section class="band resume"><div class="in deux-col">
+  <div>
+    <h2>Was die App selbst einstellt</h2>
+    <p>Diese Menüs müssen Sie nicht anfassen. Die App liest sie bei jeder Verbindung, stellt sie ein und stellt sie beim Trennen wieder her.</p>
+    <ul>
+      <li><b>DATA OFF MOD</b> auf <b>LAN</b>: Der Transceiver moduliert das Audio vom Telefon in USB, LSB, AM und FM. <b>Das Mikrofon an der Front ist während der Sitzung stumm.</b></li>
+      <li><b>VOX</b> während der Sitzung aus.</li>
+      <li><b>CI-V Transceive</b>: Der Transceiver meldet seine Änderungen an die App.</li>
+      <li><b>TOT des Transceivers</b>: vor jedem Senden geprüft (Schritt 5).</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Feste oder reservierte Adresse</h2>
+    <p><b>Am einfachsten</b>: DHCP auf ON lassen und die Adresse des Transceivers im Router reservieren („DHCP-Reservierung“ oder „feste IP-Adresse“, je nach Router).</p>
+    <p><b>Sonst</b> in <span class="chemin">SET › Network</span>: DHCP auf <b>OFF</b>, dann <b>IP Address</b>, <b>Subnet Mask</b> (<code>255.255.255.0</code>), <b>Default Gateway</b> und <b>Primary DNS Server</b> mit der Adresse Ihres Routers. Danach den Transceiver aus- und wieder einschalten.</p>
+    <div class="note">Die Werksadresse <code>192.168.0.10</code> passt zu den meisten Routern nicht: Mit DHCP auf OFF immer ändern.</div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Wenn es nicht funktioniert</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Was Sie sehen</th><th>Wahrscheinliche Ursache</th><th>Was tun</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Symptom">Verbindung abgelehnt</td><td data-l="Ursache">Network Control auf OFF, oder Transceiver nicht neu gestartet</td><td data-l="Lösung">Schritte 4 und 6</td></tr>
+      <tr><td data-l="Symptom">Transceiver nicht gefunden</td><td data-l="Ursache">Falsche Adresse, oder Telefon in einem anderen Netz</td><td data-l="Lösung">Schritt 7; WLAN desselben Routers</td></tr>
+      <tr><td data-l="Symptom">ID oder Passwort abgelehnt</td><td data-l="Ursache">Tippfehler, Großschreibung</td><td data-l="Lösung">In Schritt 3 neu eingeben</td></tr>
+      <tr><td data-l="Symptom">Transceiver bereits belegt</td><td data-l="Ursache">Ein anderes Programm ist verbunden</td><td data-l="Lösung">RS-BA1, wfview … schließen</td></tr>
+      <tr><td data-l="Symptom">Senden abgelehnt: TOT des Transceivers</td><td data-l="Ursache">TOT auf OFF</td><td data-l="Lösung">Schritt 5, oder das Angebot der App mit einem Tippen</td></tr>
+      <tr><td data-l="Symptom">Keine Verbindung nach Stromausfall des Routers</td><td data-l="Ursache">Der Transceiver hat eine andere Adresse bekommen</td><td data-l="Lösung">Adresse im Router reservieren</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band resume" id="responsabilite"><div class="in">
+  <h2>Verantwortung und Grenzen</h2>
+  <div class="deux-col">
+    <div>
+      <h3>Ihre Nutzung, Ihre Verantwortung</h3>
+      <ul>
+        <li>Senden ist <b>qualifizierten Funkamateuren</b> vorbehalten, mit einer Amateurfunklizenz oder einer Genehmigung, die für die genutzten Frequenzen, Betriebsarten und Leistungen gilt. Die App wird in deren alleiniger Verantwortung genutzt.</li>
+        <li>Sie müssen die Vorschriften Ihres Landes einhalten: Bandplan, Leistung, Rufzeichennennung, Regeln für den Fernbetrieb. Die Bandprüfung der App hilft, ersetzt aber nicht Ihre Aufmerksamkeit und kann abgeschaltet werden.</li>
+        <li>Senden Sie nur auf eine passende Antenne oder einen Dummy-Load, mit gutem SWR. Halten Sie die Sicherheitsabstände zu elektromagnetischen Feldern ein, für sich und Ihre Nachbarn.</li>
+        <li>Lassen Sie niemanden mit Ihren Zugangsdaten senden, der dazu nicht berechtigt ist: Er würde unter Ihrer Verantwortung senden.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Gut zu wissen</h3>
+      <ul>
+        <li><b>Ohne Computer an der Station ist der Transceiver die letzte Sicherung.</b> Fallen Telefon oder Netzwerk während des Sendens aus, kann der Transceiver bis zu seinem TOT weitersenden: daher die 3 min aus Schritt 5. Die App hat einen eigenen, kürzeren Timer.</li>
+        <li><b>Wird die App unterbrochen</b> (Akku leer, Absturz, Netzwerk verloren), konnte sie die Einstellungen des Transceivers nicht wiederherstellen: Das Mikrofon an der Front kann stumm bleiben. Stellen Sie <span class="chemin">SET › Connectors › MOD Input › DATA OFF MOD</span> wieder auf <b>MIC,USB</b> (Werkswert), oder verbinden Sie die App erneut und trennen Sie sie dann.</li>
+        <li><b>Das Netzwerkprotokoll von Icom ist nicht verschlüsselt.</b> Nutzen Sie es im lokalen Netz oder über das VPN Ihres Routers. Öffnen Sie keine Ports Ihres Routers zum Transceiver: Jeder könnte mithören und mit Ihrem Passwort senden.</li>
+        <li><span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> ist freie Software, bereitgestellt <b>wie besehen, ohne jede Gewährleistung</b> (Lizenz AGPL-3.0). Weder RF-DIY.COM noch die Mitwirkenden haften für Schäden an Geräten, ungewolltes Senden oder Verstöße gegen Vorschriften.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<footer class="band pied"><div class="in">
+  <p>Die Displays des Transceivers sind vereinfacht nach dem Handbuch des IC-7300MK2 nachgezeichnet. Die Bezeichnungen können je nach Firmware-Version leicht abweichen.</p>
+  <p>IC-7300MK2 und RS-BA1 sind Marken von Icom Inc. <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> ist freie Software von RF-DIY.COM, ohne Verbindung zu Icom.</p>
+</div></footer>
+
+</div>
+
+<script src="../commun/ecrans.js"></script>
+</html>

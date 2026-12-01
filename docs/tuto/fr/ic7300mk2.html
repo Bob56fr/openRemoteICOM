@@ -1,0 +1,252 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 RF-DIY.COM -->
+<!-- Tuto de réglage de l'IC-7300MK2 pour openRemoteTRXlan, en français. Même page en en/, de/, es/.
+     Publiée par GitHub Pages et affichée dans WordPress par un iframe. Style et écrans du poste communs aux
+     langues : ../commun/tuto.css et ../commun/ecrans.js (ECRANS : un écran se corrige sans capture). -->
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réglage IC-7300MK2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../commun/tuto.css">
+
+<div class="ortt">
+
+<header class="band tete">
+<nav class="langues" aria-label="Langue"><b>FR</b><a href="../en/ic7300mk2.html" hreflang="en">EN</a><a href="../de/ic7300mk2.html" hreflang="de">DE</a><a href="../es/ic7300mk2.html" hreflang="es">ES</a></nav>
+<div class="in">
+  <div>
+    <h1>Régler ton IC-7300MK2 pour <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span></h1>
+    <p class="chapeau">Quatre réglages au poste et un redémarrage : environ 10 minutes, une seule fois.</p>
+    <p><span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> est une <b>application Android</b> qui se connecte directement au poste par le réseau, sans ordinateur à la station. Pour cela, le poste doit être branché sur ta box, avoir un compte utilisateur et accepter la commande à distance.</p>
+    <ul class="besoin"><li>Un câble Ethernet</li><li>Ta box (le Wi-Fi du téléphone sur la même box)</li><li>Le poste allumé</li><li>Un téléphone ou une tablette Android avec <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span></li></ul>
+    <p style="font-size:15px;margin-top:14px">Réservé aux opérateurs qualifiés : lis la partie « Responsabilité et limites » en bas de page avant d'émettre.</p>
+  </div>
+  <figure><div class="scr" data-ecran="remote1"></div><figcaption style="color:#c8d8e6">Le réglage clé : « Network Control » sur ON. Le cadre rouge montre où toucher.</figcaption></figure>
+</div></header>
+
+<section class="band resume"><div class="in">
+  <h2>Ce que tu vas régler</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Réglage du poste</th><th>Où</th><th>Valeur</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Réglage">Compte utilisateur</td><td data-l="Où"><code>SET › Network › Remote Settings › Network User1</code></td><td data-l="Valeur" class="val">ID + mot de passe</td></tr>
+      <tr><td data-l="Réglage">Commande à distance</td><td data-l="Où"><code>SET › Network › Remote Settings</code></td><td data-l="Valeur" class="val">Network Control : ON</td></tr>
+      <tr><td data-l="Réglage">TOT du poste</td><td data-l="Où"><code>SET › Function</code></td><td data-l="Valeur" class="val">3 min</td></tr>
+      <tr><td data-l="Réglage">Adresse réseau</td><td data-l="Où"><code>SET › Network</code></td><td data-l="Valeur" class="val">DHCP : ON (d'usine)</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:12px">Tout le reste (ports 50001 à 50003, source de modulation, son du réseau) reste tel quel ou est réglé par l'application.</p>
+</div></section>
+
+<main class="band"><div class="in">
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">1</span>Brancher le poste</h2>
+      <p>Relie la prise <b>[LAN]</b> à l'arrière du poste à une prise libre de ta box avec un câble Ethernet.</p>
+      <p>Le voyant <b>LINK/ACT</b> de la prise s'allume quand la box répond.</p>
+      <div class="note bleu">Le téléphone doit être sur le Wi-Fi de la même box. Loin de chez toi, passe par le VPN de ta box : ce sera décrit dans un autre guide.</div>
+    </div>
+    <div class="lan">
+      <svg viewBox="0 0 440 200" role="img" aria-label="Câble Ethernet branché sur la prise LAN du poste">
+        <rect x="10" y="20" width="250" height="160" rx="10" fill="#2a2e33"/>
+        <text x="135" y="48" fill="#cfd4d8" font-size="15" font-weight="700" text-anchor="middle">[LAN]</text>
+        <rect x="80" y="62" width="110" height="90" rx="4" fill="#0e1012" stroke="#6b7075" stroke-width="2"/>
+        <rect x="98" y="62" width="74" height="16" fill="#2a2e33"/>
+        <g fill="#c9a13b"><rect x="104" y="128" width="6" height="16"/><rect x="113" y="128" width="6" height="16"/><rect x="122" y="128" width="6" height="16"/><rect x="131" y="128" width="6" height="16"/><rect x="140" y="128" width="6" height="16"/><rect x="149" y="128" width="6" height="16"/><rect x="158" y="128" width="6" height="16"/><rect x="167" y="128" width="6" height="16"/></g>
+        <circle cx="62" cy="70" r="7" fill="#46d36b"/><text x="62" y="98" fill="#cfd4d8" font-size="12" text-anchor="middle">LINK</text>
+        <circle cx="208" cy="70" r="7" fill="#f3b33d"/><text x="208" y="98" fill="#cfd4d8" font-size="12" text-anchor="middle">ACT</text>
+        <path d="M190 108 H300 C330 108 340 108 360 90 S400 60 430 60" fill="none" stroke="#1d7fd6" stroke-width="14" stroke-linecap="round"/>
+        <rect x="186" y="92" width="40" height="32" rx="4" fill="#1d7fd6"/>
+        <text x="345" y="140" fill="#10202e" font-size="14" font-weight="700" text-anchor="middle">vers la box</text>
+      </svg>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">2</span>Ouvrir les réglages réseau</h2>
+      <ol class="faire">
+        <li>Appuie sur la touche <b>MENU</b>, sous l'écran à gauche.</li>
+        <li>Touche <b>SET</b>.</li>
+        <li>Fais défiler avec ▼ (ou le bouton MULTI) et touche <b>Network</b>.</li>
+      </ol>
+      <p>Dans tous les menus : ▲ ▼ font défiler, toucher une ligne l'ouvre, <b>EXIT</b> revient en arrière.</p>
+      <div class="note bleu">En cas d'erreur, ouvre le réglage, appuie sur <b>QUICK</b> puis touche <b>Default</b> : la valeur d'usine revient.</div>
+    </div>
+    <div class="ecrans deux">
+      <figure><div class="scr" data-ecran="menu"></div><figcaption>MENU : toucher SET.</figcaption></figure>
+      <figure><div class="scr" data-ecran="set2"></div><figcaption>SET, page 2 : toucher Network.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">3</span>Créer ton compte</h2>
+      <span class="chemin">SET › Network › Remote Settings › Network User1</span>
+      <ol class="faire">
+        <li>Dans <b>Network</b>, descends jusqu'à <b>Remote Settings</b> et touche-le.</li>
+        <li>Descends jusqu'à <b>Network User1</b> et touche-le.</li>
+        <li><b>Network User1 ID</b> : tape ton identifiant (ton indicatif par exemple), puis <b>ENT</b>.</li>
+        <li><b>Network User1 Password</b> : tape ton mot de passe, puis <b>ENT</b>.</li>
+        <li><b>Network User1 Administrator</b> : mets <b>YES</b>.</li>
+      </ol>
+      <h3>Règles du mot de passe</h3>
+      <p>De 8 à 16 caractères, pas un seul caractère répété, sans espace ni <code>\</code>. Le clavier change de type avec la touche <b>[ab]</b> (minuscules, majuscules, chiffres, symboles).</p>
+      <div class="note">Note l'identifiant et le mot de passe : l'application te les demandera. Ne les donne qu'aux personnes autorisées à émettre avec ton poste.</div>
+    </div>
+    <div class="ecrans">
+      <figure><div class="scr" data-ecran="remote2"></div><figcaption>Remote Settings : toucher Network User1.</figcaption></figure>
+      <div class="ecrans deux">
+        <figure><div class="scr" data-ecran="user1"></div><figcaption>Les trois lignes du compte.</figcaption></figure>
+        <figure><div class="scr" data-ecran="clavier"></div><figcaption>Saisie de l'identifiant, puis ENT.</figcaption></figure>
+      </div>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">4</span>Autoriser la commande à distance</h2>
+      <span class="chemin">SET › Network › Remote Settings</span>
+      <ol class="faire">
+        <li>Reviens dans <b>Remote Settings</b> (touche <b>EXIT</b> une fois).</li>
+        <li>Touche <b>Network Control</b>, puis <b>ON</b>.</li>
+      </ol>
+      <p>Il est sur OFF en sortie d'usine : c'est l'oubli le plus fréquent. Sans lui, le poste refuse toute connexion.</p>
+      <p>Ne touche pas aux ports (<code>50001</code>, <code>50002</code>, <code>50003</code>) ni à <b>Internet Access Line</b>.</p>
+    </div>
+    <div class="ecrans deux">
+      <figure><div class="scr" data-ecran="remote1"></div><figcaption>Toucher Network Control.</figcaption></figure>
+      <figure><div class="scr" data-ecran="choixnc"></div><figcaption>Toucher ON.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">5</span>Régler le TOT du poste à 3 min</h2>
+      <span class="chemin">SET › Function › Time-Out Timer (CI-V)</span>
+      <ol class="faire">
+        <li>Touche <b>EXIT</b> jusqu'à revenir à <b>SET</b>, puis touche <b>Function</b>.</li>
+        <li>Descends jusqu'à <b>Time-Out Timer (CI-V)</b> et touche-le.</li>
+        <li>Touche <b>3min</b>.</li>
+      </ol>
+      <p>Ce minuteur coupe l'émission du poste après 3 min. Il te protège si le téléphone ou le réseau tombe pendant que tu émets : c'est alors le poste qui revient en réception.</p>
+      <div class="note bleu">Si tu l'oublies, l'application le verra à la connexion, refusera d'émettre et te proposera de le régler d'un appui.</div>
+    </div>
+    <div class="ecrans deux">
+      <figure><div class="scr" data-ecran="function"></div><figcaption>Function : toucher Time-Out Timer (CI-V).</figcaption></figure>
+      <figure><div class="scr" data-ecran="choixtot"></div><figcaption>Toucher 3min.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">6</span>Éteindre et rallumer le poste</h2>
+      <p>Appuie sur <b>EXIT</b> plusieurs fois, puis éteins le poste avec <b>POWER</b> et rallume-le.</p>
+      <p>Les réglages réseau, dont Network Control, ne sont pris en compte qu'au rallumage.</p>
+    </div>
+    <div class="note" style="align-self:center;font-size:17px">Sans ce redémarrage, l'application ne pourra pas se connecter, même si tout est bien réglé.</div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">7</span>Relever l'adresse du poste</h2>
+      <ol class="faire">
+        <li>Appuie sur <b>QUICK</b>.</li>
+        <li>Touche <b>IP Information</b>.</li>
+        <li>Note l'<b>IP Address</b> (par exemple <code>192.168.1.50</code>).</li>
+      </ol>
+      <p>Ta box donne cette adresse au poste (réglage DHCP). Pour qu'elle ne change pas, réserve-la dans ta box (voir plus bas).</p>
+    </div>
+    <div class="ecrans deux">
+      <figure><div class="scr" data-ecran="quick"></div><figcaption>QUICK : toucher IP Information.</figcaption></figure>
+      <figure><div class="scr" data-ecran="ipinfo"></div><figcaption>L'adresse à saisir dans l'application.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">8</span>Se connecter avec l'application</h2>
+      <ol class="faire">
+        <li>Dans <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span>, saisis l'<b>adresse</b> du poste, l'<b>identifiant</b> et le <b>mot de passe</b> de l'étape 3.</li>
+        <li>Touche <b>Connecter</b>.</li>
+      </ol>
+      <p>Pendant la session, une petite icône réseau s'affiche en haut de l'écran du poste.</p>
+      <p>À la connexion, l'application vérifie les réglages du poste et règle elle-même ce qu'il lui faut. Elle les remet comme avant à la déconnexion.</p>
+    </div>
+    <div class="note bleu" style="align-self:center">Un seul logiciel à la fois : ferme RS-BA1, wfview ou tout autre logiciel connecté au poste avant de te connecter.</div>
+  </article>
+
+</div></main>
+
+<section class="band resume"><div class="in deux-col">
+  <div>
+    <h2>Ce que l'application règle seule</h2>
+    <p>Tu n'as pas à toucher à ces menus. L'application les lit à chaque connexion, les règle et les remet comme avant en partant.</p>
+    <ul>
+      <li><b>DATA OFF MOD</b> sur <b>LAN</b> : le poste module le son qui vient du téléphone en USB, LSB, AM et FM. <b>Le micro de la façade est coupé pendant la session.</b></li>
+      <li><b>VOX</b> coupé pendant la session.</li>
+      <li><b>CI-V Transceive</b> : le poste annonce ses changements à l'application.</li>
+      <li><b>TOT du poste</b> : contrôlé avant chaque émission (étape 5).</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Adresse fixe ou réservée</h2>
+    <p><b>Le plus simple</b> : laisse DHCP sur ON et, dans ta box, réserve l'adresse du poste (menu « baux DHCP » ou « adresses statiques », selon la box).</p>
+    <p><b>Sinon</b>, dans <span class="chemin">SET › Network</span> : DHCP sur <b>OFF</b>, puis <b>IP Address</b>, <b>Subnet Mask</b> (<code>255.255.255.0</code>), <b>Default Gateway</b> et <b>Primary DNS Server</b> avec l'adresse de ta box. Puis éteins et rallume le poste.</p>
+    <div class="note">L'adresse d'usine <code>192.168.0.10</code> ne convient pas à la plupart des box : avec DHCP sur OFF, change-la toujours.</div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Si ça ne marche pas</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Ce que tu vois</th><th>Cause probable</th><th>Que faire</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Symptôme">Connexion refusée</td><td data-l="Cause">Network Control sur OFF, ou poste pas redémarré</td><td data-l="Solution">Étapes 4 et 6</td></tr>
+      <tr><td data-l="Symptôme">Poste introuvable</td><td data-l="Cause">Mauvaise adresse, ou téléphone sur un autre réseau</td><td data-l="Solution">Étape 7 ; Wi-Fi de la même box</td></tr>
+      <tr><td data-l="Symptôme">Identifiant ou mot de passe refusé</td><td data-l="Cause">Faute de frappe, majuscules</td><td data-l="Solution">Ressaisir à l'étape 3</td></tr>
+      <tr><td data-l="Symptôme">Poste déjà occupé</td><td data-l="Cause">Un autre logiciel est connecté</td><td data-l="Solution">Fermer RS-BA1, wfview…</td></tr>
+      <tr><td data-l="Symptôme">Émission refusée : TOT du poste</td><td data-l="Cause">TOT sur OFF</td><td data-l="Solution">Étape 5, ou l'appui proposé par l'application</td></tr>
+      <tr><td data-l="Symptôme">Plus de connexion après une coupure de la box</td><td data-l="Cause">Le poste a reçu une autre adresse</td><td data-l="Solution">Réserver l'adresse dans la box</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band resume" id="responsabilite"><div class="in">
+  <h2>Responsabilité et limites</h2>
+  <div class="deux-col">
+    <div>
+      <h3>Ton usage, ta responsabilité</h3>
+      <ul>
+        <li>L'émission est réservée à un <b>opérateur qualifié</b>, titulaire d'une licence radioamateur ou d'une autorisation valable pour les fréquences, les modes et la puissance utilisés. L'application s'utilise sous sa seule responsabilité.</li>
+        <li>Tu dois respecter la réglementation de ton pays : plan de bandes, puissance, identification, règles propres à l'exploitation à distance. Le contrôle des bandes de l'application aide, mais ne remplace pas ta vigilance, et il peut être désactivé.</li>
+        <li>N'émets que sur une antenne adaptée ou une charge fictive, avec un ROS correct. Respecte les distances de sécurité face aux champs électromagnétiques, pour toi et ton voisinage.</li>
+        <li>Ne laisse personne émettre avec tes identifiants s'il n'y est pas autorisé : il émettrait sous ta responsabilité.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Ce qu'il faut savoir</h3>
+      <ul>
+        <li><b>Sans ordinateur à la station, c'est le poste qui coupe en dernier recours.</b> Si le téléphone ou le réseau tombe pendant une émission, le poste peut rester en émission jusqu'à son TOT : d'où les 3 min de l'étape 5. L'application a son propre minuteur, plus court.</li>
+        <li><b>Si l'application est interrompue</b> (batterie vide, plantage, réseau perdu), elle n'a pas pu remettre les réglages du poste : le micro de la façade peut rester muet. Remets <span class="chemin">SET › Connectors › MOD Input › DATA OFF MOD</span> sur <b>MIC,USB</b> (valeur d'usine) ou reconnecte l'application puis déconnecte-la.</li>
+        <li><b>Le protocole réseau d'Icom n'est pas chiffré.</b> Utilise-le sur ton réseau local ou à travers le VPN de ta box. N'ouvre pas les ports de ta box vers le poste : n'importe qui pourrait écouter, et avec ton mot de passe, émettre.</li>
+        <li><span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> est un logiciel libre fourni <b>en l'état, sans aucune garantie</b> (licence AGPL-3.0). Ni RF-DIY.COM ni ses contributeurs ne peuvent être tenus pour responsables d'un dommage au matériel, d'une émission non voulue ou d'une infraction à la réglementation.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<footer class="band pied"><div class="in">
+  <p>Les écrans du poste sont redessinés de façon simplifiée d'après le manuel de l'IC-7300MK2. Les libellés peuvent varier légèrement selon la version du logiciel du poste.</p>
+  <p>IC-7300MK2 et RS-BA1 sont des marques d'Icom Inc. <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> est un logiciel libre de RF-DIY.COM, sans lien avec Icom.</p>
+</div></footer>
+
+</div>
+
+<script src="../commun/ecrans.js"></script>
+</html>

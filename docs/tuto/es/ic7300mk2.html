@@ -1,0 +1,252 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 RF-DIY.COM -->
+<!-- Tuto de réglage de l'IC-7300MK2 pour openRemoteTRXlan, en espagnol (tutoiement). Même page en fr/, en/, de/.
+     Les libellés du poste restent en anglais dans toutes les langues. Style et écrans communs :
+     ../commun/tuto.css et ../commun/ecrans.js. -->
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configurar IC-7300MK2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../commun/tuto.css">
+
+<div class="ortt">
+
+<header class="band tete">
+<nav class="langues" aria-label="Idioma"><a href="../fr/ic7300mk2.html" hreflang="fr">FR</a><a href="../en/ic7300mk2.html" hreflang="en">EN</a><a href="../de/ic7300mk2.html" hreflang="de">DE</a><b>ES</b></nav>
+<div class="in">
+  <div>
+    <h1>Configura tu IC-7300MK2 para <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span></h1>
+    <p class="chapeau">Cuatro ajustes en el transceptor y un reinicio: unos 10 minutos, una sola vez.</p>
+    <p><span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> es una <b>aplicación Android</b> que se conecta directamente al transceptor por la red, sin ordenador en la estación. Para ello, el transceptor debe estar conectado a tu router, tener una cuenta de usuario y aceptar el control remoto.</p>
+    <ul class="besoin"><li>Un cable Ethernet</li><li>Tu router (el teléfono en el Wi-Fi del mismo router)</li><li>El transceptor encendido</li><li>Un teléfono o tableta Android con <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span></li></ul>
+    <p style="font-size:15px;margin-top:14px">Solo para operadores cualificados: lee «Responsabilidad y límites» al final de la página antes de emitir.</p>
+  </div>
+  <figure><div class="scr" data-ecran="remote1"></div><figcaption style="color:#c8d8e6">El ajuste clave: «Network Control» en ON. El marco rojo indica dónde tocar.</figcaption></figure>
+</div></header>
+
+<section class="band resume"><div class="in">
+  <h2>Lo que vas a ajustar</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Ajuste del transceptor</th><th>Dónde</th><th>Valor</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Ajuste">Cuenta de usuario</td><td data-l="Dónde"><code>SET › Network › Remote Settings › Network User1</code></td><td data-l="Valor" class="val">ID + contraseña</td></tr>
+      <tr><td data-l="Ajuste">Control remoto</td><td data-l="Dónde"><code>SET › Network › Remote Settings</code></td><td data-l="Valor" class="val">Network Control: ON</td></tr>
+      <tr><td data-l="Ajuste">TOT del transceptor</td><td data-l="Dónde"><code>SET › Function</code></td><td data-l="Valor" class="val">3 min</td></tr>
+      <tr><td data-l="Ajuste">Dirección de red</td><td data-l="Dónde"><code>SET › Network</code></td><td data-l="Valor" class="val">DHCP: ON (de fábrica)</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:12px">Todo lo demás (puertos 50001 a 50003, fuente de modulación, audio de red) se queda como está o lo ajusta la aplicación.</p>
+</div></section>
+
+<main class="band"><div class="in">
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">1</span>Conectar el transceptor</h2>
+      <p>Conecta la toma <b>[LAN]</b> de la parte trasera del transceptor a un puerto libre de tu router con un cable Ethernet.</p>
+      <p>Los pilotos <b>LINK/ACT</b> de la toma se encienden cuando el router responde.</p>
+      <div class="note bleu">El teléfono debe estar en el Wi-Fi del mismo router. Fuera de casa, usa la VPN de tu router: se explicará en otra guía.</div>
+    </div>
+    <div class="lan">
+      <svg viewBox="0 0 440 200" role="img" aria-label="Cable Ethernet conectado a la toma LAN del transceptor">
+        <rect x="10" y="20" width="250" height="160" rx="10" fill="#2a2e33"/>
+        <text x="135" y="48" fill="#cfd4d8" font-size="15" font-weight="700" text-anchor="middle">[LAN]</text>
+        <rect x="80" y="62" width="110" height="90" rx="4" fill="#0e1012" stroke="#6b7075" stroke-width="2"/>
+        <rect x="98" y="62" width="74" height="16" fill="#2a2e33"/>
+        <g fill="#c9a13b"><rect x="104" y="128" width="6" height="16"/><rect x="113" y="128" width="6" height="16"/><rect x="122" y="128" width="6" height="16"/><rect x="131" y="128" width="6" height="16"/><rect x="140" y="128" width="6" height="16"/><rect x="149" y="128" width="6" height="16"/><rect x="158" y="128" width="6" height="16"/><rect x="167" y="128" width="6" height="16"/></g>
+        <circle cx="62" cy="70" r="7" fill="#46d36b"/><text x="62" y="98" fill="#cfd4d8" font-size="12" text-anchor="middle">LINK</text>
+        <circle cx="208" cy="70" r="7" fill="#f3b33d"/><text x="208" y="98" fill="#cfd4d8" font-size="12" text-anchor="middle">ACT</text>
+        <path d="M190 108 H300 C330 108 340 108 360 90 S400 60 430 60" fill="none" stroke="#1d7fd6" stroke-width="14" stroke-linecap="round"/>
+        <rect x="186" y="92" width="40" height="32" rx="4" fill="#1d7fd6"/>
+        <text x="345" y="140" fill="#10202e" font-size="14" font-weight="700" text-anchor="middle">al router</text>
+      </svg>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">2</span>Abrir los ajustes de red</h2>
+      <ol class="faire">
+        <li>Pulsa la tecla <b>MENU</b>, debajo de la pantalla a la izquierda.</li>
+        <li>Toca <b>SET</b>.</li>
+        <li>Desplázate con ▼ (o el mando MULTI) y toca <b>Network</b>.</li>
+      </ol>
+      <p>En todos los menús: ▲ ▼ desplazan, tocar una línea la abre, <b>EXIT</b> vuelve atrás.</p>
+      <div class="note bleu">Si te equivocas, abre el ajuste, pulsa <b>QUICK</b> y toca <b>Default</b>: vuelve el valor de fábrica.</div>
+    </div>
+    <div class="ecrans deux">
+      <figure><div class="scr" data-ecran="menu"></div><figcaption>MENU: tocar SET.</figcaption></figure>
+      <figure><div class="scr" data-ecran="set2"></div><figcaption>SET, página 2: tocar Network.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">3</span>Crear tu cuenta</h2>
+      <span class="chemin">SET › Network › Remote Settings › Network User1</span>
+      <ol class="faire">
+        <li>En <b>Network</b>, baja hasta <b>Remote Settings</b> y tócalo.</li>
+        <li>Baja hasta <b>Network User1</b> y tócalo.</li>
+        <li><b>Network User1 ID</b>: escribe tu nombre de usuario (tu indicativo, por ejemplo) y luego <b>ENT</b>.</li>
+        <li><b>Network User1 Password</b>: escribe tu contraseña y luego <b>ENT</b>.</li>
+        <li><b>Network User1 Administrator</b>: pon <b>YES</b>.</li>
+      </ol>
+      <h3>Reglas de la contraseña</h3>
+      <p>De 8 a 16 caracteres, no un solo carácter repetido, sin espacios ni <code>\</code>. La tecla <b>[ab]</b> cambia el teclado (minúsculas, mayúsculas, cifras, símbolos).</p>
+      <div class="note">Apunta el ID y la contraseña: la aplicación te los pedirá. Dalos solo a personas autorizadas a emitir con tu transceptor.</div>
+    </div>
+    <div class="ecrans">
+      <figure><div class="scr" data-ecran="remote2"></div><figcaption>Remote Settings: tocar Network User1.</figcaption></figure>
+      <div class="ecrans deux">
+        <figure><div class="scr" data-ecran="user1"></div><figcaption>Las tres líneas de la cuenta.</figcaption></figure>
+        <figure><div class="scr" data-ecran="clavier"></div><figcaption>Escribir el ID y luego ENT.</figcaption></figure>
+      </div>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">4</span>Permitir el control remoto</h2>
+      <span class="chemin">SET › Network › Remote Settings</span>
+      <ol class="faire">
+        <li>Vuelve a <b>Remote Settings</b> (pulsa <b>EXIT</b> una vez).</li>
+        <li>Toca <b>Network Control</b> y luego <b>ON</b>.</li>
+      </ol>
+      <p>Viene en OFF de fábrica: es el olvido más frecuente. Sin él, el transceptor rechaza cualquier conexión.</p>
+      <p>No cambies los puertos (<code>50001</code>, <code>50002</code>, <code>50003</code>) ni <b>Internet Access Line</b>.</p>
+    </div>
+    <div class="ecrans deux">
+      <figure><div class="scr" data-ecran="remote1"></div><figcaption>Tocar Network Control.</figcaption></figure>
+      <figure><div class="scr" data-ecran="choixnc"></div><figcaption>Tocar ON.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">5</span>Poner el TOT del transceptor en 3 min</h2>
+      <span class="chemin">SET › Function › Time-Out Timer (CI-V)</span>
+      <ol class="faire">
+        <li>Pulsa <b>EXIT</b> hasta volver a <b>SET</b> y toca <b>Function</b>.</li>
+        <li>Baja hasta <b>Time-Out Timer (CI-V)</b> y tócalo.</li>
+        <li>Toca <b>3min</b>.</li>
+      </ol>
+      <p>Este temporizador corta la emisión al cabo de 3 min. Te protege si el teléfono o la red fallan mientras emites: el transceptor vuelve entonces a recepción por sí mismo.</p>
+      <div class="note bleu">Si lo olvidas, la aplicación lo detectará al conectar, rechazará emitir y te propondrá ajustarlo con un toque.</div>
+    </div>
+    <div class="ecrans deux">
+      <figure><div class="scr" data-ecran="function"></div><figcaption>Function: tocar Time-Out Timer (CI-V).</figcaption></figure>
+      <figure><div class="scr" data-ecran="choixtot"></div><figcaption>Tocar 3min.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">6</span>Apagar y encender el transceptor</h2>
+      <p>Pulsa <b>EXIT</b> varias veces, apaga el transceptor con <b>POWER</b> y vuelve a encenderlo.</p>
+      <p>Los ajustes de red, incluido Network Control, solo se aplican al volver a encender.</p>
+    </div>
+    <div class="note" style="align-self:center;font-size:17px">Sin este reinicio, la aplicación no podrá conectarse, aunque todo esté bien ajustado.</div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">7</span>Anotar la dirección del transceptor</h2>
+      <ol class="faire">
+        <li>Pulsa <b>QUICK</b>.</li>
+        <li>Toca <b>IP Information</b>.</li>
+        <li>Anota la <b>IP Address</b> (por ejemplo <code>192.168.1.50</code>).</li>
+      </ol>
+      <p>Tu router asigna esta dirección al transceptor (ajuste DHCP). Para que no cambie, resérvala en tu router (ver más abajo).</p>
+    </div>
+    <div class="ecrans deux">
+      <figure><div class="scr" data-ecran="quick"></div><figcaption>QUICK: tocar IP Information.</figcaption></figure>
+      <figure><div class="scr" data-ecran="ipinfo"></div><figcaption>La dirección que hay que introducir en la aplicación.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">8</span>Conectarse con la aplicación</h2>
+      <ol class="faire">
+        <li>En <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span>, introduce la <b>dirección</b> del transceptor, el <b>ID</b> y la <b>contraseña</b> del paso 3.</li>
+        <li>Toca <b>Conectar</b>.</li>
+      </ol>
+      <p>Durante la sesión, aparece un pequeño icono de red en la parte superior de la pantalla del transceptor.</p>
+      <p>Al conectar, la aplicación comprueba los ajustes del transceptor y ajusta ella misma lo que necesita. Al desconectar, los deja como estaban.</p>
+    </div>
+    <div class="note bleu" style="align-self:center">Un solo programa a la vez: cierra RS-BA1, wfview o cualquier otro programa conectado al transceptor antes de conectarte.</div>
+  </article>
+
+</div></main>
+
+<section class="band resume"><div class="in deux-col">
+  <div>
+    <h2>Lo que la aplicación ajusta sola</h2>
+    <p>No tienes que tocar estos menús. La aplicación los lee en cada conexión, los ajusta y los deja como estaban al salir.</p>
+    <ul>
+      <li><b>DATA OFF MOD</b> en <b>LAN</b>: el transceptor modula el audio que llega del teléfono en USB, LSB, AM y FM. <b>El micrófono del panel frontal queda silenciado durante la sesión.</b></li>
+      <li><b>VOX</b> desactivado durante la sesión.</li>
+      <li><b>CI-V Transceive</b>: el transceptor comunica sus cambios a la aplicación.</li>
+      <li><b>TOT del transceptor</b>: comprobado antes de cada emisión (paso 5).</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Dirección fija o reservada</h2>
+    <p><b>Lo más sencillo</b>: deja DHCP en ON y reserva la dirección del transceptor en tu router («reserva DHCP» o «IP estática», según el router).</p>
+    <p><b>Si no</b>, en <span class="chemin">SET › Network</span>: DHCP en <b>OFF</b>, luego <b>IP Address</b>, <b>Subnet Mask</b> (<code>255.255.255.0</code>), <b>Default Gateway</b> y <b>Primary DNS Server</b> con la dirección de tu router. Después apaga y enciende el transceptor.</p>
+    <div class="note">La dirección de fábrica <code>192.168.0.10</code> no sirve para la mayoría de los routers: con DHCP en OFF, cámbiala siempre.</div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Si no funciona</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Lo que ves</th><th>Causa probable</th><th>Qué hacer</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Síntoma">Conexión rechazada</td><td data-l="Causa">Network Control en OFF, o transceptor sin reiniciar</td><td data-l="Solución">Pasos 4 y 6</td></tr>
+      <tr><td data-l="Síntoma">Transceptor no encontrado</td><td data-l="Causa">Dirección errónea, o teléfono en otra red</td><td data-l="Solución">Paso 7; Wi-Fi del mismo router</td></tr>
+      <tr><td data-l="Síntoma">ID o contraseña rechazados</td><td data-l="Causa">Error de escritura, mayúsculas</td><td data-l="Solución">Volver a escribirlos en el paso 3</td></tr>
+      <tr><td data-l="Síntoma">Transceptor ya ocupado</td><td data-l="Causa">Otro programa está conectado</td><td data-l="Solución">Cerrar RS-BA1, wfview…</td></tr>
+      <tr><td data-l="Síntoma">Emisión rechazada: TOT del transceptor</td><td data-l="Causa">TOT en OFF</td><td data-l="Solución">Paso 5, o el toque que propone la aplicación</td></tr>
+      <tr><td data-l="Síntoma">Sin conexión tras un corte del router</td><td data-l="Causa">El transceptor recibió otra dirección</td><td data-l="Solución">Reservar la dirección en el router</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band resume" id="responsabilite"><div class="in">
+  <h2>Responsabilidad y límites</h2>
+  <div class="deux-col">
+    <div>
+      <h3>Tu uso, tu responsabilidad</h3>
+      <ul>
+        <li>La emisión está reservada a un <b>operador cualificado</b>, titular de una licencia de radioaficionado o de una autorización válida para las frecuencias, modos y potencia utilizados. La aplicación se usa bajo su exclusiva responsabilidad.</li>
+        <li>Debes respetar la normativa de tu país: plan de bandas, potencia, identificación, reglas de la operación remota. El control de bandas de la aplicación ayuda, pero no sustituye tu atención, y se puede desactivar.</li>
+        <li>Emite solo sobre una antena adecuada o una carga ficticia, con una ROE correcta. Respeta las distancias de seguridad frente a los campos electromagnéticos, para ti y tus vecinos.</li>
+        <li>No dejes que nadie emita con tus credenciales si no está autorizado: emitiría bajo tu responsabilidad.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Conviene saber</h3>
+      <ul>
+        <li><b>Sin ordenador en la estación, el transceptor es el último recurso.</b> Si el teléfono o la red fallan durante una emisión, el transceptor puede seguir emitiendo hasta su TOT: de ahí los 3 min del paso 5. La aplicación tiene su propio temporizador, más corto.</li>
+        <li><b>Si la aplicación se interrumpe</b> (batería agotada, cierre inesperado, red perdida), no ha podido dejar los ajustes del transceptor como estaban: el micrófono del panel frontal puede quedar silenciado. Vuelve a poner <span class="chemin">SET › Connectors › MOD Input › DATA OFF MOD</span> en <b>MIC,USB</b> (valor de fábrica), o vuelve a conectar la aplicación y desconéctala.</li>
+        <li><b>El protocolo de red de Icom no está cifrado.</b> Úsalo en tu red local o a través de la VPN de tu router. No abras puertos de tu router hacia el transceptor: cualquiera podría escuchar y, con tu contraseña, emitir.</li>
+        <li><span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> es software libre suministrado <b>tal cual, sin ninguna garantía</b> (licencia AGPL-3.0). Ni RF-DIY.COM ni sus colaboradores son responsables de daños al equipo, de una emisión no deseada ni de una infracción de la normativa.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<footer class="band pied"><div class="in">
+  <p>Las pantallas del transceptor están redibujadas de forma simplificada a partir del manual del IC-7300MK2. Los nombres pueden variar ligeramente según la versión del firmware del transceptor.</p>
+  <p>IC-7300MK2 y RS-BA1 son marcas de Icom Inc. <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> es software libre de RF-DIY.COM, sin relación con Icom.</p>
+</div></footer>
+
+</div>
+
+<script src="../commun/ecrans.js"></script>
+</html>

@@ -1,0 +1,252 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 RF-DIY.COM -->
+<!-- Tuto de réglage de l'IC-7300MK2 pour openRemoteTRXlan, en anglais. Même page en fr/, de/, es/.
+     Les libellés du poste restent en anglais dans toutes les langues. Style et écrans communs :
+     ../commun/tuto.css et ../commun/ecrans.js. -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IC-7300MK2 setup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../commun/tuto.css">
+
+<div class="ortt">
+
+<header class="band tete">
+<nav class="langues" aria-label="Language"><a href="../fr/ic7300mk2.html" hreflang="fr">FR</a><b>EN</b><a href="../de/ic7300mk2.html" hreflang="de">DE</a><a href="../es/ic7300mk2.html" hreflang="es">ES</a></nav>
+<div class="in">
+  <div>
+    <h1>Set up your IC-7300MK2 for <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span></h1>
+    <p class="chapeau">Four settings on the transceiver and a restart: about 10 minutes, once.</p>
+    <p><span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> is an <b>Android app</b> that connects directly to the transceiver over the network, with no computer at the station. For this, the transceiver must be plugged into your router, have a user account and accept remote control.</p>
+    <ul class="besoin"><li>An Ethernet cable</li><li>Your router (the phone on the same router's Wi-Fi)</li><li>The transceiver switched on</li><li>An Android phone or tablet with <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span></li></ul>
+    <p style="font-size:15px;margin-top:14px">For qualified operators only: read “Responsibility and limits” at the bottom of the page before transmitting.</p>
+  </div>
+  <figure><div class="scr" data-ecran="remote1"></div><figcaption style="color:#c8d8e6">The key setting: “Network Control” to ON. The red frame shows where to touch.</figcaption></figure>
+</div></header>
+
+<section class="band resume"><div class="in">
+  <h2>What you will set</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Transceiver setting</th><th>Where</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Setting">User account</td><td data-l="Where"><code>SET › Network › Remote Settings › Network User1</code></td><td data-l="Value" class="val">ID + password</td></tr>
+      <tr><td data-l="Setting">Remote control</td><td data-l="Where"><code>SET › Network › Remote Settings</code></td><td data-l="Value" class="val">Network Control: ON</td></tr>
+      <tr><td data-l="Setting">Transceiver TOT</td><td data-l="Where"><code>SET › Function</code></td><td data-l="Value" class="val">3 min</td></tr>
+      <tr><td data-l="Setting">Network address</td><td data-l="Where"><code>SET › Network</code></td><td data-l="Value" class="val">DHCP: ON (factory)</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:12px">Everything else (ports 50001 to 50003, modulation source, network audio) stays as it is or is set by the app.</p>
+</div></section>
+
+<main class="band"><div class="in">
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">1</span>Connect the transceiver</h2>
+      <p>Connect the <b>[LAN]</b> jack on the rear of the transceiver to a free port of your router with an Ethernet cable.</p>
+      <p>The <b>LINK/ACT</b> lights of the jack come on when the router answers.</p>
+      <div class="note bleu">The phone must be on the same router's Wi-Fi. Away from home, use your router's VPN: this will be covered in another guide.</div>
+    </div>
+    <div class="lan">
+      <svg viewBox="0 0 440 200" role="img" aria-label="Ethernet cable plugged into the transceiver's LAN jack">
+        <rect x="10" y="20" width="250" height="160" rx="10" fill="#2a2e33"/>
+        <text x="135" y="48" fill="#cfd4d8" font-size="15" font-weight="700" text-anchor="middle">[LAN]</text>
+        <rect x="80" y="62" width="110" height="90" rx="4" fill="#0e1012" stroke="#6b7075" stroke-width="2"/>
+        <rect x="98" y="62" width="74" height="16" fill="#2a2e33"/>
+        <g fill="#c9a13b"><rect x="104" y="128" width="6" height="16"/><rect x="113" y="128" width="6" height="16"/><rect x="122" y="128" width="6" height="16"/><rect x="131" y="128" width="6" height="16"/><rect x="140" y="128" width="6" height="16"/><rect x="149" y="128" width="6" height="16"/><rect x="158" y="128" width="6" height="16"/><rect x="167" y="128" width="6" height="16"/></g>
+        <circle cx="62" cy="70" r="7" fill="#46d36b"/><text x="62" y="98" fill="#cfd4d8" font-size="12" text-anchor="middle">LINK</text>
+        <circle cx="208" cy="70" r="7" fill="#f3b33d"/><text x="208" y="98" fill="#cfd4d8" font-size="12" text-anchor="middle">ACT</text>
+        <path d="M190 108 H300 C330 108 340 108 360 90 S400 60 430 60" fill="none" stroke="#1d7fd6" stroke-width="14" stroke-linecap="round"/>
+        <rect x="186" y="92" width="40" height="32" rx="4" fill="#1d7fd6"/>
+        <text x="345" y="140" fill="#10202e" font-size="14" font-weight="700" text-anchor="middle">to the router</text>
+      </svg>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">2</span>Open the network settings</h2>
+      <ol class="faire">
+        <li>Push the <b>MENU</b> key, below the screen on the left.</li>
+        <li>Touch <b>SET</b>.</li>
+        <li>Scroll with ▼ (or the MULTI knob) and touch <b>Network</b>.</li>
+      </ol>
+      <p>In every menu: ▲ ▼ scroll, touching a line opens it, <b>EXIT</b> goes back.</p>
+      <div class="note bleu">If you make a mistake, open the setting, push <b>QUICK</b> then touch <b>Default</b>: the factory value comes back.</div>
+    </div>
+    <div class="ecrans deux">
+      <figure><div class="scr" data-ecran="menu"></div><figcaption>MENU: touch SET.</figcaption></figure>
+      <figure><div class="scr" data-ecran="set2"></div><figcaption>SET, page 2: touch Network.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">3</span>Create your account</h2>
+      <span class="chemin">SET › Network › Remote Settings › Network User1</span>
+      <ol class="faire">
+        <li>In <b>Network</b>, scroll down to <b>Remote Settings</b> and touch it.</li>
+        <li>Scroll down to <b>Network User1</b> and touch it.</li>
+        <li><b>Network User1 ID</b>: type your user name (your call sign, for example), then <b>ENT</b>.</li>
+        <li><b>Network User1 Password</b>: type your password, then <b>ENT</b>.</li>
+        <li><b>Network User1 Administrator</b>: set <b>YES</b>.</li>
+      </ol>
+      <h3>Password rules</h3>
+      <p>8 to 16 characters, not a single repeated character, no space and no <code>\</code>. The <b>[ab]</b> key switches the keyboard (lower case, upper case, digits, symbols).</p>
+      <div class="note">Write down the ID and password: the app will ask for them. Only give them to people allowed to transmit with your transceiver.</div>
+    </div>
+    <div class="ecrans">
+      <figure><div class="scr" data-ecran="remote2"></div><figcaption>Remote Settings: touch Network User1.</figcaption></figure>
+      <div class="ecrans deux">
+        <figure><div class="scr" data-ecran="user1"></div><figcaption>The three lines of the account.</figcaption></figure>
+        <figure><div class="scr" data-ecran="clavier"></div><figcaption>Typing the ID, then ENT.</figcaption></figure>
+      </div>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">4</span>Allow remote control</h2>
+      <span class="chemin">SET › Network › Remote Settings</span>
+      <ol class="faire">
+        <li>Go back to <b>Remote Settings</b> (push <b>EXIT</b> once).</li>
+        <li>Touch <b>Network Control</b>, then <b>ON</b>.</li>
+      </ol>
+      <p>It is OFF from the factory: this is the most common oversight. Without it, the transceiver refuses every connection.</p>
+      <p>Do not change the ports (<code>50001</code>, <code>50002</code>, <code>50003</code>) or <b>Internet Access Line</b>.</p>
+    </div>
+    <div class="ecrans deux">
+      <figure><div class="scr" data-ecran="remote1"></div><figcaption>Touch Network Control.</figcaption></figure>
+      <figure><div class="scr" data-ecran="choixnc"></div><figcaption>Touch ON.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">5</span>Set the transceiver TOT to 3 min</h2>
+      <span class="chemin">SET › Function › Time-Out Timer (CI-V)</span>
+      <ol class="faire">
+        <li>Push <b>EXIT</b> until you are back in <b>SET</b>, then touch <b>Function</b>.</li>
+        <li>Scroll down to <b>Time-Out Timer (CI-V)</b> and touch it.</li>
+        <li>Touch <b>3min</b>.</li>
+      </ol>
+      <p>This timer stops the transmission after 3 min. It protects you if the phone or the network fails while you transmit: the transceiver then returns to receive by itself.</p>
+      <div class="note bleu">If you forget it, the app will see it when connecting, refuse to transmit and offer to set it with one tap.</div>
+    </div>
+    <div class="ecrans deux">
+      <figure><div class="scr" data-ecran="function"></div><figcaption>Function: touch Time-Out Timer (CI-V).</figcaption></figure>
+      <figure><div class="scr" data-ecran="choixtot"></div><figcaption>Touch 3min.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">6</span>Switch the transceiver off and on</h2>
+      <p>Push <b>EXIT</b> several times, then switch the transceiver off with <b>POWER</b> and back on.</p>
+      <p>The network settings, Network Control included, only take effect after switching back on.</p>
+    </div>
+    <div class="note" style="align-self:center;font-size:17px">Without this restart, the app cannot connect, even if everything is set correctly.</div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">7</span>Note the transceiver's address</h2>
+      <ol class="faire">
+        <li>Push <b>QUICK</b>.</li>
+        <li>Touch <b>IP Information</b>.</li>
+        <li>Note the <b>IP Address</b> (for example <code>192.168.1.50</code>).</li>
+      </ol>
+      <p>Your router gives this address to the transceiver (DHCP setting). So that it does not change, reserve it in your router (see below).</p>
+    </div>
+    <div class="ecrans deux">
+      <figure><div class="scr" data-ecran="quick"></div><figcaption>QUICK: touch IP Information.</figcaption></figure>
+      <figure><div class="scr" data-ecran="ipinfo"></div><figcaption>The address to enter in the app.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="etape">
+    <div>
+      <h2><span class="num">8</span>Connect with the app</h2>
+      <ol class="faire">
+        <li>In <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span>, enter the transceiver's <b>address</b>, the <b>ID</b> and the <b>password</b> from step 3.</li>
+        <li>Touch <b>Connect</b>.</li>
+      </ol>
+      <p>During the session, a small network icon is shown at the top of the transceiver's screen.</p>
+      <p>When connecting, the app checks the transceiver's settings and sets what it needs by itself. It puts them back as they were when disconnecting.</p>
+    </div>
+    <div class="note bleu" style="align-self:center">One program at a time: close RS-BA1, wfview or any other program connected to the transceiver before connecting.</div>
+  </article>
+
+</div></main>
+
+<section class="band resume"><div class="in deux-col">
+  <div>
+    <h2>What the app sets by itself</h2>
+    <p>You do not need to touch these menus. The app reads them at every connection, sets them and puts them back as they were when leaving.</p>
+    <ul>
+      <li><b>DATA OFF MOD</b> to <b>LAN</b>: the transceiver modulates the audio coming from the phone in USB, LSB, AM and FM. <b>The front panel microphone is muted during the session.</b></li>
+      <li><b>VOX</b> off during the session.</li>
+      <li><b>CI-V Transceive</b>: the transceiver reports its changes to the app.</li>
+      <li><b>Transceiver TOT</b>: checked before every transmission (step 5).</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Fixed or reserved address</h2>
+    <p><b>The simplest</b>: leave DHCP ON and reserve the transceiver's address in your router (“DHCP reservation” or “static leases”, depending on the router).</p>
+    <p><b>Otherwise</b>, in <span class="chemin">SET › Network</span>: DHCP to <b>OFF</b>, then <b>IP Address</b>, <b>Subnet Mask</b> (<code>255.255.255.0</code>), <b>Default Gateway</b> and <b>Primary DNS Server</b> with your router's address. Then switch the transceiver off and on.</p>
+    <div class="note">The factory address <code>192.168.0.10</code> does not suit most routers: with DHCP OFF, always change it.</div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>If it does not work</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>What you see</th><th>Likely cause</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Symptom">Connection refused</td><td data-l="Cause">Network Control OFF, or transceiver not restarted</td><td data-l="Fix">Steps 4 and 6</td></tr>
+      <tr><td data-l="Symptom">Transceiver not found</td><td data-l="Cause">Wrong address, or phone on another network</td><td data-l="Fix">Step 7; same router's Wi-Fi</td></tr>
+      <tr><td data-l="Symptom">ID or password refused</td><td data-l="Cause">Typo, upper case</td><td data-l="Fix">Type them again in step 3</td></tr>
+      <tr><td data-l="Symptom">Transceiver already in use</td><td data-l="Cause">Another program is connected</td><td data-l="Fix">Close RS-BA1, wfview…</td></tr>
+      <tr><td data-l="Symptom">Transmitting refused: transceiver TOT</td><td data-l="Cause">TOT is OFF</td><td data-l="Fix">Step 5, or the one-tap fix offered by the app</td></tr>
+      <tr><td data-l="Symptom">No connection after a router power cut</td><td data-l="Cause">The transceiver got another address</td><td data-l="Fix">Reserve the address in the router</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band resume" id="responsabilite"><div class="in">
+  <h2>Responsibility and limits</h2>
+  <div class="deux-col">
+    <div>
+      <h3>Your use, your responsibility</h3>
+      <ul>
+        <li>Transmitting is reserved for a <b>qualified operator</b> holding an amateur radio licence or an authorisation valid for the frequencies, modes and power used. The app is used under their sole responsibility.</li>
+        <li>You must follow the regulations of your country: band plan, power, identification, rules for remote operation. The app's band check helps but does not replace your attention, and it can be turned off.</li>
+        <li>Only transmit into a suitable antenna or a dummy load, with a correct SWR. Respect safety distances from electromagnetic fields, for yourself and your neighbours.</li>
+        <li>Do not let anyone transmit with your credentials unless they are allowed to: they would transmit under your responsibility.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Good to know</h3>
+      <ul>
+        <li><b>With no computer at the station, the transceiver is the last line of defence.</b> If the phone or the network fails during a transmission, the transceiver may stay in transmit until its TOT: hence the 3 min of step 5. The app has its own, shorter timer.</li>
+        <li><b>If the app is interrupted</b> (flat battery, crash, network lost), it could not put the transceiver's settings back: the front panel microphone may stay muted. Set <span class="chemin">SET › Connectors › MOD Input › DATA OFF MOD</span> back to <b>MIC,USB</b> (factory value), or connect the app again and then disconnect it.</li>
+        <li><b>Icom's network protocol is not encrypted.</b> Use it on your local network or through your router's VPN. Do not open your router's ports to the transceiver: anyone could listen and, with your password, transmit.</li>
+        <li><span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> is free software provided <b>as is, without any warranty</b> (AGPL-3.0 licence). Neither RF-DIY.COM nor its contributors can be held liable for damage to equipment, an unwanted transmission or a breach of regulations.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<footer class="band pied"><div class="in">
+  <p>The transceiver screens are redrawn in a simplified way from the IC-7300MK2 manual. Labels may differ slightly depending on the transceiver's firmware version.</p>
+  <p>IC-7300MK2 and RS-BA1 are trademarks of Icom Inc. <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> is free software by RF-DIY.COM, not affiliated with Icom.</p>
+</div></footer>
+
+</div>
+
+<script src="../commun/ecrans.js"></script>
+</html>
