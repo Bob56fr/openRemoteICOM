@@ -117,6 +117,9 @@ object RigHub {
     const val PREF_MIC_ECHO = "mic_echo"
     const val PREF_MIC_NOISE = "mic_noise"
     const val PREF_DRIVING = "driving_manual"
+    /** Onglet Audio (lot L5 ter) : roger bip (TypeRoger.cle) et gain du son reçu (dB). */
+    const val PREF_ROGER = "roger_bip"
+    const val PREF_GAIN_RX = "gain_rx_db"
     const val PREF_DRIVING_AUTO = "driving_auto"
 
     internal data class Request(val account: StationAccount, val password: String, val useMic: Boolean)
@@ -195,6 +198,24 @@ object RigHub {
     fun dismissRigNotice() { service?.onRig { session, now -> session.dismissRigNotice(now) } }
     /** Fenêtre du TOT du poste fermée (docs/tot-poste-cahier-des-charges.md). */
     fun dismissRigTot() { service?.onRig { session, now -> session.dismissRigTot(now) } }
+
+    /** Onglet Audio : roger bip choisi (gardé dans le téléphone). */
+    fun setRoger(context: Context, type: com.rfdiy.openremotetrxlan.logic.TypeRoger) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(PREF_ROGER, type.cle).apply()
+        service?.onRig { session, _ -> session.setRogerBip(type.dureeMs) }
+    }
+
+    /** Onglet Audio : gain du son reçu, de -12 à +12 dB (gardé dans le téléphone). */
+    fun setGainRx(context: Context, db: Int) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(PREF_GAIN_RX, db.coerceIn(-12, 12)).apply()
+        service?.setGainRx(db.coerceIn(-12, 12))
+    }
+
+    /** Onglet Audio : niveau de modulation LAN du poste (0 à 255), gardé pour ce poste et appliqué à chaque connexion. */
+    fun setNiveauLan(v: Int) { service?.setNiveauLan(v.coerceIn(0, 255)) }
+
+    /** Onglet Audio : squelch appliqué au son LAN (« AF SQL »). */
+    fun setAfSqlLan(on: Boolean) { service?.setAfSqlLan(on) }
 
     /** Assistant d'étalonnage du squelch ouvert ou fermé (lot L5 bis) : relecture rapide du réglage SQL. */
     fun squelchCalibration(on: Boolean) { service?.onRig { session, now -> session.squelchCalibration(now, on) } }

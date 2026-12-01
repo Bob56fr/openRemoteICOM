@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 RF-DIY.COM
+package com.rfdiy.openremotetrxlan.app
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import com.rfdiy.openremotetrxlan.core.RigHub
+import com.rfdiy.openremotetrxlan.logic.LinkStatus
+import com.rfdiy.openremotetrxlan.logic.Tr
+import com.rfdiy.openremotetrxlan.logic.TypeRoger
+
+/**
+ * Onglet Audio (lot L5 ter) : roger bip, niveau du son reçu (gain du téléphone, le poste n'en a pas pour le LAN),
+ * niveau de modulation LAN du poste, squelch sur le son LAN.
+ */
+@Composable
+internal fun RigScope.AudioTab() {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences(RigHub.PREFS, android.content.Context.MODE_PRIVATE) }
+    val connecte = rig.status == LinkStatus.CONNECTED
+    val enEmission = rig.ptt?.transmitting == true
+
+    Panel {
+        Text(Tr.t("lan.audio.roger"), style = MaterialTheme.typography.titleSmall)
+        Text(Tr.t("lan.audio.roger_texte"), style = MaterialTheme.typography.bodySmall)
+        var roger by remember { mutableStateOf(TypeRoger.deCle(prefs.getString(RigHub.PREF_ROGER, null))) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (t in TypeRoger.entries) {
+                FilterChip(
+                    selected = roger == t,
+                    onClick = { roger = t; RigHub.setRoger(context, t) },
+                    label = { Text(Tr.t("lan.audio.roger_" + t.cle)) },
+                )
+            }
+        }
+    }
+
+    Panel {
+        var gain by remember { mutableIntStateOf(prefs.getInt(RigHub.PREF_GAIN_RX, 0)) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(Tr.t("lan.audio.rx"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Text((if (gain > 0) "+" else "") + "$gain dB", style = MaterialTheme.typography.labelLarge)
+        }
+        Text(Tr.t("lan.audio.rx_texte"), style = MaterialTheme.typography.bodySmall)
+        Slider(
+            value = gain.toFloat(), onValueChange = { gain = Math.round(it) }, valueRange = -12f..12f, steps = 23,
+            onValueChangeFinished = { RigHub.setGainRx(context, gain) },
+        )
+    }
+
+    Panel {
+        Text(Tr.t("lan.audio.tx"), style = MaterialTheme.typography.titleSmall)
+        Text(Tr.t("lan.audio.tx_texte"), style = MaterialTheme.typography.bodySmall)
+        if (!connecte) {
+            Text(Tr.t("lan.audio.deconnecte"), style = MaterialTheme.typography.bodySmall)
+        } else {
+            val lu = rig.niveauLan
+            var niveau by remember { mutableFloatStateOf((lu ?: 255).toFloat()) }
+            var touche by remember { mutableStateOf(false) }
+            LaunchedEffect(lu) { if (!touche && lu != null) niveau = lu.toFloat() }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(Tr.t("lan.audio.tx_lu", "valeur" to (lu?.let { Math.round(it * 100 / 255.0) } ?: "?")),
+                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                Text("${Math.round(niveau * 100 / 255)} %", style = MaterialTheme.typography.labelLarge)
+            }
+            Slider(
+                value = niveau, onValueChange = { niveau = it; touche = true }, valueRange = 0f..255f, enabled = !enEmission,
+                onValueChangeFinished = { RigHub.setNiveauLan(Math.round(niveau)); touche = false },
+            )
+        }
+    }
+
+    Panel {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AppSwitch(
+                checked = rig.afSqlLan == true, enabled = connecte && !enEmission && rig.afSqlLan != null,
+                onCheckedChange = { RigHub.setAfSqlLan(it) },
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(Tr.t("lan.audio.afsql"), style = MaterialTheme.typography.titleSmall)
+        }
+        Text(Tr.t("lan.audio.afsql_texte"), style = MaterialTheme.typography.bodySmall)
+    }
+}

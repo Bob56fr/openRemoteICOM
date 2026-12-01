@@ -20,6 +20,7 @@ class ListeFermee(private val m: ModelePoste) {
         intArrayOf(0x16, 0x02), intArrayOf(0x16, 0x22), intArrayOf(0x16, 0x40), intArrayOf(0x16, 0x41), intArrayOf(0x16, 0x46),
         intArrayOf(0x1A, 0x05, 0x00, m.menuDataOffMod), intArrayOf(0x1A, 0x05, 0x00, m.menuDataMod),
         intArrayOf(0x1A, 0x05, 0x00, m.menuNiveauLan), intArrayOf(0x1A, 0x05, 0x00, m.menuTot),
+        intArrayOf(0x1A, 0x05, 0x00, m.menuAfSqlLan),
         // Spectre (lot L5)
         intArrayOf(0x27, 0x10), intArrayOf(0x27, 0x11), intArrayOf(0x27, 0x14, 0x00), intArrayOf(0x27, 0x15, 0x00),
         intArrayOf(0x27, 0x19, 0x00), intArrayOf(0x27, 0x1A, 0x00),
@@ -53,6 +54,9 @@ class ListeFermee(private val m: ModelePoste) {
             commence(0x1A, 0x05, 0x00, m.menuDataOffMod) && c.size == 5 && c[4] in 0..m.sourceMax -> true
             commence(0x1A, 0x05, 0x00, m.menuDataMod) && c.size == 5 && c[4] in 0..m.sourceMax -> true
             commence(0x1A, 0x05, 0x00, m.menuTot) && c.size == 5 && c[4] in m.totValeurs.keys -> true
+            // Audio (lot L5 ter) : niveau de modulation LAN 0000 à 0255, AF SQL du son LAN
+            commence(0x1A, 0x05, 0x00, m.menuNiveauLan) && c.size == 6 && bcdValide(corps, 4, 2) && Civ.lireNiveau(corps, 4) <= 255 -> true
+            commence(0x1A, 0x05, 0x00, m.menuAfSqlLan) && c.size == 5 && c[4] in 0..1 -> true
             // Spectre (lot L5) : marche, sortie des données, mode, demi-largeur de la liste, vitesse, référence ±20 dB
             (commence(0x27, 0x10) || commence(0x27, 0x11)) && c.size == 3 && c[2] in 0..1 -> true
             commence(0x27, 0x14, 0x00) && c.size == 4 && c[3] in 0..3 -> true

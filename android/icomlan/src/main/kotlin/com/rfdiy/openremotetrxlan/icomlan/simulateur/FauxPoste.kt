@@ -93,7 +93,7 @@ class FauxPoste(
     /** Heure du dernier son d'émission reçu du client (-1 : jamais). */
     var dernierSonRecu = -1L
         private set
-    val menus = mutableMapOf(0x84 to 4, 0x85 to 1, 0x83 to 255, 0x89 to 1, 0x32 to 1)
+    val menus = mutableMapOf(0x84 to 4, 0x85 to 1, 0x83 to 255, 0x89 to 1, 0x32 to 1, 0x80 to 0)
     var puissance = 255
     val tramesRecues = mutableListOf<ByteArray>()
 

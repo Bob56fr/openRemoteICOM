@@ -57,7 +57,7 @@ private const val PREF_TEXT_PCT = "tablet_text_pct"
 private const val PREF_HF = "tablet_hf_on"
 private const val PREF_AUDIO = "tablet_audio_on"
 private const val PREF_SPLIT = "tablet_split"
-private val SECTIONS = listOf(Tab.MEMOIRES, Tab.REGLAGES)
+private val SECTIONS = listOf(Tab.MEMOIRES, Tab.AUDIO, Tab.REGLAGES)
 
 /**
  * Tablette, fenêtre LARGE en paysage (lot A5 ; choix de l'utilisateur du 2026-11-09, étape 152).
@@ -195,6 +195,7 @@ internal fun RigScope.TabletLayout(
                                     textPct = pct
                                     prefs.edit().putInt(PREF_TEXT_PCT, pct).apply()
                                 }
+                                Tab.AUDIO -> AudioTab()
                                 else -> MemoriesTab(mini = false)
                             }
                         }

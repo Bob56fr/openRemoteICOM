@@ -21,6 +21,17 @@ class MemoryStore(context: Context) {
     }
 }
 
+/** Préférences audio du poste (lot L5 ter), par compte : niveau de modulation LAN (0 à 255), AF SQL du son LAN. */
+class AudioPosteStore(context: Context) {
+    private val prefs = context.getSharedPreferences("audio_poste", Context.MODE_PRIVATE)
+
+    fun niveauLan(compte: String): Int? = prefs.getInt("$compte.lan", -1).takeIf { it in 0..255 }
+    fun afSqlLan(compte: String): Boolean? = if (prefs.contains("$compte.afsql")) prefs.getBoolean("$compte.afsql", false) else null
+
+    fun saveNiveauLan(compte: String, v: Int) = prefs.edit().putInt("$compte.lan", v.coerceIn(0, 255)).apply()
+    fun saveAfSqlLan(compte: String, on: Boolean) = prefs.edit().putBoolean("$compte.afsql", on).apply()
+}
+
 /** Étalonnage du squelch (lot L5 bis), par compte : 10 valeurs SQL de 0 à 1 séparées par « ; ». */
 class SquelchStore(context: Context) {
     private val prefs = context.getSharedPreferences("squelch", Context.MODE_PRIVATE)

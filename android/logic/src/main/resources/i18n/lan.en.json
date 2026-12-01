@@ -66,5 +66,19 @@
   "lan.sqlcal.effacer": "Clear the calibration",
   "lan.sqlcal.etat_oui": "Squelch calibrated for this transceiver.",
   "lan.sqlcal.etat_non": "Squelch not calibrated: estimated marker.",
-  "lan.sqlcal.connecte": "Connect to the transceiver to calibrate it."
+  "lan.sqlcal.connecte": "Connect to the transceiver to calibrate it.",
+  "lan.audio.onglet": "Audio",
+  "lan.audio.roger": "Roger beep",
+  "lan.audio.roger_texte": "Beep sent at the end of your transmission (second PTT press), so others know you are done. Never on STOP or a safety cut.",
+  "lan.audio.roger_aucun": "None",
+  "lan.audio.roger_court": "Short",
+  "lan.audio.roger_deux_tons": "Two tones",
+  "lan.audio.rx": "Received audio level",
+  "lan.audio.rx_texte": "The transceiver cannot set the level of the audio sent over the network: this gain is applied in the phone, on top of its volume.",
+  "lan.audio.tx": "Modulation level (TX)",
+  "lan.audio.tx_texte": "Transceiver “LAN MOD Level” setting. Adjust it while watching ALC during a transmission. Your original value is restored when you disconnect.",
+  "lan.audio.tx_lu": "Read from the transceiver: {valeur} %",
+  "lan.audio.afsql": "Squelch on received audio",
+  "lan.audio.afsql_texte": "When the transceiver squelch is closed, no more hiss reaches the phone (“AF SQL” setting of the LAN output).",
+  "lan.audio.deconnecte": "Connect to the transceiver to set modulation and audio squelch."
 }

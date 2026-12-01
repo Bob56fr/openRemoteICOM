@@ -22,6 +22,8 @@ class Scrutateur(private val modele: ModelePoste, private val commandeur: Comman
         Lecture(intArrayOf(0x1A, 0x05, 0x00, modele.menuTot), 5000, 5000),
         Lecture(intArrayOf(0x1A, 0x05, 0x00, modele.menuDataOffMod), 3000, 3000),
         Lecture(intArrayOf(0x16, 0x46), 3000, 3000),
+        Lecture(intArrayOf(0x1A, 0x05, 0x00, modele.menuNiveauLan), 5000, 10_000),
+        Lecture(intArrayOf(0x1A, 0x05, 0x00, modele.menuAfSqlLan), 5000, 10_000),
         // Affichage : S-mètre en réception, Po / TOS / ALC en émission, réglages de réception.
         Lecture(intArrayOf(0x15, 0x02), 250, 60_000),
         Lecture(intArrayOf(0x15, 0x11), 60_000, 300),

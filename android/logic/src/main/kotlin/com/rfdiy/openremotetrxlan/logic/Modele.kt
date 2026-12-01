@@ -15,6 +15,7 @@ class ModelePoste(
     val menuDataMod: Int,
     val menuNiveauLan: Int,
     val menuTot: Int,
+    val menuAfSqlLan: Int,
     val sourceLan: Int,
     val sourceMax: Int,
     /** Valeur CI-V du TOT -> durée en secondes (0 = OFF). */
@@ -48,6 +49,7 @@ class ModelePoste(
                 menuDataMod = hexa("menu.data_mod"),
                 menuNiveauLan = hexa("menu.niveau_lan"),
                 menuTot = hexa("menu.tot"),
+                menuAfSqlLan = hexa("menu.lan_af_sql"),
                 sourceLan = entier("source.lan"),
                 sourceMax = entier("source.max"),
                 totValeurs = tot,

@@ -100,6 +100,8 @@ class RigService : Service() {
     private var micVoulu = false                                  // fil du lien
     private var micOuverture: Job? = null                         // fil « rig »
     private var prochainCasque = 0L                               // fil du lien
+    private var roger: com.rfdiy.openremotetrxlan.logic.GenerateurRoger? = null   // fil du lien
+    private var dernierRoger = 0L                                 // fil du lien
     private var reseauActuel: Network? = null
     private val devices = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>?) {
@@ -139,7 +141,12 @@ class RigService : Service() {
         s.onSpectre = { frame -> RigHub.publishSpectrum(frame) }
         s.onAlerte = { kind -> sounds.play(kind) }
         s.onBip = { sounds.play(LinkAlert.SWR_HIGH) }
+        val prefs = getSharedPreferences(RigHub.PREFS, MODE_PRIVATE)
+        s.setRogerBip(com.rfdiy.openremotetrxlan.logic.TypeRoger.deCle(prefs.getString(RigHub.PREF_ROGER, null)).dureeMs)
         if (compte != null) {
+            val audio = AudioPosteStore(this)
+            s.setNiveauLan(now(), audio.niveauLan(compte.id))
+            s.setAfSqlLan(now(), audio.afSqlLan(compte.id))
             SquelchStore(this).load(compte.id)?.let { s.setSquelchCal(now(), it) }
             s.onMemoires = { m -> MemoryStore(this).save(compte.id, m) }
             s.onBandes = { b -> BandStore(this).save(compte.id, b) }
@@ -226,6 +233,20 @@ class RigService : Service() {
         }
     }
 
+    internal fun setGainRx(db: Int) {
+        executor.execute { reception?.gainDb = db.toFloat() }
+    }
+
+    internal fun setNiveauLan(v: Int) {
+        executor.execute { request?.let { AudioPosteStore(this).saveNiveauLan(it.account.id, v) } }
+        onRig { s, t -> s.setNiveauLan(t, v) }
+    }
+
+    internal fun setAfSqlLan(on: Boolean) {
+        executor.execute { request?.let { AudioPosteStore(this).saveAfSqlLan(it.account.id, on) } }
+        onRig { s, t -> s.setAfSqlLan(t, on) }
+    }
+
     /** Étalonnage du squelch enregistré (ou effacé, null) pour le poste connecté. */
     internal fun saveSquelchCal(points: List<Double>?) {
         executor.execute { request?.let { SquelchStore(this).save(it.account.id, points) } }
@@ -260,7 +281,17 @@ class RigService : Service() {
         l.apresTic = { c, t ->
             session.pilote.securite.micCasque = headsetMic
             session.tick(t, c.silenceMs(t))
-            val voulu = session.doitEnvoyerSon && req.useMic
+            // Roger bip : le son d'émission est le bip (fabriqué ici), le micro se ferme.
+            if (session.enRoger) {
+                val g = roger ?: com.rfdiy.openremotetrxlan.logic.GenerateurRoger(
+                    com.rfdiy.openremotetrxlan.logic.TypeRoger.deCle(getSharedPreferences(RigHub.PREFS, MODE_PRIVATE).getString(RigHub.PREF_ROGER, null)),
+                ).also { roger = it }
+                if (t - dernierRoger >= 20 && session.doitEnvoyerSon) {
+                    if (c.envoyerSon(g.tranche(), t)) session.surSonEmis(t)
+                    dernierRoger = t
+                }
+            } else roger = null
+            val voulu = session.doitEnvoyerSon && req.useMic && !session.enRoger
             if (voulu != micVoulu) {
                 micVoulu = voulu
                 executor.execute { setMicOpen(voulu) }
@@ -272,6 +303,7 @@ class RigService : Service() {
         }
         reception = SonReception().also {
             it.muet = userMuted || focusLost
+            it.gainDb = getSharedPreferences(RigHub.PREFS, MODE_PRIVATE).getInt(RigHub.PREF_GAIN_RX, 0).toFloat()
             it.prise = prise
             it.demarrer()
         }

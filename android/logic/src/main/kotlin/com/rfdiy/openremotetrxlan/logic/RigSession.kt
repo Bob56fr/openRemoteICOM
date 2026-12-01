@@ -54,6 +54,11 @@ class RigSession(
     /** Balayage du spectre du poste (lot L5), sur le fil du client. */
     var onSpectre: ((SpectrumFrame) -> Unit)? = null
 
+    /** Préférences audio du poste (lot L5 ter), appliquées à chaque connexion ; null = ne pas toucher. */
+    private var prefNiveauLan: Int? = null
+    private var prefAfSqlLan: Boolean? = null
+    private var prefsAppliquees = false
+
     /** Étalonnage du squelch gardé dans le téléphone pour ce poste (lot L5 bis), ou null. */
     private var squelchCal: List<Double>? = null
 
@@ -110,6 +115,7 @@ class RigSession(
                 hello = construireHello()
                 pilote.surFluxOuverts(now)
                 pilote.scrutateur.spectre = spectreVoulu
+                prefsAppliquees = false
                 if (spectreVoulu) appliquerSpectre()
                 log(Tr.t("lan.ready"), LogLevel.INFO)
             }
@@ -158,6 +164,7 @@ class RigSession(
     fun tick(now: Long, silenceMs: Long) {
         maintenant = now
         pilote.tic(now, silenceMs)
+        if (!prefsAppliquees && status == LinkStatus.CONNECTED) appliquerPrefsAudio()
         val r = pilote.securite.dernierRetour
         if (r != null && r != dernierRetour) {
             dernierRetour = r
@@ -224,6 +231,37 @@ class RigSession(
         why?.let { log(it, LogLevel.WARN) }
         pilote.stop(now)
         publish(now)
+    }
+
+    /** Roger bip (lot L5 ter) : durée en ms, 0 = aucun. */
+    fun setRogerBip(ms: Long) {
+        pilote.securite.rogerBipMs = ms.coerceIn(0, 500)
+    }
+
+    /** Le son d'émission doit être le roger bip (la couche Android le fabrique), pas le micro. */
+    val enRoger get() = pilote.securite.enRoger
+
+    /** Niveau de modulation LAN voulu (0 à 255) : écrit au poste, gardé, appliqué à chaque connexion. */
+    fun setNiveauLan(now: Long, v: Int?) {
+        prefNiveauLan = v?.coerceIn(0, 255)
+        prefsAppliquees = false
+        publish(now)
+    }
+
+    /** Squelch appliqué au son LAN (« AF SQL ») voulu, ou null pour ne pas y toucher. */
+    fun setAfSqlLan(now: Long, on: Boolean?) {
+        prefAfSqlLan = on
+        prefsAppliquees = false
+        publish(now)
+    }
+
+    /** Applique les préférences dès que les valeurs d'origine sont relues (et jamais pendant une émission). */
+    private fun appliquerPrefsAudio() {
+        if (pilote.securite.phase != Phase.RECEPTION) return
+        val r = pilote.reglages
+        val ok1 = prefNiveauLan?.let { r.appliquerPreference(Reglage.NIVEAU_LAN, it) } ?: true
+        val ok2 = prefAfSqlLan?.let { r.appliquerPreference(Reglage.AF_SQL_LAN, if (it) 1 else 0) } ?: true
+        prefsAppliquees = ok1 && ok2
     }
 
     /** Une tranche de son d'émission vient de partir (chien de garde du son). */
@@ -437,7 +475,7 @@ class RigSession(
         val s = pilote.securite
         val mode = nomMode()
         val filtre = e.filtre?.valeur
-        val enEmission = s.phase == Phase.EMISSION || s.phase == Phase.DEMANDE || s.phase == Phase.EMISSION_EXTERNE
+        val enEmission = s.phase == Phase.EMISSION || s.phase == Phase.DEMANDE || s.phase == Phase.ROGER || s.phase == Phase.EMISSION_EXTERNE
         val fonctions = buildMap {
             e.nb?.let { put("NB", it.valeur != 0) }
             e.nr?.let { put("NR", it.valeur != 0) }
@@ -459,7 +497,7 @@ class RigSession(
             state = when (s.phase) {
                 Phase.RECEPTION -> "RX"
                 Phase.PREPARATION, Phase.DEMANDE -> "KEYING"
-                Phase.EMISSION, Phase.EMISSION_EXTERNE, Phase.LIAISON_PERDUE_EN_EMISSION -> "TX"
+                Phase.EMISSION, Phase.ROGER, Phase.EMISSION_EXTERNE, Phase.LIAISON_PERDUE_EN_EMISSION -> "TX"
                 Phase.RETOUR -> "UNKEYING"
             },
             owner = when (s.phase) {
@@ -533,6 +571,8 @@ class RigSession(
             rigNotice = notice,
             rigNoticeBad = noticeBad,
             reglages = ecarts,
+            niveauLan = if (status == LinkStatus.CONNECTED) pilote.etat.menu(modele.menuNiveauLan)?.valeur else null,
+            afSqlLan = if (status == LinkStatus.CONNECTED) pilote.etat.menu(modele.menuAfSqlLan)?.valeur?.let { it != 0 } else null,
             refus = if (status == LinkStatus.CONNECTED) pilote.refus(t) else emptyList(),
         )
         if (next != snapshot) {

@@ -69,6 +69,11 @@ enum class Phase {
     /** PTT à 1 envoyé, en attente de sa relecture. */
     DEMANDE,
     EMISSION,
+    /**
+     * Roger bip (lot L5 ter) : fin d'émission VOULUE, le bip part dans le son pendant [SecuriteEmission.rogerBipMs],
+     * puis PTT à 0. Toujours surveillée comme une émission ; tout autre retour coupe tout de suite, sans bip.
+     */
+    ROGER,
     /** PTT à 0 envoyé (et répété), en attente de sa relecture. */
     RETOUR,
     /** Émission lancée hors de l'application (façade, USB, autre logiciel) : STOP disponible. */
@@ -103,6 +108,12 @@ class SecuriteEmission(
     var derniersRefus: List<Refus> = emptyList()
         private set
 
+    /** Durée du roger bip à la fin voulue d'une émission ; 0 = pas de bip (lot L5 ter). */
+    var rogerBipMs = 0L
+
+    /** Le son d'émission doit être le roger bip (et non le micro). */
+    val enRoger get() = phase == Phase.ROGER
+
     /** Micro du casque Bluetooth utilisé pour l'émission (fourni par la couche Android). */
     var micCasque = false
 
@@ -116,14 +127,14 @@ class SecuriteEmission(
     private var bipFait = false
     private var silence = 0L
 
-    val enEmission get() = phase == Phase.DEMANDE || phase == Phase.EMISSION || phase == Phase.PREPARATION
+    val enEmission get() = phase == Phase.DEMANDE || phase == Phase.EMISSION || phase == Phase.PREPARATION || phase == Phase.ROGER
 
     /** Le micro doit-il envoyer son son ? Non dès que le poste se tait plus d'une seconde (règle 7). */
-    val doitEnvoyerSon get() = (phase == Phase.DEMANDE || phase == Phase.EMISSION) && silence < config.silenceArretSonMs
+    val doitEnvoyerSon get() = (phase == Phase.DEMANDE || phase == Phase.EMISSION || phase == Phase.ROGER) && silence < config.silenceArretSonMs
 
     fun vue(t: Long) = VueEmission(
         phase,
-        if (phase == Phase.EMISSION) (config.totEffectifMs - (t - debutEmission)).coerceAtLeast(0) else null,
+        if (phase == Phase.EMISSION || phase == Phase.ROGER) (config.totEffectifMs - (t - debutEmission)).coerceAtLeast(0) else null,
         dernierRetour,
         derniersRefus,
     )
@@ -185,7 +196,8 @@ class SecuriteEmission(
                 }
                 return emptyList()
             }
-            Phase.PREPARATION, Phase.DEMANDE, Phase.EMISSION -> retour(Retour.BASCULE, t)
+            Phase.EMISSION -> if (rogerBipMs > 0) changer(Phase.ROGER, t) else retour(Retour.BASCULE, t)
+            Phase.PREPARATION, Phase.DEMANDE, Phase.ROGER -> retour(Retour.BASCULE, t)
             Phase.EMISSION_EXTERNE -> retour(Retour.STOP, t)
             Phase.RETOUR -> {
                 commandeur.pttZero()
@@ -254,6 +266,11 @@ class SecuriteEmission(
                 }
             }
             Phase.EMISSION -> surveillerEmission(t)
+            Phase.ROGER -> {
+                val debut = debutPhase
+                surveillerEmission(t)
+                if (phase == Phase.ROGER && t - debut >= rogerBipMs) retour(Retour.BASCULE, t)
+            }
             Phase.RETOUR -> when {
                 em != null && em.t > debutPhase && !em.valeur -> changer(Phase.RECEPTION, t)
                 t - dernierPttZero >= config.repetitionPttZeroMs -> {

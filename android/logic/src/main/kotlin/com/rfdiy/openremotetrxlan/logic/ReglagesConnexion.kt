@@ -10,6 +10,16 @@ enum class Reglage {
     VOX,
     /** TOT du poste : seule protection si le téléphone meurt en pleine émission ; 3 min voulues. */
     TOT_POSTE,
+    /** Niveau de modulation LAN (lot L5 ter) : préférence de l'opérateur, pas une condition d'émission. */
+    NIVEAU_LAN,
+    /** Squelch appliqué au son LAN (« AF SQL », lot L5 ter) : préférence de l'opérateur. */
+    AF_SQL_LAN,
+    ;
+
+    companion object {
+        /** Réglages vérifiés à la connexion pour pouvoir émettre (§ 7). */
+        val CONFORMITE = listOf(SOURCE_PHONIE, VOX, TOT_POSTE)
+    }
 }
 
 data class Ecart(val reglage: Reglage, val actuel: Int, val voulu: Int)
@@ -42,18 +52,21 @@ class ReglagesConnexion(
         Reglage.SOURCE_PHONIE -> etat.sourcePhonie?.valeur
         Reglage.VOX -> etat.vox?.valeur
         Reglage.TOT_POSTE -> etat.tot?.valeur
+        Reglage.NIVEAU_LAN -> etat.menu(modele.menuNiveauLan)?.valeur
+        Reglage.AF_SQL_LAN -> etat.menu(modele.menuAfSqlLan)?.valeur
     }
 
     private fun voulu(r: Reglage): Int = when (r) {
         Reglage.SOURCE_PHONIE -> modele.sourceLan
         Reglage.VOX -> 0
         Reglage.TOT_POSTE -> modele.totVoulu
+        Reglage.NIVEAU_LAN, Reglage.AF_SQL_LAN -> actuel(r) ?: 0
     }
 
     /** Null tant que tout n'a pas été relu ; sinon la liste des écarts (vide = tout est bon). */
     fun ecarts(): List<Ecart>? {
         val liste = mutableListOf<Ecart>()
-        for (r in Reglage.entries) {
+        for (r in Reglage.CONFORMITE) {
             val a = actuel(r) ?: return null
             if (!conforme(r, a)) liste += Ecart(r, a, voulu(r))
         }
@@ -81,6 +94,25 @@ class ReglagesConnexion(
         commandeur.lire(0x1A, 0x05, 0x00, modele.menuTot)
     }
 
+    /**
+     * Préférence audio de l'opérateur (niveau LAN, AF SQL) écrite au poste ; la valeur d'origine est gardée la
+     * première fois et remise en partant, comme les réglages du § 7. Rien si la valeur d'origine n'est pas encore lue.
+     */
+    fun appliquerPreference(r: Reglage, v: Int): Boolean {
+        val a = actuel(r) ?: return false
+        if (a == v) return true
+        val origine = memoire.lire().toMutableMap()
+        origine.putIfAbsent(r, a)
+        memoire.ecrire(origine)
+        ecrire(r, v)
+        when (r) {
+            Reglage.NIVEAU_LAN -> commandeur.lire(0x1A, 0x05, 0x00, modele.menuNiveauLan)
+            Reglage.AF_SQL_LAN -> commandeur.lire(0x1A, 0x05, 0x00, modele.menuAfSqlLan)
+            else -> Unit
+        }
+        return true
+    }
+
     /** Réglages modifiés par nous lors d'une session précédente et pas encore remis. */
     fun aRemettre(): Map<Reglage, Int> = memoire.lire()
 
@@ -96,6 +128,9 @@ class ReglagesConnexion(
             Reglage.SOURCE_PHONIE -> commandeur.ecrire(0x1A, 0x05, 0x00, modele.menuDataOffMod, v)
             Reglage.VOX -> commandeur.ecrire(0x16, 0x46, v)
             Reglage.TOT_POSTE -> commandeur.ecrire(0x1A, 0x05, 0x00, modele.menuTot, v)
+            Reglage.NIVEAU_LAN -> commandeur.ecrire(byteArrayOf(0x1A, 0x05, 0x00, modele.menuNiveauLan.toByte()) +
+                com.rfdiy.openremotetrxlan.icomlan.civ.Civ.niveauBcd(v.coerceIn(0, 255)))
+            Reglage.AF_SQL_LAN -> commandeur.ecrire(0x1A, 0x05, 0x00, modele.menuAfSqlLan, v)
         }
     }
 }

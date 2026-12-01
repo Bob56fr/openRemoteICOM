@@ -66,5 +66,19 @@
   "lan.sqlcal.effacer": "Borrar la calibración",
   "lan.sqlcal.etat_oui": "Squelch calibrado para este transceptor.",
   "lan.sqlcal.etat_non": "Squelch no calibrado: marca estimada.",
-  "lan.sqlcal.connecte": "Conéctate al transceptor para calibrarlo."
+  "lan.sqlcal.connecte": "Conéctate al transceptor para calibrarlo.",
+  "lan.audio.onglet": "Audio",
+  "lan.audio.roger": "Roger beep",
+  "lan.audio.roger_texte": "Pitido al final de tu emisión (segundo toque en PTT), para que los corresponsales sepan que has terminado. Nunca con STOP ni en un corte de seguridad.",
+  "lan.audio.roger_aucun": "Ninguno",
+  "lan.audio.roger_court": "Corto",
+  "lan.audio.roger_deux_tons": "Dos tonos",
+  "lan.audio.rx": "Nivel del audio recibido",
+  "lan.audio.rx_texte": "El transceptor no ajusta el nivel del audio enviado por la red: esta ganancia se aplica en el teléfono, además de su volumen.",
+  "lan.audio.tx": "Nivel de modulación (TX)",
+  "lan.audio.tx_texte": "Ajuste «LAN MOD Level» del transceptor. Ajústalo mirando el ALC durante una emisión. Tu valor original se restaura al desconectar.",
+  "lan.audio.tx_lu": "Leído en el transceptor: {valeur} %",
+  "lan.audio.afsql": "Squelch en el audio recibido",
+  "lan.audio.afsql_texte": "Cuando el squelch del transceptor está cerrado, no llega ningún soplido al teléfono (ajuste «AF SQL» de la salida LAN).",
+  "lan.audio.deconnecte": "Conéctate al transceptor para ajustar la modulación y el squelch del audio."
 }

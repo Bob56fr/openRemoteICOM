@@ -135,3 +135,11 @@
 - Réglages > « Étalonnage du squelch » : assistant (réglage SQL relu toutes les 300 ms pendant l'étalonnage, lecture
   seule), table gardée dans le téléphone par poste, donnée aux écrans (`hello.squelchCal`, source « phone »),
   effaçable. Textes en 4 langues. 127 tests réussis.
+
+## 0.5.2 du 2026-12-01 : lot L5 ter, onglet Audio
+
+- Roger bip (aucun, court, deux tons) : phase ROGER de la sécurité d'émission, à la fin VOULUE seulement ; STOP,
+  sécurité ou second appui pendant le bip : PTT à 0 tout de suite. Bip fabriqué dans le téléphone (`GenerateurRoger`).
+- Niveau du son reçu : gain du téléphone (-12 à +12 dB, écrêté) ; le poste n'a pas de niveau de sortie LAN.
+- Niveau de modulation LAN (`1A 05 00 83`) et AF SQL du son LAN (`1A 05 00 80`) : préférences gardées par poste,
+  appliquées à la connexion, valeurs d'origine remises en partant. Onglet « Audio » (♪). 131 tests réussis.

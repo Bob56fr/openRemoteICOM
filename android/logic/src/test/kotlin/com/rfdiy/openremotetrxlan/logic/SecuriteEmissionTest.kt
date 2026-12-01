@@ -172,6 +172,46 @@ class SecuriteEmissionTest {
     }
 
     @Test
+    fun roger_bip_a_la_fin_voulue_seulement() {
+        val b = pret()
+        b.pilote.securite.rogerBipMs = 220
+        b.emettre()
+        b.pilote.appuiPtt(b.r.t)                      // fin voulue
+        b.r.avancer(100)
+        assertEquals(Phase.ROGER, b.phase)
+        assertTrue(b.poste.emission, "le bip part encore")
+        assertTrue(b.pilote.securite.doitEnvoyerSon)
+        b.r.avancer(1000)
+        assertFalse(b.poste.emission)
+        assertEquals(Retour.BASCULE, b.pilote.securite.dernierRetour)
+    }
+
+    @Test
+    fun roger_bip_jamais_sur_stop_ni_coupure_de_securite() {
+        val b = pret()
+        b.pilote.securite.rogerBipMs = 220
+        b.emettre()
+        b.pilote.stop(b.r.t)
+        b.r.avancer(20)
+        assertEquals(Phase.RETOUR, b.phase, "STOP : PTT à 0 tout de suite")
+        b.r.avancer(1000)
+        b.emettre()
+        b.micro = false                               // micro perdu : sécurité
+        b.r.avancer(1500)
+        assertFalse(b.poste.emission)
+        assertEquals(Retour.SON_ARRETE, b.pilote.securite.dernierRetour)
+        b.micro = true
+        b.r.avancer(500)
+        b.emettre()
+        b.pilote.appuiPtt(b.r.t)                      // fin voulue : bip…
+        b.r.avancer(40)
+        assertEquals(Phase.ROGER, b.phase)
+        b.pilote.appuiPtt(b.r.t)                      // … second appui pendant le bip : coupe tout de suite
+        b.r.avancer(20)
+        assertEquals(Phase.RETOUR, b.phase)
+    }
+
+    @Test
     fun micro_du_casque_bluetooth_lent_a_demarrer() {
         // Constat du 2026-12-01 : le casque Bluetooth met 1 à 3 s à passer en mode appel ; le chien de garde le permet.
         val b = pret()

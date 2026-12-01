@@ -66,5 +66,19 @@
   "lan.sqlcal.effacer": "Effacer l’étalonnage",
   "lan.sqlcal.etat_oui": "Squelch étalonné pour ce poste.",
   "lan.sqlcal.etat_non": "Squelch non étalonné : repère estimé.",
-  "lan.sqlcal.connecte": "Connecte-toi au poste pour l’étalonner."
+  "lan.sqlcal.connecte": "Connecte-toi au poste pour l’étalonner.",
+  "lan.audio.onglet": "Audio",
+  "lan.audio.roger": "Roger bip",
+  "lan.audio.roger_texte": "Bip envoyé à la fin de ton émission (second appui sur PTT), pour que les correspondants sachent que tu as fini. Jamais sur STOP ni sur une coupure de sécurité.",
+  "lan.audio.roger_aucun": "Aucun",
+  "lan.audio.roger_court": "Court",
+  "lan.audio.roger_deux_tons": "Deux tons",
+  "lan.audio.rx": "Niveau du son reçu",
+  "lan.audio.rx_texte": "Le poste ne règle pas le niveau du son envoyé par le réseau : ce gain s’applique dans le téléphone, en plus de son volume.",
+  "lan.audio.tx": "Niveau de modulation (TX)",
+  "lan.audio.tx_texte": "Réglage « LAN MOD Level » du poste. Règle-le en regardant l’ALC pendant une émission. Ta valeur d’origine est remise quand tu te déconnectes.",
+  "lan.audio.tx_lu": "Lu sur le poste : {valeur} %",
+  "lan.audio.afsql": "Squelch sur le son reçu",
+  "lan.audio.afsql_texte": "Quand le squelch du poste est fermé, plus aucun souffle n’arrive dans le téléphone (réglage « AF SQL » de la sortie LAN).",
+  "lan.audio.deconnecte": "Connecte-toi au poste pour régler la modulation et le squelch du son."
 }

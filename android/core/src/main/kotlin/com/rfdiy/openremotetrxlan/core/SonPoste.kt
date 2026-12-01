@@ -22,11 +22,27 @@ internal class SonReception(private val frequence: Int = 16_000) {
     private val verrou = Object()
     @Volatile private var marche = false
     @Volatile var muet = false
+    /** Gain du son reçu en dB (lot L5 ter : le poste n'a pas de niveau de sortie pour le LAN), écrêté à la pleine échelle. */
+    @Volatile var gainDb = 0f
     /** Prise pour le waterfall audio (null = pas affiché). */
     @Volatile var prise: AudioTap? = null
     private var fil: Thread? = null
 
     private val octetsParTranche = frequence / 50 * 2
+
+    private fun appliquerGain(pcm: ByteArray): ByteArray {
+        val g = gainDb
+        if (g == 0f) return pcm
+        val f = Math.pow(10.0, g / 20.0)
+        val out = ByteArray(pcm.size)
+        for (i in 0 until pcm.size / 2) {
+            val v = ((pcm[2 * i].toInt() and 0xFF) or (pcm[2 * i + 1].toInt() shl 8)).toShort()
+            val w = (v * f).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+            out[2 * i] = w.toByte()
+            out[2 * i + 1] = (w shr 8).toByte()
+        }
+        return out
+    }
 
     fun demarrer() {
         if (marche) return
@@ -68,7 +84,7 @@ internal class SonReception(private val frequence: Int = 16_000) {
             piste.play()
             while (marche) {
                 val t = synchronized(verrou) { tampon.prendre() }
-                val donnees = if (t == null || muet) silence else t
+                val donnees = if (t == null || muet) silence else appliquerGain(t)
                 piste.write(donnees, 0, donnees.size)            // bloquant : cadence le fil sur le haut-parleur
             }
         } finally {

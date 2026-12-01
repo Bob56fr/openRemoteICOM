@@ -228,6 +228,9 @@ fun RigScreen(ui: RigUi, modifier: Modifier, onDisconnect: () -> Unit) {
                 Tab.MEMOIRES -> {
                     scope.MemoriesTab()
                 }
+                Tab.AUDIO -> {
+                    scope.AudioTab()
+                }
                 Tab.REGLAGES -> {
                     scope.SettingsTab()
                     }

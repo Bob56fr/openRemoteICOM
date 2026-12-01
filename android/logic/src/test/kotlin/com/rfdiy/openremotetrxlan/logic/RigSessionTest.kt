@@ -249,4 +249,21 @@ class RigSessionTest {
         assertEquals(n, recus.size)
         assertFalse(b.r.poste.scopeSortie)
     }
+
+    @Test
+    fun preferences_audio_appliquees_puis_remises_en_partant() {
+        val b = Banc()
+        b.session.setNiveauLan(0, 128)
+        b.session.setAfSqlLan(0, true)
+        b.connecter()
+        b.r.avancer(6000)
+        assertEquals(128, b.r.poste.menus[0x83], "niveau LAN appliqué à la connexion")
+        assertEquals(1, b.r.poste.menus[0x80], "AF SQL appliqué")
+        assertEquals(128, b.etat.niveauLan)
+        assertEquals(true, b.etat.afSqlLan)
+        b.session.disconnect(b.r.t, remettreReglages = true)
+        b.r.avancer(500)
+        assertEquals(255, b.r.poste.menus[0x83], "valeur d'origine remise")
+        assertEquals(0, b.r.poste.menus[0x80])
+    }
 }

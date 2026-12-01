@@ -33,6 +33,7 @@ internal fun RigScope.RigTotDialog() {
                         Reglage.SOURCE_PHONIE -> "lan.reglages.source_phonie"
                         Reglage.VOX -> "lan.reglages.vox"
                         Reglage.TOT_POSTE -> "lan.reglages.tot_poste"
+                        Reglage.NIVEAU_LAN, Reglage.AF_SQL_LAN -> continue   // préférences audio : jamais un écart
                     }
                     Text("• " + Tr.t(cle), style = MaterialTheme.typography.bodySmall)
                 }

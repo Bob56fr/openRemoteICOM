@@ -200,7 +200,7 @@ internal fun Banner(text: String, color: Color, big: Boolean = false, textColor:
 /** Onglets de l'écran de la station (choix de l'utilisateur, 2026-10-29). */
 internal enum class Tab(val symbol: String, private val key: String) {
     STATION("◉", "rigwidgets.tab_station"), SPECTRE("≋", "rigwidgets.tab_spectre"), MEMOIRES("★", "rigwidgets.tab_memories"),
-    REGLAGES("⚙", "rigwidgets.tab_settings");
+    AUDIO("♪", "lan.audio.onglet"), REGLAGES("⚙", "rigwidgets.tab_settings");
 
     /** Libellé lu à l'affichage (langue en cours). */
     val label: String get() = Tr.t(key)

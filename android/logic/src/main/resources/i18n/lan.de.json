@@ -66,5 +66,19 @@
   "lan.sqlcal.effacer": "Kalibrierung löschen",
   "lan.sqlcal.etat_oui": "Squelch für diesen Transceiver kalibriert.",
   "lan.sqlcal.etat_non": "Squelch nicht kalibriert: geschätzte Markierung.",
-  "lan.sqlcal.connecte": "Verbinden Sie sich mit dem Transceiver, um ihn zu kalibrieren."
+  "lan.sqlcal.connecte": "Verbinden Sie sich mit dem Transceiver, um ihn zu kalibrieren.",
+  "lan.audio.onglet": "Audio",
+  "lan.audio.roger": "Roger-Piep",
+  "lan.audio.roger_texte": "Piep am Ende Ihrer Sendung (zweiter PTT-Druck), damit die Gegenstationen wissen, dass Sie fertig sind. Nie bei STOP oder einer Sicherheitsabschaltung.",
+  "lan.audio.roger_aucun": "Keiner",
+  "lan.audio.roger_court": "Kurz",
+  "lan.audio.roger_deux_tons": "Zwei Töne",
+  "lan.audio.rx": "Pegel des Empfangstons",
+  "lan.audio.rx_texte": "Der Transceiver kann den Pegel des über das Netzwerk gesendeten Tons nicht einstellen: diese Verstärkung wird im Telefon angewendet, zusätzlich zu seiner Lautstärke.",
+  "lan.audio.tx": "Modulationspegel (TX)",
+  "lan.audio.tx_texte": "Einstellung „LAN MOD Level“ des Transceivers. Stellen Sie sie beim Senden anhand der ALC ein. Ihr ursprünglicher Wert wird beim Trennen wiederhergestellt.",
+  "lan.audio.tx_lu": "Vom Transceiver gelesen: {valeur} %",
+  "lan.audio.afsql": "Squelch auf dem Empfangston",
+  "lan.audio.afsql_texte": "Wenn der Squelch des Transceivers geschlossen ist, kommt kein Rauschen mehr im Telefon an (Einstellung „AF SQL“ des LAN-Ausgangs).",
+  "lan.audio.deconnecte": "Verbinden Sie sich mit dem Transceiver, um Modulation und Ton-Squelch einzustellen."
 }
