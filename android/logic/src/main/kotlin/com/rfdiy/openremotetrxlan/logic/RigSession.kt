@@ -516,6 +516,8 @@ class RigSession(
             e.attenuateur?.let { put("ATT", if (it.valeur != 0) 20.0 else 0.0) }
             e.puissance?.let { put("RFPOWER", it.valeur.toDouble() / modele.echellePuissance) }
             e.puissance?.let { put("RFPOWER_W", modele.watts(it.valeur)) }
+            // Coupleur pour le voyant : 0 arrêt, 1 en service, 2 accord en cours, 3 échec du dernier accord
+            e.tuner?.let { put("TUNER_STATE", if (it.valeur == 0 && e.tunerEchec) 3.0 else it.valeur.toDouble()) }
             e.squelch?.let { put("SQL", it.valeur / 255.0) }
             if (enEmission) {
                 e.po?.let { put("RFPOWER_METER", Mesures.po(it.valeur)) }

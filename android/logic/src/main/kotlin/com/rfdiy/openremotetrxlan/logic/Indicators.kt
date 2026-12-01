@@ -39,6 +39,13 @@ object Indicators {
         fn["NR"]?.let { out += Indicator("NR", it) }
         // Puissance réglée sur le poste (14 0A), en watts, toujours en vert (demande du 2026-12-01)
         rig.levels["RFPOWER_W"]?.let { out += Indicator("${it.roundToInt()} W", true) }
+        // Coupleur d'antenne : vert en service (ou accord en cours), gris arrêté, rouge si le dernier accord a échoué
+        when (rig.levels["TUNER_STATE"]?.roundToInt()) {
+            0 -> out += Indicator("TUNE", false)
+            1 -> out += Indicator("TUNE", true)
+            2 -> out += Indicator("TUNE…", true)
+            3 -> out += Indicator("TUNE", on = true, alert = true)
+        }
         // ALC en surcharge pendant une émission, quel que soit l'usage (même seuil que la page et la station)
         rig.levels["ALC"]?.let { if (it >= ALC_OVERLOAD) out += Indicator("OVERLOAD ALC", on = true, alert = true) }   // i18n-ok : voyant du poste, comme la page
         return out

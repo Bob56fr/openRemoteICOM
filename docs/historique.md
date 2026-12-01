@@ -193,3 +193,9 @@
 - Voyant de la puissance réglée sur le poste (14 0A, en watts, vert) après NB et NR au-dessus du S-mètre.
 - État du squelch lu sur le poste (`15 01` : 00 fermé, 01 ouvert, comme le voyant vert), relu toutes les 250 ms en
   réception : curseur SQL et mot « SQL » en vert quand le squelch est ouvert. Faux poste et test ajoutés.
+
+## 0.6.2 du 2026-12-01 : voyant du coupleur
+
+- `1C 01` relu (1 s en réception, 250 ms en émission : l'accord émet) ; voyant TUNE après la puissance : vert en
+  service, « TUNE… » pendant l'accord, gris arrêté, rouge si un accord retombe sur « arrêt » sans passer par « en
+  service » (le poste ne dit pas l'échec). Lecture seule, ajoutée à la liste fermée. Faux poste et test ajoutés.

@@ -27,6 +27,8 @@ class Scrutateur(private val modele: ModelePoste, private val commandeur: Comman
         // Affichage : S-mètre en réception, Po / TOS / ALC en émission, réglages de réception.
         Lecture(intArrayOf(0x15, 0x02), 250, 60_000),
         Lecture(intArrayOf(0x15, 0x01), 250, 60_000),
+        // Coupleur : l'accord émet, donc relu souvent en émission pour voir « accord en cours » puis le résultat.
+        Lecture(intArrayOf(0x1C, 0x01), 1000, 250),
         Lecture(intArrayOf(0x15, 0x11), 60_000, 300),
         Lecture(intArrayOf(0x15, 0x12), 60_000, 300),
         Lecture(intArrayOf(0x15, 0x13), 60_000, 300),
@@ -58,7 +60,7 @@ class Scrutateur(private val modele: ModelePoste, private val commandeur: Comman
         var n = 0
         // La lecture de l'état d'émission passe toujours en premier quand elle est due (sécurité).
         val toutes = if (spectre) lectures + lecturesSpectre else lectures
-        for (l in toutes.sortedWith(compareBy({ it.corps[0] != 0x1C }, { it.derniere }))) {
+        for (l in toutes.sortedWith(compareBy({ !(it.corps[0] == 0x1C && it.corps.getOrNull(1) == 0x00) }, { it.derniere }))) {
             if (n >= parTic) break
             val periode = if (squelchRapide && l.corps.contentEquals(intArrayOf(0x14, 0x03))) 300L
                 else if (enEmission) l.periodeTx else l.periodeRx

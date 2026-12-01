@@ -290,6 +290,7 @@ nous concernent pour la v1, en plus des commandes habituelles (fréquence, mode,
 | `1A 05 00 83` | lecture / écriture | niveau de modulation LAN (0 à 255) |
 | `1A 05 00 89` | lecture / écriture | CI-V transceive (envoi spontané des changements) |
 | `1A 05 00 32` | lecture / écriture | TOT du poste, menu « Time-Out Timer (CI-V) » : lu `01` alors que le poste coupe à 3 min (0 = OFF, 1 = 3 min, puis 5, 10, 20, 30 min attendus) [vu] |
+| `1C 01` | lecture | coupleur d'antenne : `00` arrêt, `01` en service, `02` accord en cours (l'accord émet) ; pas d'état « échec » : un accord qui retombe sur `00` est compté comme raté [manuel CI-V ; à vérifier sur le poste] |
 | `15 01` | lecture | état du squelch : `00` fermé, `01` ouvert (voyant vert du poste) ; relu toutes les 250 ms en réception |
 | `27 00` | réception | données du spectre (11 morceaux au plus, 475 points, amplitude max 160) |
 
