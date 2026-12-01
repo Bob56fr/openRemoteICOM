@@ -196,5 +196,19 @@
   "lan.japon.texte": "Avec notre gratitude envers le pays d’Icom et de Yaesu, voici la version japonaise. Nous avons fait de notre mieux pour la traduction, mais certaines tournures peuvent sembler peu naturelles. Vos conseils sont les bienvenus. 73 !",
   "lan.japon.avis": "Donner mon avis (GitHub)",
   "lan.japon.compris": "Compris",
-  "lan.japon.anglais": "We did our best with this translation — your advice is welcome."
+  "lan.japon.anglais": "We did our best with this translation — your advice is welcome.",
+  "lan.rediffusion.titre": "Rediffusion du son reçu",
+  "lan.rediffusion.texte": "Enregistre le son reçu (en réception seulement, au plus le TOT de l’application moins 5 s), puis le renvoie en émission à la place du micro. Même émission que le PTT : armement, bandes, TOT. STOP arrête tout.",
+  "lan.rediffusion.vide": "Aucun enregistrement.",
+  "lan.rediffusion.enregistrement": "● Enregistrement : {s} / {max} s",
+  "lan.rediffusion.prete": "Enregistrement prêt : {s} s",
+  "lan.rediffusion.demandee": "Passage en émission…",
+  "lan.rediffusion.diffusion": "▶ Rediffusion : {pos} / {s} s",
+  "lan.rediffusion.enregistrer": "Enregistrer",
+  "lan.rediffusion.arreter": "Arrêter",
+  "lan.rediffusion.rediffuser": "Rediffuser",
+  "lan.rediffusion.effacer": "Effacer",
+  "lan.rediffusion.armer": "Autorisez l’émission pour rediffuser.",
+  "lan.rediffusion.pas_en_emission": "Rediffusion et enregistrement : en réception seulement.",
+  "lan.rediffusion.terminee": "Rediffusion terminée : retour en réception."
 }

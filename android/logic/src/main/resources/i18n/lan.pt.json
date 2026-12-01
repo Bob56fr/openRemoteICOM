@@ -196,5 +196,19 @@
   "lan.japon.texte": "Com nossa gratidão ao país da Icom e da Yaesu, aqui está a versão japonesa. Fizemos o nosso melhor na tradução, mas algumas frases podem soar pouco naturais. Seus conselhos são bem-vindos. 73!",
   "lan.japon.avis": "Dar minha opinião (GitHub)",
   "lan.japon.compris": "Entendi",
-  "lan.japon.anglais": "We did our best with this translation — your advice is welcome."
+  "lan.japon.anglais": "We did our best with this translation — your advice is welcome.",
+  "lan.rediffusion.titre": "Retransmissão do áudio recebido",
+  "lan.rediffusion.texte": "Grava o áudio recebido (só na recepção, no máximo o TOT do aplicativo menos 5 s) e depois o transmite no lugar do microfone. Mesma transmissão que pelo PTT: armamento, faixas, TOT. STOP interrompe tudo.",
+  "lan.rediffusion.vide": "Nenhuma gravação.",
+  "lan.rediffusion.enregistrement": "● Gravando: {s} / {max} s",
+  "lan.rediffusion.prete": "Gravação pronta: {s} s",
+  "lan.rediffusion.demandee": "Entrando em transmissão…",
+  "lan.rediffusion.diffusion": "▶ Retransmitindo: {pos} / {s} s",
+  "lan.rediffusion.enregistrer": "Gravar",
+  "lan.rediffusion.arreter": "Parar",
+  "lan.rediffusion.rediffuser": "Retransmitir",
+  "lan.rediffusion.effacer": "Apagar",
+  "lan.rediffusion.armer": "Autorize a transmissão para retransmitir.",
+  "lan.rediffusion.pas_en_emission": "Retransmissão e gravação: só na recepção.",
+  "lan.rediffusion.terminee": "Retransmissão terminada: volta à recepção."
 }

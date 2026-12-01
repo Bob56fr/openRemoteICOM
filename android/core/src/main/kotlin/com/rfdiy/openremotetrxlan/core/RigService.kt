@@ -104,6 +104,8 @@ class RigService : Service() {
     @Volatile private var casqueActif = false
     private var roger: com.rfdiy.openremotetrxlan.logic.GenerateurRoger? = null   // fil du lien
     private var dernierRoger = 0L                                 // fil du lien
+    private var debutRediffusion = -1L                            // fil du lien
+    private var tranchesRediffusion = 0L                          // fil du lien
     private var dernierRelevé = 0L                                // fil du lien
     private var dernierContexte = 0L                              // fil du lien
     private var dernierAuto = 0L                                  // fil du lien
@@ -310,7 +312,10 @@ class RigService : Service() {
                 if (etat == EtatClient.REFUSE) executor.execute { lien = null; request = null; finish() }
             }
             override fun surCiv(trame: ByteArray) = session.surCiv(now(), trame)
-            override fun surSon(echantillons: ByteArray) { reception?.ajouter(echantillons) }
+            override fun surSon(echantillons: ByteArray) {
+                reception?.ajouter(echantillons)
+                session.surSonRecu(echantillons)                   // rediffusion : enregistrement en réception seulement
+            }
         }
         val config = ConfigClient(req.account.user, req.password, "openRemoteTRXlan", ParametresSon(emission = req.useMic))
         val l = try {
@@ -353,7 +358,19 @@ class RigService : Service() {
                     dernierRoger = t
                 }
             } else roger = null
-            val voulu = session.doitEnvoyerSon && req.useMic && !session.enRoger
+            // Rediffusion du son reçu : l'enregistrement remplace le micro (émission confirmée), 20 ms par tranche,
+            // sans prendre de retard (au plus 3 tranches par tic). À la fin, la session envoie STOP.
+            if (session.enRediffusion) {
+                if (debutRediffusion < 0) { debutRediffusion = t; tranchesRediffusion = 0L }
+                var n = 0
+                while (n < 3 && tranchesRediffusion * 20 <= t - debutRediffusion && session.doitEnvoyerSon) {
+                    val tr = session.trancheRediffusion(t) ?: break
+                    if (c.envoyerSon(tr, t)) session.surSonEmis(t)
+                    tranchesRediffusion++
+                    n++
+                }
+            } else debutRediffusion = -1L
+            val voulu = session.doitEnvoyerSon && req.useMic && !session.enRoger && !session.rediffusionActive
             if (voulu != micVoulu) {
                 micVoulu = voulu
                 executor.execute { setMicOpen(voulu) }

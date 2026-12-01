@@ -82,6 +82,8 @@ class RigSession(
     private var reglagesFermes = false
     private var dejaPret = false
     private val journal = ArrayDeque<LogLine>()
+    /** Rediffusion du son reçu (onglet Audio). */
+    private val rediffusion = Rediffusion()
     /** Dernier état publié. */
     var snapshot: RigState = RigState()
         private set
@@ -170,6 +172,7 @@ class RigSession(
     fun tick(now: Long, silenceMs: Long) {
         maintenant = now
         pilote.tic(now, silenceMs)
+        rediffusion.suivre(pilote.securite.phase)
         val ph = pilote.securite.phase
         val tos = if (ph == Phase.EMISSION || ph == Phase.ROGER) pilote.etat.tos?.takeIf { it.fraiche(now, 1000) }?.let { Mesures.tos(it.valeur) } else null
         if (surveillanceTos.relever(now, tos)) onAlerte?.invoke(LinkAlert.SWR_HIGH)
@@ -209,6 +212,8 @@ class RigSession(
         hello = null
         armed = false
         pilote.surLiaisonPerdue()
+        rediffusion.abandonner()
+        rediffusion.arreterEnregistrement()
         publish(now)
     }
 
@@ -248,6 +253,73 @@ class RigSession(
     fun acquitterTuner(now: Long) {
         pilote.securite.acquitterTuner()
         publish(now)
+    }
+
+    // ------------------------------------------------------------------ rediffusion du son reçu
+
+    /** Son reçu du poste (fil du client) : gardé pendant un enregistrement, en réception seulement. */
+    fun surSonRecu(echantillons: ByteArray) =
+        rediffusion.ajouterRecu(echantillons, status == LinkStatus.CONNECTED && pilote.securite.phase == Phase.RECEPTION)
+
+    /** Enregistrement du son reçu : en réception seulement, au plus le TOT de l'application moins 5 s. */
+    fun enregistrerRediffusion(now: Long) {
+        if (status != LinkStatus.CONNECTED) return
+        if (pilote.securite.phase != Phase.RECEPTION) log(Tr.t("lan.rediffusion.pas_en_emission"), LogLevel.WARN)
+        else rediffusion.enregistrer(pilote.securite.config.totEffectifMs - MARGE_REDIFFUSION_MS)
+        publish(now)
+    }
+
+    fun arreterEnregistrement(now: Long) {
+        rediffusion.arreterEnregistrement()
+        publish(now)
+    }
+
+    fun effacerRediffusion(now: Long) {
+        rediffusion.effacer()
+        publish(now)
+    }
+
+    /**
+     * Rediffuser : un appui PTT NORMAL (mêmes refus que le PTT), seulement depuis la réception — jamais une bascule
+     * qui couperait ou relancerait une émission en cours. Le son de l'enregistrement part à l'émission confirmée.
+     */
+    fun rediffuser(now: Long) {
+        if (status != LinkStatus.CONNECTED || rediffusion.etat != Rediffusion.Etat.PRETE) return publish(now)
+        if (pilote.securite.phase != Phase.RECEPTION) {
+            log(Tr.t("lan.rediffusion.pas_en_emission"), LogLevel.WARN)
+            return publish(now)
+        }
+        if (!armed) {
+            log(Tr.t("rigsession.arm_first"), LogLevel.WARN)
+            return publish(now)
+        }
+        rediffusion.demander()
+        val refus = pilote.appuiPtt(now)
+        if (refus.isNotEmpty()) {
+            rediffusion.abandonner()
+            notice = refus.joinToString(" ") { Tr.t("lan.refus." + it.name.lowercase()) }
+            noticeBad = true
+            log(notice, LogLevel.WARN)
+        }
+        publish(now)
+    }
+
+    /** Demande de rediffusion ou rediffusion en cours : le micro reste fermé. */
+    val rediffusionActive get() = rediffusion.active
+
+    /** Le son d'émission doit être l'enregistrement (émission confirmée). */
+    val enRediffusion get() = rediffusion.etat == Rediffusion.Etat.DIFFUSION && pilote.securite.phase == Phase.EMISSION
+
+    /** 20 ms de l'enregistrement ; à la fin, STOP (jamais une bascule) et null. */
+    fun trancheRediffusion(now: Long): ByteArray? {
+        if (!enRediffusion) return null
+        val tr = rediffusion.tranche()
+        if (tr == null) {
+            log(Tr.t("lan.rediffusion.terminee"), LogLevel.INFO)
+            pilote.stop(now)
+            publish(now)
+        }
+        return tr
     }
 
     /** STOP : toujours envoyé, armé ou non, connecté ou non. */
@@ -677,6 +749,7 @@ class RigSession(
             alerteTos = surveillanceTos.alerte,
             afSqlLan = if (status == LinkStatus.CONNECTED) pilote.etat.menu(modele.menuAfSqlLan)?.valeur?.let { it != 0 } else null,
             refus = if (status == LinkStatus.CONNECTED) pilote.refus(t) else emptyList(),
+            rediffusion = rediffusion.vue(),
         )
         if (next != snapshot) {
             snapshot = next
@@ -689,6 +762,8 @@ class RigSession(
         /** Sans balayage depuis ce délai, le spectre est dit « en attente ». */
         const val ATTENTE_SPECTRE_MS = 2000L
         const val MAX_LOG = 60
+        /** L'enregistrement dure au plus le TOT de l'application moins cette marge : la diffusion finit avant le TOT. */
+        const val MARGE_REDIFFUSION_MS = 5000L
         const val MEMORY_NAME_MAX = 40
 
         /** Noms Hamlib des modes (ceux des écrans repris) -> mode CI-V. Les modes DATA ne sont pas proposés (§ 9). */

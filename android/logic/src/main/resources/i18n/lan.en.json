@@ -196,5 +196,19 @@
   "lan.japon.texte": "With our gratitude to the land of Icom and Yaesu, here is the Japanese version. We did our best with the translation, but some wording may sound unnatural. Your advice is welcome. 73!",
   "lan.japon.avis": "Give feedback (GitHub)",
   "lan.japon.compris": "Got it",
-  "lan.japon.anglais": "We did our best with this translation — your advice is welcome."
+  "lan.japon.anglais": "We did our best with this translation — your advice is welcome.",
+  "lan.rediffusion.titre": "Replay of received audio",
+  "lan.rediffusion.texte": "Records the received audio (in receive only, at most the app TOT minus 5 s), then transmits it instead of the mic. Same transmission as the PTT: arming, bands, TOT. STOP ends everything.",
+  "lan.rediffusion.vide": "No recording.",
+  "lan.rediffusion.enregistrement": "● Recording: {s} / {max} s",
+  "lan.rediffusion.prete": "Recording ready: {s} s",
+  "lan.rediffusion.demandee": "Going to transmit…",
+  "lan.rediffusion.diffusion": "▶ Replaying: {pos} / {s} s",
+  "lan.rediffusion.enregistrer": "Record",
+  "lan.rediffusion.arreter": "Stop",
+  "lan.rediffusion.rediffuser": "Replay",
+  "lan.rediffusion.effacer": "Delete",
+  "lan.rediffusion.armer": "Allow transmitting to replay.",
+  "lan.rediffusion.pas_en_emission": "Replay and recording: in receive only.",
+  "lan.rediffusion.terminee": "Replay finished: back to receive."
 }

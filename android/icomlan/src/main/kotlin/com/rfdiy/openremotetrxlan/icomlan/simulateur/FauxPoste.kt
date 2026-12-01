@@ -103,6 +103,9 @@ class FauxPoste(
     /** Heure du dernier son d'émission reçu du client (-1 : jamais). */
     var dernierSonRecu = -1L
         private set
+    /** Son d'émission reçu du client : octets et crête (tests de la rediffusion). */
+    var octetsSonRecus = 0L
+    var creteSonRecu = 0
     val menus = mutableMapOf(0x84 to 4, 0x85 to 1, 0x83 to 255, 0x89 to 1, 0x32 to 1, 0x80 to 0)
     var puissance = 255
     val tramesRecues = mutableListOf<ByteArray>()
@@ -129,7 +132,18 @@ class FauxPoste(
         when (canal) {
             Canal.CONTROLE -> controle.recevoir(d, t)?.let { session(it, t) }
             Canal.CIV -> civ.recevoir(d, t)?.let { trameCiv(it, t) }
-            Canal.SON -> son.recevoir(d, t)?.let { if (it.size > Taille.EN_TETE_SON) dernierSonRecu = t }
+            Canal.SON -> son.recevoir(d, t)?.let {
+                if (it.size > Taille.EN_TETE_SON) {
+                    dernierSonRecu = t
+                    octetsSonRecus += it.size - Taille.EN_TETE_SON
+                    var i = Taille.EN_TETE_SON
+                    while (i + 1 < it.size) {
+                        val v = (it[i].toInt() and 0xFF) or (it[i + 1].toInt() shl 8)
+                        creteSonRecu = maxOf(creteSonRecu, kotlin.math.abs(v.toShort().toInt()))
+                        i += 2
+                    }
+                }
+            }
         }
     }
 

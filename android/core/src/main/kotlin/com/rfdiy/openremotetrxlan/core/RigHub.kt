@@ -159,6 +159,12 @@ object RigHub {
     /** STOP : toujours transmis, armé ou non. */
     fun stop() { service?.onRig { session, now -> session.stop(now) } }
 
+    /** Rediffusion du son reçu (onglet Audio) : enregistrer, arrêter, effacer, rediffuser (appui PTT normal). */
+    fun enregistrerRediffusion() { service?.onRig { session, now -> session.enregistrerRediffusion(now) } }
+    fun arreterEnregistrement() { service?.onRig { session, now -> session.arreterEnregistrement(now) } }
+    fun effacerRediffusion() { service?.onRig { session, now -> session.effacerRediffusion(now) } }
+    fun rediffuser() { service?.onRig { session, now -> session.rediffuser(now) } }
+
     fun setArmed(on: Boolean) { service?.onRig { session, now -> session.setArmed(now, on) } }
 
     fun releaseLocal() { service?.onRig { session, now -> session.releaseLocal(now) } }

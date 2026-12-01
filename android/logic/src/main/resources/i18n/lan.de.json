@@ -196,5 +196,19 @@
   "lan.japon.texte": "Mit unserem Dank an das Land von Icom und Yaesu: hier ist die japanische Version. Wir haben unser Bestes gegeben, aber manche Formulierungen klingen vielleicht unnatürlich. Ihre Hinweise sind willkommen. 73!",
   "lan.japon.avis": "Feedback geben (GitHub)",
   "lan.japon.compris": "Verstanden",
-  "lan.japon.anglais": "We did our best with this translation — your advice is welcome."
+  "lan.japon.anglais": "We did our best with this translation — your advice is welcome.",
+  "lan.rediffusion.titre": "Wiedergabe des Empfangs",
+  "lan.rediffusion.texte": "Nimmt das empfangene Audio auf (nur im Empfang, höchstens der TOT der App minus 5 s) und sendet es anstelle des Mikrofons. Dieselbe Aussendung wie mit der PTT: Freigabe, Bänder, TOT. STOP beendet alles.",
+  "lan.rediffusion.vide": "Keine Aufnahme.",
+  "lan.rediffusion.enregistrement": "● Aufnahme: {s} / {max} s",
+  "lan.rediffusion.prete": "Aufnahme bereit: {s} s",
+  "lan.rediffusion.demandee": "Senden wird gestartet…",
+  "lan.rediffusion.diffusion": "▶ Wiedergabe: {pos} / {s} s",
+  "lan.rediffusion.enregistrer": "Aufnehmen",
+  "lan.rediffusion.arreter": "Anhalten",
+  "lan.rediffusion.rediffuser": "Senden",
+  "lan.rediffusion.effacer": "Löschen",
+  "lan.rediffusion.armer": "Geben Sie das Senden frei, um die Aufnahme zu senden.",
+  "lan.rediffusion.pas_en_emission": "Wiedergabe und Aufnahme: nur im Empfang.",
+  "lan.rediffusion.terminee": "Wiedergabe beendet: zurück auf Empfang."
 }

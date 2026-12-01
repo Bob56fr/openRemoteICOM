@@ -196,5 +196,19 @@
   "lan.japon.texte": "アイコムと八重洲無線の国への感謝をこめて、日本語版をお届けします。翻訳には最善を尽くしましたが、不自然な表現があるかもしれません。ご意見・ご指摘をお待ちしております。73!",
   "lan.japon.avis": "ご意見を送る (GitHub)",
   "lan.japon.compris": "了解",
-  "lan.japon.anglais": "We did our best with this translation — your advice is welcome."
+  "lan.japon.anglais": "We did our best with this translation — your advice is welcome.",
+  "lan.rediffusion.titre": "受信音声の再送信",
+  "lan.rediffusion.texte": "受信音声を録音し（受信中のみ、最長でアプリのTOTから5秒を引いた長さ）、マイクの代わりに送信します。PTTと同じ送信です（送信許可、バンド、TOT）。STOPですべて止まります。",
+  "lan.rediffusion.vide": "録音はありません。",
+  "lan.rediffusion.enregistrement": "● 録音中：{s} / {max} 秒",
+  "lan.rediffusion.prete": "録音済み：{s} 秒",
+  "lan.rediffusion.demandee": "送信に切り替え中…",
+  "lan.rediffusion.diffusion": "▶ 再送信中：{pos} / {s} 秒",
+  "lan.rediffusion.enregistrer": "録音",
+  "lan.rediffusion.arreter": "停止",
+  "lan.rediffusion.rediffuser": "再送信",
+  "lan.rediffusion.effacer": "削除",
+  "lan.rediffusion.armer": "再送信するには送信を許可してください。",
+  "lan.rediffusion.pas_en_emission": "再送信と録音は受信中のみです。",
+  "lan.rediffusion.terminee": "再送信が終わりました。受信に戻ります。"
 }

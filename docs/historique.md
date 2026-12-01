@@ -364,3 +364,17 @@ Ordre des lots changé (décision de l'utilisateur) : L8 avant L7, Google Play e
   données de départ des tests en JSON par `StationJson`. 166 tests réussis sur tour radio ; APK debug et release
   construits.
 - Gardés exprès : faux poste et réseau simulé (tests de panne), `StoreUpdates` (mises à jour Google Play, lot L7).
+
+## 0.8.8 du 2026-12-01 : rediffusion du son reçu
+
+- Demande de l'utilisateur : la fonction d'openRemoteTRX qui enregistre le son reçu puis le renvoie en émission,
+  recodée ici (`Rediffusion`, `:logic`, sans reprendre le code d'openRemoteTRX) sur le modèle du roger bip.
+- Onglet Audio > Rediffusion du son reçu : Enregistrer / Arrêter, Rediffuser, Effacer ; durée et progression.
+- Sécurité : enregistrement en réception seulement (une émission l'arrête), au plus TOT de l'application − 5 s ;
+  « Rediffuser » = appui PTT NORMAL depuis la réception seulement (armement, bandes relues, TOT du poste, mode DATA…,
+  mêmes refus), jamais une bascule pendant une émission ; le son part à l'émission CONFIRMÉE, micro fermé du début de
+  la demande à la fin ; fin de l'enregistrement = STOP ; STOP, TOT, chien de garde, arrière-plan, déconnexion =
+  fin pour de bon, sans reprise. Son reçu 16 kHz ramené à 8 kHz, crête à −3 dBFS, gain au plus ×8.
+- Faux poste : compte le son d'émission reçu (octets, crête). 8 tests (`RediffusionTest`) dont 5 tests de panne :
+  STOP pendant la diffusion, son bloqué (chien de garde), refus sans armement et hors bande, pas de bascule ni
+  d'enregistrement pendant une émission au micro, déconnexion. 174 tests réussis sur tour radio ; APK construit.

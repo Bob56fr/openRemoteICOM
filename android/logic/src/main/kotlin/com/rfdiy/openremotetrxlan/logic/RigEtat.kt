@@ -60,6 +60,8 @@ data class RigState(
     val alerteTos: AlerteTos? = null,
     /** Coupleur désactivé pendant la dernière émission : grand message à valider (null = rien). */
     val alerteTuner: Boolean = false,
+    /** Rediffusion du son reçu (onglet Audio). */
+    val rediffusion: VueRediffusion = VueRediffusion(),
     /** Raisons pour lesquelles une émission serait refusée maintenant (affichage). */
     val refus: List<Refus> = emptyList(),
 ) {
