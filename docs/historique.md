@@ -379,4 +379,5 @@ Ordre des lots changé (décision de l'utilisateur) : L8 avant L7, Google Play e
   STOP pendant la diffusion, son bloqué (chien de garde), refus sans armement et hors bande, pas de bascule ni
   d'enregistrement pendant une émission au micro, déconnexion. 174 tests réussis sur tour radio ; APK construit.
 - Validé par l'utilisateur le 2026-12-01 sur le S25 et l'IC-7300MK2 : rediffusion d'un enregistrement, retour en
-  réception à la fin. Non signalés à cet essai : STOP en cours de rediffusion, tour complet après le ménage (0.8.7).
+  réception à la fin ; STOP en cours de rediffusion : arrêt net, sans reprise. Tour complet après le ménage (0.8.7) :
+  à faire au fil de l'usage (décision de l'utilisateur).
