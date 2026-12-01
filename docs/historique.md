@@ -410,3 +410,4 @@ Ordre des lots changé (décision de l'utilisateur) : L8 avant L7, Google Play e
 - Écrans du poste redessinés en HTML et CSS, décrits comme données (`ECRANS`) : un écran se corrige sans capture.
   Élément à toucher : cadre rouge et texte en rouge gras. Dessins validés par l'utilisateur.
 - Page autonome pour GitHub Pages, affichée dans WordPress par un iframe ; elle envoie sa hauteur à la page parente.
+- Nom écrit openRemoteTRX*LAN* : « LAN » en italique, plus petit, jaune sur fond foncé, dégradé de gris sur fond clair.
