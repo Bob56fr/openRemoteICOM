@@ -123,6 +123,8 @@ object RigHub {
     const val PREF_PLAN_BANDES = "plan_bandes"
     const val PREF_HORS_BANDES = "hors_bandes"
     const val PREF_GAIN_RX = "gain_rx_db"
+    /** TOT de l'application en secondes (30 à 150, 60 par défaut). */
+    const val PREF_TOT_APPLI = "tot_appli_s"
     const val PREF_DRIVING_AUTO = "driving_auto"
 
     internal data class Request(val account: StationAccount, val password: String, val useMic: Boolean)
@@ -221,6 +223,13 @@ object RigHub {
             .putBoolean(PREF_HORS_BANDES, horsBandes).apply()
         val p = planBandes(context)
         service?.onRig { session, now -> session.setBandes(now, p, horsBandes) }
+    }
+
+    /** Réglages : TOT de l'application en secondes (gardé dans le téléphone, appliqué tout de suite). */
+    fun setTotAppli(context: Context, secondes: Int) {
+        val v = secondes.coerceIn(30, 150)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(PREF_TOT_APPLI, v).apply()
+        service?.onRig { session, now -> session.setTotAppli(now, v) }
     }
 
     /** Onglet Audio : roger bip choisi (gardé dans le téléphone). */

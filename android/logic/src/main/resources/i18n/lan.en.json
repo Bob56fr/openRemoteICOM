@@ -108,5 +108,7 @@
   "lan.liaison.coupures": "Received audio dropouts: {n} per minute",
   "lan.liaison.renvois": "Retransmissions requested: {n} per minute",
   "lan.audio.alc_rx": "ALC shows while transmitting: transmit, speak normally and adjust the slider.",
-  "lan.audio.alc_tx": "Aim for ALC that moves without staying at maximum (red zone)."
+  "lan.audio.alc_tx": "Aim for ALC that moves without staying at maximum (red zone).",
+  "lan.tot.titre": "Maximum transmit time",
+  "lan.tot.texte": "The app returns to receive after this time, with a beep 10 s before. The transceiver’s TOT (3 min) remains the protection if the phone or network fails."
 }

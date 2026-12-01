@@ -163,3 +163,10 @@
 - Validé par l'utilisateur le 2026-12-01 : ALC sous le curseur et réglage de la modulation en émission.
 - Bug corrigé : compte à rebours du TOT énorme (calculé à l'heure 0 au lieu de l'heure courante) ; la coupure à 90 s
   était juste. Test ajouté.
+
+## 0.5.5 du 2026-12-01 : durée maximale d'émission réglable
+
+- Décision de l'utilisateur : les deux TOT restent. TOT de l'application réglable dans Réglages > « Durée maximale
+  d'émission », de 30 à 150 s par pas de 5 s, **60 s par défaut** (au lieu de 90 s, plafond 120 s). Pris en compte
+  tout de suite, gardé dans le téléphone. Le TOT du poste (3 min) reste le filet de sécurité.
+- Cahier des charges (§ 6.2, règle 3) et CLAUDE.md mis à jour. Test ajouté (bornes, coupure à 120 s).

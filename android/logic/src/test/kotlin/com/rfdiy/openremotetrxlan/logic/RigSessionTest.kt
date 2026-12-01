@@ -147,7 +147,7 @@ class RigSessionTest {
         assertTrue(ptt.mine && ptt.transmitting)
         assertNotNull(b.etat.state?.rig?.levels?.get("RFPOWER_METER"), "Po affiché en émission")
         val reste = assertNotNull(b.etat.state?.ptt?.totRemainingS, "compte à rebours du TOT")
-        assertTrue(reste in 85.0..90.0, "TOT de 90 s, juste après le début : $reste s")
+        assertTrue(reste in 55.0..60.0, "TOT de 60 s par défaut, juste après le début : $reste s")
         assertTrue((b.r.poste.puissance) <= 63, "FM plafonnée à 25 W")
         b.session.pressPtt(b.r.t)
         b.r.avancer(1000)
@@ -290,5 +290,29 @@ class RigSessionTest {
         b.session.disconnect(b.r.t, remettreReglages = true)
         b.r.avancer(500)
         assertEquals(255, b.r.poste.menus[0x83], "valeur d'origine remise en partant")
+    }
+
+    @Test
+    fun tot_de_l_application_reglable_et_borne() {
+        val b = Banc()
+        b.session.setTotAppli(b.r.t, 10)
+        assertEquals(30_000L, b.session.pilote.securite.config.totAppliMs, "30 s au minimum")
+        b.session.setTotAppli(b.r.t, 600)
+        assertEquals(150_000L, b.session.pilote.securite.config.totAppliMs, "150 s au maximum")
+        b.session.setTotAppli(b.r.t, 120)
+        b.connecter()
+        b.session.corrigerReglages(b.r.t)
+        b.r.avancer(4000)
+        b.session.setArmed(b.r.t, true)
+        b.micro = true
+        b.session.pressPtt(b.r.t)
+        b.r.avancer(1500)
+        assertTrue(b.r.poste.emission)
+        val reste = assertNotNull(b.etat.state?.ptt?.totRemainingS)
+        assertTrue(reste in 115.0..120.0, "compte à rebours de 120 s : $reste s")
+        b.r.avancer(100_000)
+        assertTrue(b.r.poste.emission, "toujours en émission à 101 s")
+        b.r.avancer(20_000)
+        assertFalse(b.r.poste.emission, "coupé par le TOT de l'application à 120 s, avant celui du poste")
     }
 }

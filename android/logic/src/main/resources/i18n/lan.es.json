@@ -108,5 +108,7 @@
   "lan.liaison.coupures": "Cortes del audio recibido: {n} por minuto",
   "lan.liaison.renvois": "Reenvíos solicitados: {n} por minuto",
   "lan.audio.alc_rx": "El ALC se muestra durante la emisión: emite, habla normalmente y ajusta el control.",
-  "lan.audio.alc_tx": "Busca un ALC que se mueva sin quedarse al máximo (zona roja)."
+  "lan.audio.alc_tx": "Busca un ALC que se mueva sin quedarse al máximo (zona roja).",
+  "lan.tot.titre": "Duración máxima de emisión",
+  "lan.tot.texte": "La aplicación vuelve a recepción tras este tiempo, con un pitido 10 s antes. El TOT del transceptor (3 min) sigue siendo la protección si el teléfono o la red fallan."
 }

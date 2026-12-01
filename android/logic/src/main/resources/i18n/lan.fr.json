@@ -108,5 +108,7 @@
   "lan.liaison.coupures": "Coupures du son reçu : {n} par minute",
   "lan.liaison.renvois": "Renvois demandés : {n} par minute",
   "lan.audio.alc_rx": "L’ALC s’affiche pendant l’émission : émets, parle normalement et règle le curseur.",
-  "lan.audio.alc_tx": "Vise une ALC qui bouge sans rester au maximum (zone rouge)."
+  "lan.audio.alc_tx": "Vise une ALC qui bouge sans rester au maximum (zone rouge).",
+  "lan.tot.titre": "Durée maximale d’émission",
+  "lan.tot.texte": "L’application repasse en réception au bout de ce temps, avec un bip 10 s avant. Le TOT du poste (3 min) reste la protection si le téléphone ou le réseau tombe."
 }

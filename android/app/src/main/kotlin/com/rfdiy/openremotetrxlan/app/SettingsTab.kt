@@ -221,6 +221,7 @@ internal fun RigScope.SettingsTab(textPct: Int? = null, onTextPct: (Int) -> Unit
                 Text(Tr.t("settingstab.driving_auto"), style = MaterialTheme.typography.bodyMedium)
             }
             }
+            Panel { TotSection() }
             Panel { BandesSection() }
             Panel { SquelchCalSection(ui) }
             Panel { HeadsetSection(ui.headsetMic) }

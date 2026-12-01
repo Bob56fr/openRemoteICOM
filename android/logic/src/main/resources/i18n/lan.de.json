@@ -108,5 +108,7 @@
   "lan.liaison.coupures": "Aussetzer im Empfangston: {n} pro Minute",
   "lan.liaison.renvois": "Angeforderte Wiederholungen: {n} pro Minute",
   "lan.audio.alc_rx": "Die ALC wird beim Senden angezeigt: senden Sie, sprechen Sie normal und stellen Sie den Regler ein.",
-  "lan.audio.alc_tx": "Ziel: die ALC bewegt sich, ohne am Maximum zu bleiben (roter Bereich)."
+  "lan.audio.alc_tx": "Ziel: die ALC bewegt sich, ohne am Maximum zu bleiben (roter Bereich).",
+  "lan.tot.titre": "Maximale Sendedauer",
+  "lan.tot.texte": "Die App schaltet nach dieser Zeit auf Empfang zurück, mit einem Piepton 10 s vorher. Der TOT des Transceivers (3 min) bleibt der Schutz, falls Telefon oder Netzwerk ausfallen."
 }

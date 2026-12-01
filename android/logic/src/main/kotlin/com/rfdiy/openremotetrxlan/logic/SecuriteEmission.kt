@@ -11,8 +11,8 @@ data class ConfigSecurite(
      * services hors bandes amateurs). Toutes les autres protections restent actives.
      */
     val horsBandes: Boolean = false,
-    /** TOT de l'application : 90 s par défaut, plafonné à 120 s. */
-    val totAppliMs: Long = 90_000,
+    /** TOT de l'application : 60 s par défaut, réglable de 30 à 150 s (décidé le 2026-12-01). */
+    val totAppliMs: Long = TOT_APPLI_DEFAUT_MS,
     val bipAvantMs: Long = 10_000,
     /** Chien de garde du son : plus de son d'émission pendant ce temps → PTT à 0 (règle 5). */
     val chienSonMs: Long = 500,
@@ -36,7 +36,10 @@ data class ConfigSecurite(
     val totEffectifMs get() = totAppliMs.coerceIn(1_000, TOT_APPLI_MAX_MS)
 
     companion object {
-        const val TOT_APPLI_MAX_MS = 120_000L
+        const val TOT_APPLI_DEFAUT_MS = 60_000L
+        const val TOT_APPLI_MIN_MS = 30_000L
+        /** Toujours sous le TOT du poste (3 min au minimum sur l'IC-7300MK2) : l'application coupe la première. */
+        const val TOT_APPLI_MAX_MS = 150_000L
     }
 }
 

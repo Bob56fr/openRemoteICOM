@@ -147,6 +147,7 @@ class RigService : Service() {
         val prefs = getSharedPreferences(RigHub.PREFS, MODE_PRIVATE)
         s.setBandes(now(), RigHub.planBandes(this), prefs.getBoolean(RigHub.PREF_HORS_BANDES, false))
         s.setRogerBip(com.rfdiy.openremotetrxlan.logic.TypeRoger.deCle(prefs.getString(RigHub.PREF_ROGER, null)).dureeMs)
+        s.setTotAppli(now(), prefs.getInt(RigHub.PREF_TOT_APPLI, 60))
         if (compte != null) {
             val audio = AudioPosteStore(this)
             s.setNiveauLan(now(), audio.niveauLan(compte.id))

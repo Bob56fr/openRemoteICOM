@@ -249,6 +249,17 @@ class RigSession(
         publish(now)
     }
 
+    /**
+     * TOT de l'application en secondes (Réglages), borné de 30 à 150 s. Pris en compte tout de suite, même en
+     * émission : allonger reste sous le TOT du poste, raccourcir peut couper aussitôt.
+     */
+    fun setTotAppli(now: Long, secondes: Int) {
+        val ms = (secondes * 1000L).coerceIn(ConfigSecurite.TOT_APPLI_MIN_MS, ConfigSecurite.TOT_APPLI_MAX_MS)
+        val s = pilote.securite
+        s.config = s.config.copy(totAppliMs = ms)
+        publish(now)
+    }
+
     /** Roger bip (lot L5 ter) : durée en ms, 0 = aucun. */
     fun setRogerBip(ms: Long) {
         pilote.securite.rogerBipMs = ms.coerceIn(0, 500)

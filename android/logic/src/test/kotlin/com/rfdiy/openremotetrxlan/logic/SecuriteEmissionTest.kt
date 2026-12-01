@@ -147,10 +147,10 @@ class SecuriteEmissionTest {
     }
 
     @Test
-    fun tot_de_l_application_90_s_avec_bip() {
+    fun tot_de_l_application_60_s_avec_bip() {
         val b = pret()
         b.emettre()
-        b.r.avancer(75_000, pasMs = 10)
+        b.r.avancer(45_000, pasMs = 10)
         assertTrue(b.poste.emission)
         assertEquals(0, b.bips)
         b.r.avancer(6_000, pasMs = 10)
