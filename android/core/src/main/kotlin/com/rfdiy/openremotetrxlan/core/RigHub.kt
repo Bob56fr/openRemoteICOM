@@ -122,6 +122,8 @@ object RigHub {
     /** Plan de bandes choisi (PlanBandes.cle ; absent = déduit du pays) et contrôle des fréquences désactivé. */
     const val PREF_PLAN_BANDES = "plan_bandes"
     const val PREF_HORS_BANDES = "hors_bandes"
+    /** Bandes CB & 45/85 m affichées (décoché par défaut) : sinon masquées et serveurs Cluster DX CB arrêtés. */
+    const val PREF_BANDES_CB = "bandes_cb"
     const val PREF_GAIN_RX = "gain_rx_db"
     /** TOT de l'application en secondes (30 à 150, 60 par défaut). */
     const val PREF_TOT_APPLI = "tot_appli_s"
@@ -219,6 +221,22 @@ object RigHub {
     }
 
     /** Réglages : TOT de l'application en secondes (gardé dans le téléphone, appliqué tout de suite). */
+    /** Réglages > Cluster DX (lot L8) : gardés dans le téléphone, appliqués aussitôt si le poste est connecté. */
+    fun reglagesCluster(context: Context) = ClusterAndroid.reglages(context)
+
+    fun setReglagesCluster(context: Context, r: com.rfdiy.openremotetrxlan.logic.cluster.ReglagesCluster) {
+        ClusterAndroid.garder(context, r)
+        service?.reglerCluster(reglagesCluster(context))
+    }
+
+    fun bandesCb(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(PREF_BANDES_CB, false)
+
+    fun setBandesCb(context: Context, on: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(PREF_BANDES_CB, on).apply()
+        service?.reglerCluster(reglagesCluster(context))
+    }
+
     fun setTotAppli(context: Context, secondes: Int) {
         val v = secondes.coerceIn(30, 150)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(PREF_TOT_APPLI, v).apply()

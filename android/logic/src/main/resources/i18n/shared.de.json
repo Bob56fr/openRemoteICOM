@@ -362,7 +362,7 @@
   "clusterstatus.title_green": "Die Datenströme kommen an",
   "clusterstatus.title_orange": "Nur ein Teil der Datenströme",
   "clusterstatus.title_red": "Kein Datenstrom empfangen",
-  "clusterstatus.title_off": "Cluster DX auf der Station deaktiviert",
+  "clusterstatus.title_off": "DX-Cluster deaktiviert",
   "clusterstatus.type_rbn": "RBN",
   "clusterstatus.type_telnet": "Cluster",
   "clusterstatus.type_web": "CB-Seite",

@@ -236,4 +236,38 @@ class ClientFauxPosteTest {
         assertEquals(EtatClient.PRET, r.client.etat)
         assertEquals(sidAvant, r.client.controle.sidLocal, "même session : pas de reprise")
     }
+
+    @Test
+    fun ci_v_muet_alors_que_le_son_arrive_reprise_de_zero_espacee() {
+        val details = mutableListOf<String>()
+        val j = object : EcouteurClient {
+            override fun surEtat(etat: EtatClient, detail: String) { details += "$etat:$detail" }
+        }
+        val c = ComportementFauxPoste(civMuet = true)
+        val r = ReseauSimule(config, j, c)
+        r.client.demarrer(r.t)
+        assertTrue(r.avancerJusqua(3000) { r.client.etat == EtatClient.PRET })
+        val sidAvant = r.client.controle.sidLocal
+        // Le scrutateur interroge sans cesse : une trame toutes les 250 ms, aucune réponse
+        fun interroger(ms: Long) { var reste = ms; while (reste > 0) { r.client.envoyerCiv(Civ.trame(0xB6, *CommandesCiv.FREQUENCE), r.t); r.avancer(250); reste -= 250 } }
+        interroger(9_000)
+        assertEquals(EtatClient.PRET, r.client.etat, "pas avant 10 s")
+        interroger(2_000)
+        assertTrue("CONNEXION:${ClientIcom.DETAIL_CIV_MUET}" in details, "reprise pour CI-V muet : $details")
+        assertTrue(r.avancerJusqua(5000) { r.client.etat == EtatClient.PRET })
+        assertTrue(r.client.controle.sidLocal != sidAvant, "client neuf")
+        // Toujours muet : pas de nouvelle reprise avant 30 s après la première
+        val n = details.count { it.endsWith(ClientIcom.DETAIL_CIV_MUET) }
+        interroger(15_000)
+        assertEquals(n, details.count { it.endsWith(ClientIcom.DETAIL_CIV_MUET) }, "espacement de 30 s")
+        interroger(20_000)
+        assertEquals(n + 1, details.count { it.endsWith(ClientIcom.DETAIL_CIV_MUET) })
+        // Le poste répond de nouveau : plus aucune reprise
+        c.civMuet = false
+        assertTrue(r.avancerJusqua(5000) { r.client.etat == EtatClient.PRET })
+        val fin = details.size
+        interroger(60_000)
+        assertEquals(fin, details.size, "CI-V vivant : la liaison reste")
+        assertEquals(EtatClient.PRET, r.client.etat)
+    }
 }

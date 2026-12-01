@@ -43,6 +43,11 @@ class ComportementFauxPoste(
     /** TOT du poste ; mesuré : l'émission continue jusqu'à lui, même après l'abandon de la session. */
     var totMs: Long = 180_000,
     var emissionParReseau: Boolean = true,
+    /**
+     * CI-V muet (ni écho ni réponse) alors que le son continue : vu le 2026-12-01 après un client tué sans rendre le
+     * jeton, le poste envoyait encore le CI-V à l'ancien client.
+     */
+    var civMuet: Boolean = false,
 )
 
 /**
@@ -265,6 +270,7 @@ class FauxPoste(
     private fun trameCiv(d: ByteArray, t: Long) {
         if (d.size <= Taille.EN_TETE_CIV || d.u8(0x10) != 0xC1) return
         if (civ.etat != EtatFlux.OUVERT) return                       // session abandonnée : plus de CI-V
+        if (comportement.civMuet) return
         val n = minOf(d.le16(0x11), d.size - Taille.EN_TETE_CIV)
         val brute = d.copyOfRange(Taille.EN_TETE_CIV, Taille.EN_TETE_CIV + n)
         tramesRecues += brute

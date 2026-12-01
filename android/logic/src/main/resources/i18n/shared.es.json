@@ -362,7 +362,7 @@
   "clusterstatus.title_green": "Los flujos llegan",
   "clusterstatus.title_orange": "Solo una parte de los flujos",
   "clusterstatus.title_red": "Ningún flujo recibido",
-  "clusterstatus.title_off": "DX Cluster desactivado en la estación",
+  "clusterstatus.title_off": "DX Cluster desactivado",
   "clusterstatus.type_rbn": "RBN",
   "clusterstatus.type_telnet": "cluster",
   "clusterstatus.type_web": "página CB",

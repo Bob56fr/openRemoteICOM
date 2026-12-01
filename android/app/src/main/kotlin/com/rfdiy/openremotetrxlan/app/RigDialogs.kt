@@ -305,7 +305,9 @@ internal fun FrequencyDialog(
  */
 @Composable
 internal fun BandsDialog(current: List<Band>, onDismiss: () -> Unit, onSave: (List<Band>) -> Unit) {
-    val order = remember { mutableStateListOf<Band>().apply { addAll(current); addAll(Radio.BANDS.filterNot { it in current }) } }
+    val bandesCb by AffichageCb.etat(androidx.compose.ui.platform.LocalContext.current)
+    val toutes = Radio.bandesVisibles(Radio.BANDS, bandesCb)
+    val order = remember { mutableStateListOf<Band>().apply { addAll(Radio.bandesVisibles(current, bandesCb)); addAll(toutes.filterNot { it in current }) } }
     val checked = remember { mutableStateMapOf<String, Boolean>().apply { for (b in Radio.BANDS) put(b.key, b in current && current.size < Radio.BANDS.size) } }
     AlertDialog(
         onDismissRequest = onDismiss,

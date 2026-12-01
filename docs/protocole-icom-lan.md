@@ -344,6 +344,11 @@ PCM 16 bits 48 kHz ≈ 768 kbit/s.
   permise). Type de liaison annoncé : « FTTH ».
 - Le poste **accepte un second client** sur le flux contrôle pendant qu'un autre (RS-BA1) y est déjà.
 - Le poste envoie souvent des inactifs (16 octets, type 0x00) sur le flux contrôle : les ignorer.
+- **CI-V muet après un client tué** (2026-12-01, application tuée par une installation pendant la liaison) : à la
+  connexion suivante, flux accordés au bout de ~26 s, son reçu normalement, mais **aucune trame CI-V** (ni écho ni
+  réponse) : le « PTT à 0 » de la connexion n'est jamais confirmé. Une reprise de zéro (jeton rendu, nouvelle
+  identité, nouveaux ports) rétablit tout aussitôt. L'application la fait seule après 10 s de CI-V muet alors que des
+  trames partent, au plus toutes les 30 s.
 - **Client tué sans se déconnecter** (sonde plantée à 21:37:03, flux ouverts, en réception) : le poste
   continue d'envoyer le son et le CI-V vers le client mort pendant **80 à 90 s**, et ne répond plus à
   « es-tu là ? » pendant ce temps. Ensuite il répond de nouveau, mais **refuse encore les flux** plus de

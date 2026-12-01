@@ -75,6 +75,8 @@ internal fun RigScope.TabletLayout(
 ) {
     val hf = connected && HfScope.configured(hello)
     var section by rememberSaveable { mutableStateOf(Tab.MEMOIRES) }
+    val demandeCluster = NavCluster.demande.intValue
+    androidx.compose.runtime.LaunchedEffect(demandeCluster) { if (demandeCluster > 0) section = Tab.REGLAGES }
     var expanded by rememberSaveable { mutableStateOf(false) }
     var textPct by remember { mutableIntStateOf(ScreenLayouts.fontPct(prefs.getInt(PREF_TEXT_PCT, -1).takeIf { it > 0 })) }
     var showHf by remember { mutableStateOf(prefs.getBoolean(PREF_HF, true)) }

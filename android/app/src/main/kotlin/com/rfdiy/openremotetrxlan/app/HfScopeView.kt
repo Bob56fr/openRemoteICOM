@@ -165,7 +165,10 @@ fun HfScopeView(
             Spacer(Modifier.weight(1f))
             // Cluster DX (seulement si le module parle) : voyant de santé, spots affichés ou non, liste de la bande
             if (health != null) {
-                Box(Modifier.size(12.dp).background(HEALTH_COLORS[health] ?: Color.Gray, CircleShape))
+                // Pastille de santé : toucher = Réglages > Cluster DX (état de chaque serveur)
+                Box(Modifier.size(28.dp).clickable { NavCluster.ouvrir() }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(12.dp).background(HEALTH_COLORS[health] ?: Color.Gray, CircleShape))
+                }
                 CompactChip(Tr.t("hfscopeview.spots"), onClick = { spotsOn = !spotsOn; prefs.edit().putBoolean("spots_on", spotsOn).apply() }, selected = spotsOn)
                 CompactChip(Tr.t("hfscopeview.list"), onClick = { listAll = true })
                 CompactChip(Tr.t("hfscopeview.country_button", "view" to when (labelView) { Spots.LABEL_COUNTRY -> Tr.t("hfscopeview.country_view_1"); Spots.LABEL_BOTH -> Tr.t("hfscopeview.country_view_2"); else -> Tr.t("hfscopeview.country_view_0") }), selected = labelView != Spots.LABEL_CALL,

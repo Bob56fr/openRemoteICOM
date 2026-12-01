@@ -35,6 +35,14 @@ object Radio {
         Band("6", 50_000_000, 54_000_000, 50_150_000, "USB"),
     )
 
+    /**
+     * Bandes CB et d'écoute (11 m, 45 m, 85 m) : montrées seulement si Réglages > Bandes d'émission > « Afficher les
+     * bandes CB & 45/85 m » est coché (décoché par défaut, demande de l'utilisateur du 2026-12-01).
+     */
+    val BANDES_CB_ECOUTE = setOf("11", "45", "85")
+
+    fun bandesVisibles(bandes: List<Band>, cb: Boolean): List<Band> = if (cb) bandes else bandes.filter { it.key !in BANDES_CB_ECOUTE }
+
     private val DATA_MODES = mapOf(
         "USB" to listOf("PKTUSB"), "LSB" to listOf("PKTLSB"), "FM" to listOf("PKTFM", "FM-D"), "AM" to listOf("PKTAM", "AM-D"),
     )

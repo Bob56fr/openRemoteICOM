@@ -71,6 +71,8 @@ data class RigState(
     val clusterStatusAtMs: Long = 0,
     /** 30 derniers spots toutes bandes (message « recent » du cluster, vue du spectre ou liste ouverte), le plus récent en tête. */
     val recentSpots: List<Spot> = emptyList(),
+    /** État de chaque serveur coché du Cluster DX (Réglages > Cluster DX), par identifiant. */
+    val clusterServeurs: Map<String, com.rfdiy.openremotetrxlan.logic.cluster.EtatServeurCluster> = emptyMap(),
     /** SELCALL de la station (null : station sans SELCALL). */
     val selcall: SelcallStatus? = null,
     /** Compte VISITEUR (hello.role) : réception seule, commandes inertes. */

@@ -49,6 +49,7 @@ class ClientIcom(
     alea: Random = Random.Default,
     /** Silence du poste au-delà duquel la liaison est tenue pour perdue et la connexion reprise de zéro. */
     private val perteLiaisonMs: Long = PERTE_LIAISON_MS,
+    private val civMuetMs: Long = CIV_MUET_MS,
 ) {
     private var sid = alea.nextInt()
     val controle = TransportFlux("contrôle", sid, Cote.CLIENT, { emettre(Canal.CONTROLE, it) })
@@ -109,6 +110,7 @@ class ClientIcom(
                 val r = civ.recevoir(d, t) ?: return
                 if (r.size > Taille.EN_TETE_CIV && r.u8(0x10) == 0xC1) {
                     derniereDonnee = t
+                    attenteCivDepuis = -1L
                     val n = minOf(r.le16(0x11), r.size - Taille.EN_TETE_CIV)
                     ecouteur.surCiv(r.copyOfRange(Taille.EN_TETE_CIV, Taille.EN_TETE_CIV + n))
                 }
@@ -133,6 +135,13 @@ class ClientIcom(
         son.tic(t)
         if (etat == EtatClient.FERMETURE && t >= finFermeture) terminer()
         if ((etat == EtatClient.PRET || etat == EtatClient.ATTENTE_POSTE) && silenceMs(t) > perteLiaisonMs) relancer(t)
+        // CI-V muet alors que le son arrive (essai du 2026-12-01 : session précédente tuée sans rendre le jeton, le
+        // poste envoie encore le CI-V à l'ancien client) : reprise de zéro, au plus une fois toutes les 30 s.
+        if (etat == EtatClient.PRET && attenteCivDepuis >= 0 && t - attenteCivDepuis > civMuetMs &&
+            (derniereRelanceCiv < 0 || t - derniereRelanceCiv >= ECART_RELANCE_CIV_MS)) {
+            derniereRelanceCiv = t
+            relancer(t, DETAIL_CIV_MUET)
+        }
         // Réseau revenu : si l'ancienne session ne s'est pas manifestée dans les 2 s, on repart tout de suite (le
         // jeton rendu par la relance passe alors, et lève la réservation du poste : mesure D du 2026-12-01).
         if (etat == EtatClient.PRET) adieu = emptyList()
@@ -162,6 +171,7 @@ class ClientIcom(
     /** Envoie une trame CI-V complète (FE FE … FD). */
     fun envoyerCiv(trame: ByteArray, t: Long): Boolean {
         if (etat != EtatClient.PRET) return false
+        if (attenteCivDepuis < 0) attenteCivDepuis = t
         val d = civ.paquet(Taille.EN_TETE_CIV + trame.size)
         d[0x10] = 0xC1.toByte()
         d.ecrireLe16(0x11, trame.size)
@@ -222,6 +232,10 @@ class ClientIcom(
     /** Dernière DONNÉE reçue (trame CI-V ou son) : les pings et inactifs ne prouvent pas que le CI-V vit. */
     private var derniereDonnee = -1L
 
+    /** Première trame CI-V envoyée depuis la dernière trame CI-V reçue (-1 : rien en attente). */
+    private var attenteCivDepuis = -1L
+    private var derniereRelanceCiv = -1L
+
     // « Adieux » de l'ancienne session (jeton rendu, au revoir) gardés après une reprise de zéro : renvoyés au retour
     // du réseau puis toutes les 5 s jusqu'à la nouvelle session (2 min au plus). Le poste lève alors sa réservation.
     private var captureAdieu: MutableList<Adieu>? = null
@@ -237,7 +251,7 @@ class ClientIcom(
      * Le poste se tait depuis plus de [PERTE_LIAISON_MS] : liaison perdue (réseau coupé, poste éteint).
      * On repart de zéro, « es-tu là ? » toutes les 500 ms jusqu'au retour du poste.
      */
-    private fun relancer(t: Long) {
+    private fun relancer(t: Long, detail: String = "liaison perdue, reconnexion") {
         // Mesures du 2026-12-01 (docs/essai-p0.md) : reprendre avec le même client bloque le poste (plus de CI-V
         // pendant des minutes) ; un client NEUF (nouvel identifiant, nouveaux ports) précédé d'une fermeture propre
         // de l'ancienne session est accepté tout de suite. On rend donc le jeton (au cas où le réseau serait revenu),
@@ -265,7 +279,8 @@ class ClientIcom(
         // muet une dizaine de secondes après la reprise (état illisible, émission refusée).
         session = nouvelleSession()
         t0 = t
-        changer(EtatClient.CONNEXION, "liaison perdue, reconnexion")
+        attenteCivDepuis = -1L
+        changer(EtatClient.CONNEXION, detail)
         controle.ouvrir(t)
     }
 
@@ -283,6 +298,7 @@ class ClientIcom(
                 civOuvert = true
             }
             tPret = t
+            attenteCivDepuis = -1L
             changer(EtatClient.PRET, "flux ouverts")
         }
         if (etat == EtatClient.PRET && (civ.etat == EtatFlux.CLOS || son.etat == EtatFlux.CLOS)) {
@@ -337,5 +353,10 @@ class ClientIcom(
          */
         const val PERTE_LIAISON_MS = 60_000L
         const val ATTENTE_RESEAU_REVENU_MS = 2_000L
+        /** Aucune réponse CI-V depuis ce délai alors que des trames partent : reprise de zéro. */
+        const val CIV_MUET_MS = 10_000L
+        const val ECART_RELANCE_CIV_MS = 30_000L
+        /** Détail de l'état CONNEXION quand la reprise vient d'un CI-V muet (texte propre dans la session). */
+        const val DETAIL_CIV_MUET = "CI-V muet, reconnexion"
     }
 }

@@ -76,6 +76,8 @@ class RigSession(
     private var memoriesList = memoires
     private var bandSpots = bandes
     private var notice = ""
+    /** Cluster DX (moteur du téléphone, lot L8) : spots, santé, état des serveurs. */
+    private var cluster = com.rfdiy.openremotetrxlan.logic.cluster.VueCluster.VIDE
     private var noticeBad = false
     private var reglagesFermes = false
     private var dejaPret = false
@@ -125,10 +127,13 @@ class RigSession(
                 pilote.surLiaisonPerdue()
                 pilote.tic(now, Long.MAX_VALUE)                 // phase à jour avant de choisir le texte
                 val enEmission = pilote.securite.phase == Phase.LIAISON_PERDUE_EN_EMISSION
-                notice = if (enEmission) Tr.t("lan.reconnexion") + "\n" + Tr.t("lan.reconnexion_tx") else Tr.t("lan.reconnexion")
+                // CI-V muet (session précédente encore active sur le poste) : texte propre, même reprise
+                val civMuet = detail == com.rfdiy.openremotetrxlan.icomlan.ClientIcom.DETAIL_CIV_MUET
+                val texte = if (civMuet) Tr.t("lan.civ_muet") else Tr.t("lan.reconnexion")
+                notice = if (enEmission) texte + "\n" + Tr.t("lan.reconnexion_tx") else texte
                 noticeBad = true
                 onAlerte?.invoke(LinkAlert.LOST)
-                log(Tr.t("lan.lost"), LogLevel.WARN)
+                log(if (civMuet) Tr.t("lan.civ_muet") else Tr.t("lan.lost"), LogLevel.WARN)
             }
             EtatClient.ATTENTE_POSTE -> log(detail, LogLevel.INFO)
             EtatClient.REFUSE -> {
@@ -381,7 +386,23 @@ class RigSession(
             c.ecrire(0x27, 0x11, 0x00)
         }
     }
-    fun qsySpot(now: Long, id: Long) = Unit
+    /** Vue du Cluster DX publiée par le moteur (fil de la session). */
+    fun majCluster(now: Long, vue: com.rfdiy.openremotetrxlan.logic.cluster.VueCluster) {
+        if (vue == cluster) return
+        cluster = vue
+        publish(now)
+    }
+
+    /**
+     * QSY sur un spot du Cluster DX : mode du spot (USB, LSB, AM, FM ou CW, jamais un mode DATA) puis fréquence.
+     * Refusé pendant l'émission, comme tout réglage (control).
+     */
+    fun qsySpot(now: Long, id: Long) {
+        val s = cluster.spots.firstOrNull { it.id == id } ?: cluster.recents.firstOrNull { it.id == id } ?: return
+        if (s.hz !in Radio.MIN_HZ..Radio.MAX_HZ) return
+        val mode = s.qsyMode.takeIf { it in MODES && !it.startsWith("PKT") && it != nomMode() }
+        control(now, *listOfNotNull(mode?.let { Command.SetMode(it) }, Command.SetFrequency(s.hz)).toTypedArray())
+    }
     fun hostInfo(now: Long) = Unit
     fun readFilterWidths(now: Long) = Unit
     fun setFilterWidth(now: Long, filter: Int?, hz: Int) = Unit
@@ -553,22 +574,28 @@ class RigSession(
         }
         val split = e.split?.valeur
         val vue = s.vue(maintenant)                       // heure du fil du client (et non 0 : compte à rebours faux)
+        val inconnu = s.etatInconnu
         val ptt = PttStatus(
-            state = when (s.phase) {
+            state = if (inconnu) "UNKNOWN" else when (s.phase) {
                 Phase.RECEPTION -> "RX"
                 Phase.PREPARATION, Phase.DEMANDE -> "KEYING"
                 Phase.EMISSION, Phase.ROGER, Phase.EMISSION_EXTERNE, Phase.LIAISON_PERDUE_EN_EMISSION -> "TX"
                 Phase.RETOUR -> "UNKEYING"
+                Phase.ETAT_INCONNU -> "UNKNOWN"                   // ni TX ni RX : poste jamais relu
             },
-            owner = when (s.phase) {
-                Phase.RECEPTION -> null
+            owner = if (inconnu) null else when (s.phase) {
+                Phase.RECEPTION, Phase.ETAT_INCONNU -> null
                 Phase.EMISSION_EXTERNE -> modele.nom
                 else -> CLIENT
             },
             totRemainingS = vue.resteMs?.let { it / 1000.0 },
             totWarning = (vue.resteMs ?: Long.MAX_VALUE) <= 10_000,
             lastCutReason = s.dernierRetour?.takeIf { it != Retour.CONNEXION }?.let { Tr.t("lan.retour." + it.name.lowercase()) } ?: "",
-            fault = if (s.phase == Phase.LIAISON_PERDUE_EN_EMISSION) Tr.t("lan.fault_link_lost_tx") else "",
+            fault = when {
+                inconnu -> Tr.t("lan.etat_inconnu")
+                s.phase == Phase.LIAISON_PERDUE_EN_EMISSION -> Tr.t("lan.fault_link_lost_tx")
+                else -> ""
+            },
         )
         return State(
             ptt = ptt,
@@ -630,6 +657,12 @@ class RigSession(
             log = journal.toList(),
             memories = memoriesList,
             bandSpots = bandSpots,
+            spots = if (status == LinkStatus.CONNECTED) cluster.spots else emptyList(),
+            clusterHealth = if (status == LinkStatus.CONNECTED) cluster.sante else null,
+            clusterStatus = if (status == LinkStatus.CONNECTED) cluster.etat else null,
+            clusterStatusAtMs = cluster.etatMs,
+            recentSpots = if (status == LinkStatus.CONNECTED) cluster.recents else emptyList(),
+            clusterServeurs = if (status == LinkStatus.CONNECTED) cluster.serveurs else emptyMap(),
             rigNotice = notice,
             rigNoticeBad = noticeBad,
             reglages = ecarts,

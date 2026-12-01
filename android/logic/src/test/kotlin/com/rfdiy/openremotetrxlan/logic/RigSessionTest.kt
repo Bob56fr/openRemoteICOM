@@ -428,4 +428,66 @@ class RigSessionTest {
             assertEquals(hz, com.rfdiy.openremotetrxlan.icomlan.civ.Civ.lireDecalage(com.rfdiy.openremotetrxlan.icomlan.civ.Civ.decalageBcd(hz), 0))
         }
     }
+
+    @Test
+    fun qsy_sur_un_spot_du_cluster_refuse_en_emission() {
+        val b = Banc()
+        b.connecter()
+        val spot = Spot(7, 14195.0, 14_195_000, "K1ABC", "W1AW", "SSB", false, "cluster", "1200", 1, "", "", "", "USB", 0.0, 0)
+        b.session.majCluster(b.r.t, com.rfdiy.openremotetrxlan.logic.cluster.VueCluster(listOf(spot), "green", null, 0, listOf(spot)))
+        assertEquals(listOf(spot), b.etat.spots, "spots publiés pour le spectre")
+        assertEquals("green", b.etat.clusterHealth)
+        b.session.qsySpot(b.r.t, 7)
+        b.r.avancer(1500)
+        assertEquals(14_195_000L, b.r.poste.frequence)
+        assertEquals(0x01, b.r.poste.mode, "USB")
+        assertFalse(b.r.poste.modeData, "jamais un mode DATA")
+        // En émission : le QSY est refusé comme tout réglage
+        b.session.corrigerReglages(b.r.t)
+        b.r.avancer(4000)
+        b.session.setArmed(b.r.t, true)
+        b.micro = true
+        b.session.pressPtt(b.r.t)
+        b.r.avancer(1500)
+        assertTrue(b.r.poste.emission)
+        val autre = spot.copy(id = 8, khz = 14250.0, hz = 14_250_000)
+        b.session.majCluster(b.r.t, com.rfdiy.openremotetrxlan.logic.cluster.VueCluster(listOf(spot, autre), "green", null, 0, emptyList()))
+        b.session.qsySpot(b.r.t, 8)
+        b.r.avancer(1000)
+        assertEquals(14_195_000L, b.r.poste.frequence, "QSY refusé pendant l'émission")
+        b.session.pressPtt(b.r.t)
+        b.r.avancer(1000)
+        assertFalse(b.r.poste.emission)
+    }
+
+    @Test
+    fun poste_muet_sur_le_ci_v_message_et_reprise_sans_emission() {
+        val b = Banc()
+        b.r.poste.comportement.civMuet = true
+        b.session.begin(b.r.t)
+        b.r.client.demarrer(b.r.t)
+        assertTrue(b.r.avancerJusqua(3000) { b.r.client.etat == EtatClient.PRET })
+        b.r.avancer(5000)
+        // PTT à 0 de la connexion envoyé, jamais confirmé : état d'émission INCONNU, PTT pas rouge
+        assertEquals("UNKNOWN", b.etat.state?.ptt?.state)
+        assertEquals(Tr.t("lan.etat_inconnu"), b.etat.ptt?.fault)
+        assertFalse(b.etat.ptt?.mine == true, "PTT pas rouge")
+        b.session.setArmed(b.r.t, true)
+        b.micro = true
+        b.session.pressPtt(b.r.t)
+        assertTrue(b.r.avancerJusqua(12_000) { b.etat.status == LinkStatus.RECONNECTING }, "reprise lancée")
+        assertTrue(b.etat.log.any { it.text == Tr.t("lan.civ_muet") }, "raison de la reprise dans le journal")
+        // PTT à 0 de la connexion jamais confirmé : état d'émission INCONNU (ni TX ni RX), émission refusée
+        assertEquals(Tr.t("lan.civ_muet"), b.etat.rigNotice)
+        assertNull(b.etat.state, "pendant la reprise : aucun état supposé (règle 8)")
+        b.session.pressPtt(b.r.t)
+        b.r.avancer(200)
+        assertFalse(b.r.poste.emission)
+        assertFalse(b.r.poste.emission, "aucune émission tant que le poste ne répond pas")
+        // Le poste répond de nouveau : réception, désarmé, rien n'émet
+        b.r.poste.comportement.civMuet = false
+        assertTrue(b.r.avancerJusqua(10_000) { b.etat.status == LinkStatus.CONNECTED && b.etat.state?.ptt?.state == "RX" })
+        assertFalse(b.etat.armed)
+        assertFalse(b.r.poste.emission)
+    }
 }

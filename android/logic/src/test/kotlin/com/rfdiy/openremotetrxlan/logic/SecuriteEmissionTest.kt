@@ -519,4 +519,43 @@ class SecuriteEmissionTest {
         b.pilote.contexte = capteursBase.copy(premierPlan = false).contexte()
         assertTrue(Refus.ARRIERE_PLAN in b.emettre())
     }
+
+    @Test
+    fun connexion_perdue_avant_la_premiere_relecture_etat_inconnu_et_emission_refusee() {
+        // 2026-12-01 : poste muet sur le CI-V (session précédente encore active) ; le PTT à 0 de la connexion n'est
+        // jamais confirmé. Ni « TX » ni « RX » : état inconnu, émission refusée, puis réception relue au retour.
+        val c = ComportementFauxPoste(civMuet = true)
+        val b = Banc(comportement = c)
+        b.r.client.demarrer(b.r.t)
+        assertTrue(b.r.avancerJusqua(3000) { b.r.client.etat == EtatClient.PRET })
+        assertEquals(Phase.RETOUR, b.phase, "PTT à 0 de la connexion envoyé, pas confirmé")
+        assertTrue(b.r.avancerJusqua(15_000) { b.phase == Phase.ETAT_INCONNU }, "reprise pour CI-V muet : ${b.phase}")
+        assertEquals(listOf(Refus.NON_CONNECTE), b.pilote.appuiPtt(b.r.t))
+        assertFalse(b.poste.emission)
+        c.civMuet = false
+        assertTrue(b.r.avancerJusqua(40_000) { b.phase == Phase.RECEPTION }, "réception relue : ${b.phase}")
+        assertFalse(b.poste.emission)
+    }
+
+    @Test
+    fun perte_en_emission_puis_nouvelle_perte_pendant_le_ptt_a_zero_reste_une_perte_en_emission() {
+        // Le poste a pu rester en émission : une nouvelle perte avant toute relecture n'est jamais un « état inconnu ».
+        val b = pret()
+        b.emettre()
+        assertTrue(b.poste.emission)
+        b.r.coupe = true
+        b.r.avancer(70_000, pasMs = 10)
+        assertEquals(Phase.LIAISON_PERDUE_EN_EMISSION, b.phase)
+        b.poste.comportement.civMuet = true                   // au retour, le poste ne répond plus sur le CI-V
+        b.r.coupe = false
+        assertTrue(b.r.avancerJusqua(40_000) { b.r.client.etat == EtatClient.PRET }, "reconnexion")
+        assertEquals(Phase.RETOUR, b.phase)
+        assertTrue(b.r.avancerJusqua(15_000) { b.r.client.etat != EtatClient.PRET }, "reprise pour CI-V muet")
+        b.r.avancer(10)
+        assertEquals(Phase.LIAISON_PERDUE_EN_EMISSION, b.phase, "émission possible jamais démentie")
+        assertTrue(b.poste.emission, "le poste muet n'a pas reçu le PTT à 0")
+        b.poste.comportement.civMuet = false
+        assertTrue(b.r.avancerJusqua(40_000) { b.phase == Phase.RECEPTION }, "réception relue : ${b.phase}")
+        assertFalse(b.poste.emission, "PTT à 0 passé dès que le poste répond")
+    }
 }

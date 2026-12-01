@@ -92,6 +92,12 @@ enum class Phase {
     EMISSION_EXTERNE,
     /** Liaison perdue pendant une émission : le poste coupera à son TOT (mesuré au P0). */
     LIAISON_PERDUE_EN_EMISSION,
+    /**
+     * Liaison perdue alors que le « PTT à 0 » de la connexion n'a jamais été confirmé et que rien n'indiquait une
+     * émission (demande de l'utilisateur du 2026-12-01) : état d'émission INCONNU, affiché comme tel (ni « TX » ni
+     * « RX »). Émission refusée comme en [LIAISON_PERDUE_EN_EMISSION] ; la reconnexion passe par surConnexion.
+     */
+    ETAT_INCONNU,
 }
 
 data class VueEmission(
@@ -120,6 +126,18 @@ class SecuriteEmission(
         private set
     var dernierRetour: Retour? = null
         private set
+    /**
+     * Le poste a pu rester en émission (liaison perdue en émission) et aucune relecture ne l'a démenti depuis : une
+     * nouvelle perte pendant le « PTT à 0 » de la reconnexion reste une perte EN ÉMISSION, jamais un état inconnu.
+     */
+    private var emissionPossible = false
+
+    /**
+     * État d'émission inconnu : liaison perdue avant toute relecture ([Phase.ETAT_INCONNU]), ou « PTT à 0 » de la
+     * connexion envoyé et pas encore confirmé sans rien qui laisse penser à une émission. Affichage seulement.
+     */
+    val etatInconnu: Boolean get() = phase == Phase.ETAT_INCONNU ||
+        (phase == Phase.RETOUR && dernierRetour == Retour.CONNEXION && !emissionPossible)
     var derniersRefus: List<Refus> = emptyList()
         private set
 
@@ -233,7 +251,7 @@ class SecuriteEmission(
                 derniersRefus = listOf(Refus.RETOUR_EN_COURS)
                 return derniersRefus
             }
-            Phase.LIAISON_PERDUE_EN_EMISSION -> return listOf(Refus.NON_CONNECTE)
+            Phase.LIAISON_PERDUE_EN_EMISSION, Phase.ETAT_INCONNU -> return listOf(Refus.NON_CONNECTE)
         }
         return emptyList()
     }
@@ -258,10 +276,13 @@ class SecuriteEmission(
     fun tic(t: Long, ctx: ContexteAppli, connecte: Boolean, silenceMs: Long) {
         silence = silenceMs
         if (!connecte) {
-            if (enEmission || phase == Phase.RETOUR) {
+            if (enEmission || (phase == Phase.RETOUR && (dernierRetour != Retour.CONNEXION || emissionPossible))) {
                 phase = Phase.LIAISON_PERDUE_EN_EMISSION
                 dernierRetour = Retour.LIAISON_PERDUE
-            } else if (phase != Phase.LIAISON_PERDUE_EN_EMISSION) {
+                emissionPossible = true
+            } else if (phase == Phase.RETOUR) {
+                phase = Phase.ETAT_INCONNU                     // PTT à 0 de la connexion jamais confirmé
+            } else if (phase != Phase.LIAISON_PERDUE_EN_EMISSION && phase != Phase.ETAT_INCONNU) {
                 phase = Phase.RECEPTION
             }
             return
@@ -318,7 +339,7 @@ class SecuriteEmission(
                 changer(Phase.EMISSION_EXTERNE, t)
             }
             Phase.EMISSION_EXTERNE -> if (em != null && em.t > debutPhase && !em.valeur) changer(Phase.RECEPTION, t)
-            Phase.LIAISON_PERDUE_EN_EMISSION -> Unit // la reconnexion passe par surConnexion
+            Phase.LIAISON_PERDUE_EN_EMISSION, Phase.ETAT_INCONNU -> Unit // la reconnexion passe par surConnexion
         }
     }
 
@@ -368,6 +389,7 @@ class SecuriteEmission(
     }
 
     private fun changer(p: Phase, t: Long) {
+        if (p == Phase.RECEPTION) emissionPossible = false   // réception relue (ou jamais quittée)
         phase = p
         debutPhase = t
     }

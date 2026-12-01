@@ -175,6 +175,8 @@ fun RigScreen(ui: RigUi, modifier: Modifier, onDisconnect: () -> Unit) {
     fun setMiniWf(on: Boolean) { miniWf = on; prefs.edit().putBoolean("mini_wf", on).apply() }
     val tabS = rememberSaveable { mutableStateOf(Tab.STATION) }
     var tab by tabS
+    val demandeCluster = NavCluster.demande.intValue
+    androidx.compose.runtime.LaunchedEffect(demandeCluster) { if (demandeCluster > 0) tab = Tab.REGLAGES }
     val squelchDragS = remember { mutableStateOf<Float?>(null) }        // valeur suivie pendant que le doigt règle
     var squelchDrag by squelchDragS
     val offsetDragS = remember { mutableStateOf<Float?>(null) }

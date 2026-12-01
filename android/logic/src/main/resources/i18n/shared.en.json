@@ -362,7 +362,7 @@
   "clusterstatus.title_green": "Feeds are arriving",
   "clusterstatus.title_orange": "Only some feeds",
   "clusterstatus.title_red": "No feed received",
-  "clusterstatus.title_off": "DX Cluster disabled on the station",
+  "clusterstatus.title_off": "DX Cluster disabled",
   "clusterstatus.type_rbn": "RBN",
   "clusterstatus.type_telnet": "cluster",
   "clusterstatus.type_web": "CB page",

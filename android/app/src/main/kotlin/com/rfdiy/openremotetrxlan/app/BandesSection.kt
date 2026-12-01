@@ -53,6 +53,16 @@ internal fun BandesSection() {
                 label = { Text(Tr.t("lan.bandes." + p.cle)) },
             )
         }
+        // Bandes CB & 45/85 m : affichées ou non (onglet Station, choix des bandes, Cluster DX CB)
+        var cb by AffichageCb.etat(context)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AppSwitch(checked = cb, onCheckedChange = { on -> cb = on; RigHub.setBandesCb(context, on) })
+            Spacer(Modifier.width(8.dp))
+            Column {
+                Text(Tr.t("lan.bandes.cb"), style = MaterialTheme.typography.bodyMedium)
+                Text(Tr.t("lan.bandes.cb_texte"), style = MaterialTheme.typography.bodySmall)
+            }
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             AppSwitch(checked = horsBandes, onCheckedChange = { on ->
                 if (on) confirmer = true
@@ -75,4 +85,12 @@ internal fun BandesSection() {
         },
         dismissButton = { OutlinedButton(onClick = { confirmer = false }) { Text(Tr.t("lan.bandes.annuler")) } },
     )
+}
+
+/** « Afficher les bandes CB & 45/85 m », partagé par les écrans (Réglages, onglet Station, choix des bandes). */
+internal object AffichageCb {
+    private var etat: androidx.compose.runtime.MutableState<Boolean>? = null
+
+    fun etat(context: android.content.Context): androidx.compose.runtime.MutableState<Boolean> =
+        etat ?: mutableStateOf(RigHub.bandesCb(context)).also { etat = it }
 }

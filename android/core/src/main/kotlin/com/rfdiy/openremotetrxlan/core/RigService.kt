@@ -108,6 +108,8 @@ class RigService : Service() {
     private var dernierContexte = 0L                              // fil du lien
     private var dernierAuto = 0L                                  // fil du lien
     @Volatile private var projection = false
+    /** Cluster DX (lot L8) : connecté aux serveurs pendant la liaison avec le poste seulement. */
+    private var cluster: ClusterAndroid? = null
 
     /**
      * Android Auto projette-t-il vraiment l'écran de la voiture ? Android Auto reste lié au lecteur même sans voiture
@@ -160,6 +162,7 @@ class RigService : Service() {
         session = nouvelleSession(null)
         RigHub.service = this
         createChannel()
+        SondeGel.demarrer()
     }
 
     private fun nouvelleSession(compte: StationAccount?): RigSession {
@@ -234,6 +237,7 @@ class RigService : Service() {
             runCatching { l.fermer(1500) }
         }
         lien = null
+        arreterCluster()
         closeMic()
         reception?.arreter()
         reception = null
@@ -337,6 +341,7 @@ class RigService : Service() {
                 val ctx = capteurs().contexte()
                 if (ctx != session.pilote.contexte) session.setContexte(t, ctx)
             }
+            SondeGel.ticLiaison()
             session.tick(t, c.silenceMs(t))
             // Roger bip : le son d'émission est le bip (fabriqué ici), le micro se ferme.
             if (session.enRoger) {
@@ -367,6 +372,18 @@ class RigService : Service() {
         lien = l
         l.demarrer()
         surveillerReseau()
+        arreterCluster()
+        cluster = ClusterAndroid(this) { vue -> onRig { s, t -> s.majCluster(t, vue) } }.also { it.demarrer() }
+    }
+
+    /** Réglages > Cluster DX changés : appliqués aussitôt (filtres) ou connexions refaites (serveurs, indicatifs). */
+    internal fun reglerCluster(r: com.rfdiy.openremotetrxlan.logic.cluster.ReglagesCluster) {
+        executor.execute { cluster?.regler(r) }
+    }
+
+    private fun arreterCluster() {
+        cluster?.arreter()
+        cluster = null
     }
 
     /** Changement de réseau (Wi-Fi <-> 4G) : retour en réception (§ 6.2, règle 6). */
@@ -393,8 +410,13 @@ class RigService : Service() {
     }
 
     /** Publie l'état, bips d'émission, notification ; fin du service si déconnecté. */
+    private var dernierPtt = ""
+
     private fun onState(state: RigState) {
         RigHub.publish { it.copy(rig = state) }
+        // Diagnostic : chaque changement de l'état d'émission affiché, dans le journal
+        val p = state.ptt?.let { "état=${state.state?.ptt?.state} mine=${it.mine} tx=${it.transmitting} armé=${state.armed} liaison=${state.status}" } ?: "aucun (${state.status})"
+        if (p != dernierPtt) { dernierPtt = p; Log.i("ORTRXlan", "PTT : $p") }
         val mine = state.ptt?.let { it.mine && it.transmitting } ?: false
         if (mine != wasMine && !(mine && headsetMic)) sounds.txBeep(mine)
         wasMine = mine
@@ -402,6 +424,8 @@ class RigService : Service() {
     }
 
     private fun finish() {
+        SondeGel.finLiaison()
+        arreterCluster()
         oublierReseau()
         closeMic()
         reception?.arreter()

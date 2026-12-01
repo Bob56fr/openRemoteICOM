@@ -142,18 +142,4 @@ internal fun RigScope.MemoriesTab(mini: Boolean = true) {
                 } }
             }
 
-            // Cluster DX : état des flux reçus par la station (comme la page)
-            rig.clusterView(System.currentTimeMillis())?.let { cv -> Panel {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(10.dp).background(HEALTH[cv.health] ?: Page.TEXTE_2, CircleShape))
-                    Text(Tr.t("memoriestab.cluster_title", "title" to cv.title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                }
-                for (line in cv.lines) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Box(Modifier.size(8.dp).background(HEALTH[line.dot] ?: Color.Transparent, CircleShape))
-                        Text(line.text, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-                if (cv.stale) Text(cv.staleText, color = WARN, style = MaterialTheme.typography.bodySmall)
-            } }
 }

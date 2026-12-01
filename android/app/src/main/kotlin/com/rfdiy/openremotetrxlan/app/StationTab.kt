@@ -263,7 +263,8 @@ internal fun RigScope.StationControls(miniWaterfall: Boolean = true) {
             val dots = rig.bandDots(System.currentTimeMillis())
             FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 val current = Radio.bandOf(radio?.frequencyHz)?.key
-                for (band in Radio.favoriteBands(bandsPref)) {
+                val bandesCb by AffichageCb.etat(androidx.compose.ui.platform.LocalContext.current)
+                for (band in Radio.bandesVisibles(Radio.favoriteBands(bandsPref), bandesCb)) {
                     CompactChip(band.key, onClick = { RigHub.selectBand(band.key) }, enabled = canSet, selected = band.key == current,
                         dot = dots[band.key]?.let { DOT_COLORS[it.level] })
                 }

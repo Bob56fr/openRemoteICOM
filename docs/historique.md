@@ -238,3 +238,38 @@
 - Validé par l'utilisateur le 2026-12-01 : simulateur Android Auto relancé, émission gardée en arrière-plan et écran
   verrouillé ; PTT, STOP et favoris depuis l'écran de la voiture ; coupleur coupé en émission = réception, message,
   émission reverrouillée. Reste à faire : appel entrant pendant une émission (pas possible pour le moment).
+
+## 0.8.0 du 2026-12-01 : lot L8, Cluster DX sur le téléphone
+
+Ordre des lots changé (décision de l'utilisateur) : L8 avant L7, Google Play en dernier.
+
+- Sans station, le **téléphone** se connecte lui-même aux serveurs, seulement pendant la liaison avec le poste.
+  Moteur en Kotlin pur (`:logic`, paquet `cluster`), écrit à neuf : de l'openRemoteTRX, seules la liste des serveurs
+  et les règles (formats, doublons, numérique écarté) sont reprises, aucun code ni module partagé.
+- Lecture seule : le seul envoi est l'indicatif, à l'invite. Deux indicatifs (radioamateur, cibiste). Serveurs
+  telnet d'une même famille en groupe : un seul en service à la fois, dans l'ordre de la liste, le suivant en cas de
+  panne ; indicatif refusé = plus réessayé avant la prochaine connexion. RBN seulement si la CW est affichée.
+  clusterdx.org (CB, page web) relue chaque minute, sans indicatif. Pays par cty.dat (téléchargé, 7 jours).
+- Tous les serveurs connus actifs par défaut (décision de l'utilisateur) ; ve7cc retiré (nom qui ne se résout plus).
+- Réglages > Cluster DX : indicatifs, serveurs (interrupteur, pastille, EN SERVICE / secours, état), serveurs
+  ajoutés, filtres d'affichage (modes, bandes, continent du spotteur), durée de vie. À l'ouverture, vérification
+  des serveurs de secours cochés (en parallèle, 20 s, gardée 10 min, bouton « Revérifier »). Panneau d'état retiré de
+  Mémoires ; la pastille de santé du spectre ouvre Réglages > Cluster DX.
+- QSY sur un spot : mode du spot puis fréquence, jamais un mode DATA, refusé pendant l'émission (test).
+- Réglages > Bandes d'émission : « Afficher les bandes CB & 45/85 m », décoché par défaut : 11, 45 et 85 m masqués
+  dans l'onglet Station et le choix des bandes, serveurs CB arrêtés, spots du 11 m masqués.
+- Corrections après essais sur le S25 : expression régulière refusée par Android (ICU) qui faisait tomber la
+  liaison ; le cluster ne peut plus arrêter l'application (démarrage, vues, arrêt protégés).
+- Liaison : **reprise automatique quand le poste ne répond plus sur le CI-V** alors que le son arrive (constaté après
+  une installation faite pendant la liaison : bouton « Fin d'émission » rouge, onglet Station vide, seule issue :
+  quitter l'application). Après 10 s de CI-V muet, reprise de zéro, au plus toutes les 30 s ; première commande
+  toujours « PTT à 0 ». Faux poste « CI-V muet », tests de panne (client et session).
+- Sécurité (accord de l'utilisateur) : **état d'émission inconnu** quand le « PTT à 0 » de la connexion n'a jamais
+  été confirmé et que rien n'indique une émission : ni « TX » ni PTT rouge, texte « État d'émission inconnu »,
+  émission refusée. Une perte en émission non démentie par une relecture reste une perte EN ÉMISSION, même à
+  travers les reconnexions. 2 tests de panne ajoutés.
+- Diagnostic : sonde de gel (pile du fil bloqué dans le journal), changements d'état du PTT dans le journal.
+- Image d'ouverture remplacée (image de l'utilisateur).
+- Validé par l’utilisateur le 2026-12-01 : connexion, Cluster DX (spots, vérification des serveurs), option CB,
+  reprise après CI-V muet. État d’émission inconnu : tests seulement, pas encore essayé sur le téléphone.
+
