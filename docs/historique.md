@@ -381,3 +381,21 @@ Ordre des lots changé (décision de l'utilisateur) : L8 avant L7, Google Play e
 - Validé par l'utilisateur le 2026-12-01 sur le S25 et l'IC-7300MK2 : rediffusion d'un enregistrement, retour en
   réception à la fin ; STOP en cours de rediffusion : arrêt net, sans reprise. Tour complet après le ménage (0.8.7) :
   à faire au fil de l'usage (décision de l'utilisateur).
+
+## 0.8.9 du 2026-12-01 : lot L7, préparation de Google Play
+
+- Clé d'envoi créée sur tour radio, hors dépôt (`C:\dev\cles\openRemoteTRXlan\`, RSA 4096, alias `upload`) ;
+  `bundlePlay` signé et vérifié (`jarsigner`). `versionCode` calculé depuis `versionName` (0.8.9 → 809).
+- Nettoyage pour Google Play : autorisation de localisation retirée (sonde réseau disparue), `StoreUpdates` et la
+  bibliothèque Play Core retirés (jamais appelés ; Google Play met déjà l'application à jour).
+- `PRIVACY.md` (anglais, français) : aucune donnée recueillie ; ce qui sort du téléphone (poste, Cluster DX) ;
+  autorisations.
+- Fiches Google Play en 6 langues : `fastlane/metadata/android/<langue>/` (limites de longueur vérifiées).
+- `docs/google-play.md` : construction du `.aab`, réponses aux formulaires (accès, sécurité des données, services au
+  premier plan, Android Auto), procédure d'envoi.
+- Guide de l'opérateur (`docs/guide-operateur.md`, `docs/operator-guide.md`), avec les mesures de l'essai P0.
+- Réglages > Aller plus loin avec openRemoteTRX (§ 11) : tableau comparatif (téléphone perdu en émission : TOT du
+  poste 3 min contre 2 s avec la station ; matériel ; postes ; visiteurs ; autres fonctions) et lien vers la fiche,
+  en 6 langues.
+- Reste : captures d'écran, image de présentation 1024 × 500, création de l'application et envoi dans la Play
+  Console (utilisateur). 174 tests réussis sur tour radio.

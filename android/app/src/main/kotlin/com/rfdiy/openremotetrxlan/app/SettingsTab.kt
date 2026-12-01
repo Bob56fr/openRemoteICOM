@@ -201,6 +201,7 @@ internal fun RigScope.SettingsTab(textPct: Int? = null, onTextPct: (Int) -> Unit
             // À la fin (demande du 2026-12-01) : étalonnage du squelch, puis bandes d'émission
             Panel { SquelchCalSection(ui) }
             Panel { BandesSection() }
+            Panel { PlusLoinSection(transmitting = rig.ptt?.transmitting == true) }
             Panel { AssistanceSection(transmitting = rig.ptt?.transmitting == true) }
             SettingsAction(Tr.t("common.disconnect"), onClick = onDisconnect, danger = true)
 }

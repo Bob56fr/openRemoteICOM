@@ -44,6 +44,8 @@ Minimum Android 10.
 
 ## Support and translations
 
+- Operator guide: [English](docs/operator-guide.md), [français](docs/guide-operateur.md)
+- Privacy policy: [PRIVACY.md](PRIVACY.md)
 - Website: <https://rf-diy.com>
 - Questions, ideas, translation advice: [GitHub Discussions](https://github.com/Bob56fr/openRemoteTRXLan/discussions)
 - Texts are in `android/logic/src/main/resources/i18n/` (`<domain>.<language>.json`, French is the reference).
@@ -79,6 +81,7 @@ partout par votre propre VPN (par exemple WireGuard sur la box).
   du son, retour en réception en arrière-plan ou écran verrouillé (sauf Android Auto), bandes vérifiées sur la
   fréquence relue, jamais de mode DATA. **Licence de radioamateur obligatoire pour émettre ; premiers essais sur
   charge fictive.**
+- Guide de l'opérateur : [docs/guide-operateur.md](docs/guide-operateur.md) ; confidentialité : [PRIVACY.md](PRIVACY.md).
 - Assistance : <https://rf-diy.com> et les [discussions GitHub](https://github.com/Bob56fr/openRemoteTRXLan/discussions).
 - Licence : GNU AGPL v3 ou ultérieure, sans garantie ([LICENSE](LICENSE)) ; composants tiers :
   [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

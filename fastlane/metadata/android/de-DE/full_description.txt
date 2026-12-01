@@ -1,0 +1,31 @@
+Steuern Sie Ihren netzwerkfähigen Icom-Transceiver direkt von Ihrem Android-Telefon oder mit Android Auto, ganz ohne Computer an der Station: Die App spricht das Netzwerkprotokoll von Icom, das auch RS-BA1 verwendet.
+
+Getestet mit dem IC-7300MK2. Weitere Icom-Netzwerkgeräte (IC-705, IC-9700, IC-7610, IC-905…) folgen.
+
+FUNKTIONEN
+• Frequenz, Betriebsart, Filter, Leistung, NB, NR, ATT, Vorverstärker, RIT, Tuner
+• Empfangs- und Sendeaudio (Telefonmikrofon oder Bluetooth-Headset)
+• Spektrum und Wasserfall des Transceivers
+• DX-Cluster auf dem Telefon: Amateurfunk und CB, mehrere Server, Spots im Wasserfall, QSY mit einem Tippen
+• Speicher und Favoriten, Roger-Piep, Wiedergabe des Empfangs
+• Android Auto: PTT, STOP und Favoriten vom Bildschirm im Auto
+• Transceiver-Einstellungen beim Verbinden geprüft und korrigiert, beim Trennen wiederhergestellt
+• Sechs Sprachen: Deutsch, Englisch, Französisch, Spanisch, Portugiesisch, Japanisch
+
+SENDESICHERHEIT ZUERST
+• PTT als Umschalter, nie gedrückt halten; „PTT aus“ bei jeder Verbindung
+• Sendezeitbegrenzung der App (standardmäßig 60 s, 30 bis 150 s), Piep 10 s vorher, Countdown
+• Audio-Wächter: 500 ms ohne Audio bedeutet zurück auf Empfang
+• Zurück auf Empfang im Hintergrund, bei gesperrtem Bildschirm (außer Android Auto), bei Netzwechsel, Anruf oder STOP
+• Bänder anhand der vom Transceiver zurückgelesenen Frequenz geprüft; DATA-Betriebsarten nie angeboten
+• Im Zweifel wird nicht gesendet
+
+Ohne Hardware an der Station beendet die eigene Sendezeitbegrenzung des Transceivers eine Aussendung, wenn das Telefon währenddessen ausfällt: Die App prüft, dass sie eingestellt ist.
+
+EINSATZ
+• Im Heimnetz oder von überall über Ihr eigenes VPN (zum Beispiel WireGuard auf dem Router)
+• Zum Senden ist eine Amateurfunklizenz erforderlich; erste Versuche an einer Dummy-Load
+
+Kostenlos, ohne Werbung, ohne Konto, ohne Datenerfassung. Freie Software (GNU AGPL v3): https://github.com/Bob56fr/openRemoteTRXLan
+
+Icom und RS-BA1 sind Marken von Icom Inc. Dieses Projekt ist unabhängig und weder mit Icom verbunden noch von Icom unterstützt.

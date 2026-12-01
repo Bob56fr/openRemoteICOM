@@ -1,0 +1,31 @@
+Control your network-capable Icom transceiver straight from your Android phone or Android Auto, with no computer at the station: the app speaks Icom's network protocol, the one used by RS-BA1.
+
+Tested on the IC-7300MK2. Other Icom network radios (IC-705, IC-9700, IC-7610, IC-905…) will follow.
+
+FEATURES
+• Frequency, mode, filters, power, NB, NR, ATT, preamp, RIT, tuner
+• Receive and transmit audio (phone mic or Bluetooth headset)
+• The radio's spectrum scope and waterfall
+• DX Cluster on the phone: amateur and CB, several servers, spots on the waterfall, one-tap QSY
+• Memories and favourites, roger beep, replay of received audio
+• Android Auto: PTT, STOP and favourites from the car screen
+• Radio settings checked and fixed at connection, restored when you leave
+• Six languages: English, French, German, Spanish, Portuguese, Japanese
+
+TRANSMIT SAFETY FIRST
+• Toggle PTT, never press-and-hold; "PTT off" at every connection
+• App time-out timer (60 s by default, 30 to 150 s), beep 10 s before, countdown
+• Audio watchdog: no audio for 500 ms means back to receive
+• Back to receive in the background, on a locked screen (except Android Auto), on a network change, a call, or STOP
+• Bands checked against the frequency read back from the radio; DATA modes never offered
+• When in doubt, no transmission
+
+Without hardware at the station, if the phone disappears while transmitting, the radio's own time-out timer stops it: the app checks that it is set.
+
+WHERE TO USE IT
+• On your home network, or from anywhere through your own VPN (for example WireGuard on your router)
+• An amateur radio licence is required to transmit; first tests into a dummy load
+
+Free, no ads, no account, no data collection. Open source (GNU AGPL v3): https://github.com/Bob56fr/openRemoteTRXLan
+
+Icom and RS-BA1 are trademarks of Icom Inc. This project is independent and is neither affiliated with nor endorsed by Icom.

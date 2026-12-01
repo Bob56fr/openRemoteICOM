@@ -1,0 +1,31 @@
+Controle seu transceptor Icom com porta de rede direto do celular Android ou do Android Auto, sem nenhum computador na estação: o aplicativo fala o protocolo de rede da Icom, o mesmo do RS-BA1.
+
+Testado no IC-7300MK2. Os outros rádios de rede da Icom (IC-705, IC-9700, IC-7610, IC-905…) virão depois.
+
+FUNÇÕES
+• Frequência, modo, filtros, potência, NB, NR, ATT, pré-amplificador, RIT, acoplador
+• Áudio na recepção e na transmissão (microfone do celular ou fone Bluetooth)
+• Espectro e cascata do rádio
+• Cluster DX no celular: radioamadores e PX (CB), vários servidores, spots na cascata, QSY com um toque
+• Memórias e favoritos, roger beep, retransmissão do áudio recebido
+• Android Auto: PTT, STOP e favoritos na tela do carro
+• Configurações do rádio verificadas e corrigidas na conexão, restauradas ao sair
+• Seis idiomas: português, inglês, francês, alemão, espanhol, japonês
+
+SEGURANÇA DE TRANSMISSÃO EM PRIMEIRO LUGAR
+• PTT por toque, nunca mantido pressionado; “PTT desligado” a cada conexão
+• TOT do aplicativo (60 s por padrão, de 30 a 150 s), bipe 10 s antes, contagem regressiva
+• Vigia do áudio: 500 ms sem áudio = volta à recepção
+• Volta à recepção em segundo plano, com a tela bloqueada (exceto no Android Auto), ao mudar de rede, numa chamada ou com STOP
+• Faixas verificadas pela frequência relida no rádio; modos DATA nunca oferecidos
+• Na dúvida, não transmite
+
+Sem hardware na estação, se o celular sumir no meio de uma transmissão, quem corta é o TOT do próprio rádio: o aplicativo verifica se ele está ajustado.
+
+ONDE USAR
+• Na rede de casa, ou de qualquer lugar pela sua própria VPN (por exemplo WireGuard no roteador)
+• É preciso licença de radioamador para transmitir; primeiros testes em carga fantasma
+
+Gratuito, sem anúncios, sem conta, sem coleta de dados. Software livre (GNU AGPL v3): https://github.com/Bob56fr/openRemoteTRXLan
+
+Icom e RS-BA1 são marcas da Icom Inc. Este projeto é independente e não é afiliado nem endossado pela Icom.

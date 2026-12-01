@@ -1,0 +1,1 @@
+Controle seu Icom pela rede, sem PC: PTT, áudio, espectro, Cluster DX.

@@ -15,10 +15,11 @@ android {
         applicationId = "com.rfdiy.openremotetrxlan"   // ne jamais le changer (décidé le 2026-11-30)
         minSdk = 29                                     // Android 10 (décision de l'utilisateur)
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.8.8"
+        versionName = "0.8.9"
+        // Numéro pour Google Play, toujours croissant : 0.8.8 -> 808, 1.2.3 -> 10203
+        versionCode = versionName!!.split('.').map { it.toInt() }.let { (a, b, c) -> a * 10_000 + b * 100 + c }
     }
-    // Clé d'envoi Google Play : HORS DU DÉPÔT (docs/android-play-store.md). Fichier android/keystore.properties
+    // Clé d'envoi Google Play : HORS DU DÉPÔT (docs/google-play.md). Fichier android/keystore.properties
     // (storeFile, storePassword, keyAlias, keyPassword), ou un autre chemin par -PkeystoreProperties=...
     val keystoreFile = rootProject.file(providers.gradleProperty("keystoreProperties").getOrElse("keystore.properties"))
     val keystore = Properties().apply { if (keystoreFile.exists()) keystoreFile.inputStream().use { load(it) } }
@@ -58,14 +59,12 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
-    // Version Google Play seulement (étape 392) : nouvelle version signalée par Google Play (Play Core « In-app updates »)
-    "playImplementation"(libs.play.app.update)
 }
 
 // Envoi au Play Store : une construction non signée serait refusée par la Play Console ; le dire avant de construire.
 tasks.matching { it.name == "prePlayBuild" }.configureEach {
     doFirst {
         if (android.signingConfigs.findByName("upload") == null)
-            throw GradleException("Clé d'envoi absente : créer android/keystore.properties (docs/android-play-store.md).")
+            throw GradleException("Clé d'envoi absente : créer android/keystore.properties (docs/google-play.md).")
     }
 }

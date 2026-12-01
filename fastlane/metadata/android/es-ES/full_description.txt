@@ -1,0 +1,31 @@
+Controla tu transceptor Icom con puerto de red directamente desde tu teléfono Android o Android Auto, sin ningún ordenador en la estación: la aplicación habla el protocolo de red de Icom, el de RS-BA1.
+
+Probado con el IC-7300MK2. Los demás equipos de red de Icom (IC-705, IC-9700, IC-7610, IC-905…) llegarán después.
+
+FUNCIONES
+• Frecuencia, modo, filtros, potencia, NB, NR, ATT, preamplificador, RIT, acoplador
+• Audio en recepción y en emisión (micrófono del teléfono o auriculares Bluetooth)
+• Espectro y cascada del equipo
+• Cluster DX en el teléfono: radioaficionados y CB, varios servidores, spots en la cascada, QSY con un toque
+• Memorias y favoritos, roger beep, retransmisión del audio recibido
+• Android Auto: PTT, STOP y favoritos desde la pantalla del coche
+• Ajustes del equipo comprobados y corregidos al conectar, restaurados al salir
+• Seis idiomas: español, inglés, francés, alemán, portugués, japonés
+
+LA SEGURIDAD DE EMISIÓN PRIMERO
+• PTT conmutado, nunca mantenido; «PTT a 0» en cada conexión
+• TOT de la aplicación (60 s por defecto, de 30 a 150 s), pitido 10 s antes, cuenta atrás
+• Vigilancia del audio: 500 ms sin audio = vuelta a recepción
+• Vuelta a recepción en segundo plano, con la pantalla bloqueada (salvo Android Auto), al cambiar de red, con una llamada o con STOP
+• Bandas comprobadas con la frecuencia releída en el equipo; modos DATA nunca propuestos
+• En caso de duda, no se emite
+
+Sin hardware en la estación, si el teléfono desaparece en plena emisión, es el TOT del equipo el que corta: la aplicación comprueba que está ajustado.
+
+DÓNDE USARLA
+• En la red de casa, o desde cualquier lugar con tu propia VPN (por ejemplo WireGuard en el router)
+• Para emitir se necesita licencia de radioaficionado; primeras pruebas con carga artificial
+
+Gratuita, sin publicidad, sin cuenta, sin recogida de datos. Software libre (GNU AGPL v3): https://github.com/Bob56fr/openRemoteTRXLan
+
+Icom y RS-BA1 son marcas de Icom Inc. Este proyecto es independiente y no está afiliado ni respaldado por Icom.

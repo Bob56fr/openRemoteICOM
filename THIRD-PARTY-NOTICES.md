@@ -44,12 +44,6 @@ Used as compiled dependencies, under the Apache License, Version 2.0
 - kotlinx.serialization — JetBrains
 - Kotlin standard library — JetBrains
 
-## Google Play version only
-
-- Google Play In-App Updates library (`com.google.android.play:app-update`), under the Play Core Software Development
-  Kit Terms of Service (<https://developer.android.com/guide/playcore#license>). It is only in the `play` build
-  type, not in the `debug` and `release` builds.
-
 ## Data downloaded at run time
 
 - `cty.dat` country file by AD1C (<https://www.country-files.com>), downloaded by the app for DX Cluster spots.

@@ -1,0 +1,1 @@
+Control your Icom radio over the network, no PC: PTT, audio, scope, DX Cluster.

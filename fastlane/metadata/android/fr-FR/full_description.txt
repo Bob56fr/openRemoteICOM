@@ -1,0 +1,31 @@
+Pilotez votre transceiver Icom à port réseau directement depuis votre téléphone Android ou Android Auto, sans aucun ordinateur à la station : l'application parle le protocole réseau d'Icom, celui de RS-BA1.
+
+Essayé sur l'IC-7300MK2. Les autres postes réseau d'Icom (IC-705, IC-9700, IC-7610, IC-905…) suivront.
+
+FONCTIONS
+• Fréquence, mode, filtres, puissance, NB, NR, ATT, préampli, RIT, coupleur
+• Son en réception et en émission (micro du téléphone ou casque Bluetooth)
+• Spectre et waterfall du poste
+• Cluster DX sur le téléphone : radioamateurs et CB, plusieurs serveurs, spots sur le waterfall, QSY d'un toucher
+• Mémoires et favoris, roger bip, rediffusion du son reçu
+• Android Auto : PTT, STOP et favoris depuis l'écran de la voiture
+• Réglages du poste vérifiés et corrigés à la connexion, remis en partant
+• Six langues : français, anglais, allemand, espagnol, portugais, japonais
+
+LA SÉCURITÉ D'ÉMISSION D'ABORD
+• PTT en bascule, jamais en maintien ; « PTT à 0 » à chaque connexion
+• TOT de l'application (60 s par défaut, de 30 à 150 s), bip 10 s avant, compte à rebours
+• Chien de garde du son : plus de son pendant 500 ms = retour en réception
+• Retour en réception en arrière-plan, écran verrouillé (sauf Android Auto), changement de réseau, appel, STOP
+• Bandes vérifiées sur la fréquence relue sur le poste ; modes DATA jamais proposés
+• En cas de doute, pas d'émission
+
+Sans matériel à la station, si le téléphone disparaît en pleine émission, c'est le TOT du poste qui coupe : l'application vérifie qu'il est réglé.
+
+À UTILISER
+• Sur le réseau de la maison, ou de partout par votre propre VPN (WireGuard sur la box, par exemple)
+• Licence de radioamateur obligatoire pour émettre ; premiers essais sur charge fictive
+
+Gratuite, sans publicité, sans compte, sans collecte de données. Logiciel libre (GNU AGPL v3) : https://github.com/Bob56fr/openRemoteTRXLan
+
+Icom et RS-BA1 sont des marques d'Icom Inc. Ce projet est indépendant et n'est ni affilié ni approuvé par Icom.
