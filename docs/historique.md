@@ -273,3 +273,9 @@ Ordre des lots changé (décision de l'utilisateur) : L8 avant L7, Google Play e
 - Validé par l’utilisateur le 2026-12-01 : connexion, Cluster DX (spots, vérification des serveurs), option CB,
   reprise après CI-V muet. État d’émission inconnu : tests seulement, pas encore essayé sur le téléphone.
 
+## 0.8.1 du 2026-12-01 : image d'ouverture v2, lot L8 validé
+
+- Image d'ouverture remplacée par la v2 de l'utilisateur (carrée, 1080 × 1080).
+- **Lot L8 validé par l'utilisateur le 2026-12-01.** Suite décidée : deux langues de plus (portugais, japonais),
+  puis Google Play (L7) en dernier.
+
