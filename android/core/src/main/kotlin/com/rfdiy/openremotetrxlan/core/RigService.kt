@@ -106,6 +106,18 @@ class RigService : Service() {
     private var dernierRoger = 0L                                 // fil du lien
     private var dernierRelevé = 0L                                // fil du lien
     private var dernierContexte = 0L                              // fil du lien
+    private var dernierAuto = 0L                                  // fil du lien
+    @Volatile private var projection = false
+
+    /**
+     * Android Auto projette-t-il vraiment l'écran de la voiture ? Android Auto reste lié au lecteur même sans voiture
+     * (constat du 2026-12-01) : on lit son état de connexion (fournisseur « androidx.car.app.connection », 2 =
+     * projection). Illisible = pas de voiture (en cas de doute, réception).
+     */
+    private fun lireProjection(): Boolean = runCatching {
+        contentResolver.query(android.net.Uri.parse("content://androidx.car.app.connection"), arrayOf("CarConnectionState"), null, null, null)
+            ?.use { c -> c.moveToFirst() && c.getInt(0) == 2 }
+    }.getOrNull() ?: false
 
     /**
      * Relevé de la règle 6 (lot L6) : application visible, voiture, boutons, mode conduite, écran, appel. Le cœur
@@ -117,7 +129,7 @@ class RigService : Service() {
         val mode = getSystemService(AudioManager::class.java)?.mode
         return com.rfdiy.openremotetrxlan.logic.CapteursAppli(
             premierPlan = RigHub.premierPlan,
-            voiture = RigMedia.voiture && RigHub.ui.value.carConnected,
+            voiture = RigMedia.voiture && projection,
             boutonsPtt = RigMedia.boutons,
             conduiteManuelle = getSharedPreferences(RigHub.PREFS, MODE_PRIVATE).getBoolean(RigHub.PREF_DRIVING, false),
             ecranVerrouille = pm?.isInteractive == false || kg?.isKeyguardLocked == true,
@@ -313,6 +325,13 @@ class RigService : Service() {
                 ))
             }
             session.pilote.securite.micCasque = casqueActif
+            if (t - dernierAuto >= 2000) {                              // Android Auto vraiment projeté ?
+                dernierAuto = t
+                val p = lireProjection()
+                if (p != projection) Log.i("ORTRXlan", "Projection Android Auto : $p")
+                projection = p
+                if (!p && RigHub.ui.value.carConnected) RigHub.carConnected(false)
+            }
             if (t - dernierContexte >= 250) {                           // règle 6 : relu 4 fois par seconde
                 dernierContexte = t
                 val ctx = capteurs().contexte()

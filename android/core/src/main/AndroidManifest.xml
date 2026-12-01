@@ -15,6 +15,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
+    <!-- État de connexion d'Android Auto (projection réelle ou non), lu pour la règle 6 -->
+    <queries>
+        <provider android:authorities="androidx.car.app.connection" />
+    </queries>
+
     <application>
         <!-- Seul propriétaire de la connexion ; non exporté : aucune autre application ne peut le piloter. -->
         <service

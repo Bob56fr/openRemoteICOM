@@ -230,3 +230,6 @@
   le bouton du casque n'est plus une exception. Test modifié.
 - STOP maintenu : STOP coupe à l'appui comme avant ; maintenu 0,5 s, grand compte à rebours 3-2-1 (fenêtre non
   focalisable, le doigt reste sur STOP) puis déconnexion ; relâcher annule.
+- Android Auto reste lié au lecteur même sans voiture : « voiture » se lit maintenant sur l'état de connexion d'Android
+  Auto (fournisseur `androidx.car.app.connection`, 2 = projection), relu toutes les 2 s ; illisible = pas de voiture.
+  Constat : pendant l'essai, le simulateur (DHU) tournait encore sur tour radio (état 2), d'où l'émission gardée.
