@@ -23,15 +23,15 @@ data class CapteursAppli(
     val sonPrisPourUnMoment: Boolean,
 ) {
     /**
-     * Session média : la voiture ou le PTT par les boutons ; c'est elle qui permet l'émission application en
-     * arrière-plan. Écran verrouillé permis : voiture, mode conduite ou PTT par les boutons (le téléphone n'est pas
-     * tenu en main ; le PTT tactile, lui, n'est pas utilisable écran verrouillé).
+     * Seul Android Auto permet d'émettre application en arrière-plan ou écran verrouillé (décision du 2026-12-01,
+     * après essai : le PTT par le bouton du casque n'est PAS une exception). Le mode conduite à la main garde
+     * l'écran de l'application : verrouiller le téléphone le met en arrière-plan, donc retour en réception.
      */
     fun contexte() = ContexteAppli(
         premierPlan = premierPlan,
-        sessionMediaActive = voiture || boutonsPtt,
+        sessionMediaActive = voiture,
         ecranVerrouille = ecranVerrouille,
-        ecranVerrouilleAutorise = voiture || conduiteManuelle || boutonsPtt,
+        ecranVerrouilleAutorise = voiture || conduiteManuelle,
         appelEnCours = appelTelephone || sonPrisPourUnMoment,
     )
 }

@@ -214,9 +214,10 @@ internal fun RigScope.SettingsTab(textPct: Int? = null, onTextPct: (Int) -> Unit
             }
             }
             Panel { TotSection() }
-            Panel { BandesSection() }
-            Panel { SquelchCalSection(ui) }
             Panel { HeadsetSection(ui.headsetMic) }
+            // À la fin (demande du 2026-12-01) : étalonnage du squelch, puis bandes d'émission
+            Panel { SquelchCalSection(ui) }
+            Panel { BandesSection() }
             SettingsAction(Tr.t("common.disconnect"), onClick = onDisconnect, danger = true)
 }
 

@@ -220,3 +220,11 @@
   TOS > 3 = fenêtre rouge et son (bip triple, une fois). L'émission continue. « Ne plus afficher » désactive les
   alertes TOS jusqu'à la prochaine connexion (nouvelle session).
 - Validé par l'utilisateur le 2026-12-01 : alertes TOS ; affichage d'Android Auto dans le simulateur (DHU sur tour radio).
+
+## 0.6.6 du 2026-12-01 : corrections après essais
+
+- Voyant « TUNER » (et non « TUNE »).
+- Réglages : étalonnage du squelch puis bandes d'émission placés à la fin.
+- Règle 6 : constaté sur le S25 (« PTT par le bouton » activé) que l'émission continuait en changeant d'application
+  et écran verrouillé. Décision : seul Android Auto permet d'émettre en arrière-plan ou écran verrouillé ; le PTT par
+  le bouton du casque n'est plus une exception. Test modifié.

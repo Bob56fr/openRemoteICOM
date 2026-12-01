@@ -338,21 +338,21 @@ class RigSessionTest {
         b.connecter()
         fun voyant() = Indicators.of(null, b.etat.state).firstOrNull { it.label.startsWith("TUNE") }
         b.r.avancer(2000)
-        assertEquals(Indicator("TUNE", false), voyant(), "arrêté : gris")
+        assertEquals(Indicator("TUNER", false), voyant(), "arrêté : gris")
         b.r.poste.tuner = 2
         b.r.avancer(1500)
-        assertEquals(Indicator("TUNE…", true), voyant(), "accord en cours")
+        assertEquals(Indicator("TUNER…", true), voyant(), "accord en cours")
         b.r.poste.tuner = 1
         b.r.avancer(1500)
-        assertEquals(Indicator("TUNE", true), voyant(), "en service : vert")
+        assertEquals(Indicator("TUNER", true), voyant(), "en service : vert")
         b.r.poste.tuner = 2
         b.r.avancer(1500)
         b.r.poste.tuner = 0
         b.r.avancer(1500)
-        assertEquals(Indicator("TUNE", on = true, alert = true), voyant(), "accord raté : rouge")
+        assertEquals(Indicator("TUNER", on = true, alert = true), voyant(), "accord raté : rouge")
         b.r.poste.tuner = 1
         b.r.avancer(1500)
-        assertEquals(Indicator("TUNE", true), voyant(), "accord réussi ensuite : vert")
+        assertEquals(Indicator("TUNER", true), voyant(), "accord réussi ensuite : vert")
     }
 
     @Test
