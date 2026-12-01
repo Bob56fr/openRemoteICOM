@@ -118,3 +118,5 @@
   Correction : 4 s pour le premier son du micro du casque, puis chien de garde normal (2 tests). 118 tests.
 - Traces dans le journal Android (étiquette ORTRXlan) : étapes du casque, micro ouvert (appareil), première tranche,
   touches média.
+- **Casque Bluetooth validé par l'utilisateur le 2026-12-01** (Shokz OpenRun Pro 2, charge fictive) : micro du casque
+  (mode appel en 1,3 s, premier son à 1,8 s), PTT par le bouton du casque 5 fois sur 5. Installation par Wi-Fi (adb sans fil).
