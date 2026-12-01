@@ -343,3 +343,5 @@ Ordre des lots changé (décision de l'utilisateur) : L8 avant L7, Google Play e
   et sera rendue à la prochaine déconnexion voulue.
 - Texte « Réglages du poste à corriger » complété dans les 6 langues.
 - 2 tests (poste déjà sur LAN → MIC ; choix de la source rendue). 172 tests réussis sur tour radio ; APK construit.
+- Validé par l'utilisateur le 2026-12-01 sur l'IC-7300MK2 : poste sur LAN, connexion puis déconnexion → DATA OFF MOD
+  repassé sur MIC. Cas « MIC + ACC d'origine remis » : tests seulement, pas encore essayé sur le poste.
