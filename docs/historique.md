@@ -235,3 +235,6 @@
   Constat : pendant l'essai, le simulateur (DHU) tournait encore sur tour radio (état 2), d'où l'émission gardée.
 - Validé par l'utilisateur le 2026-12-01 (simulateur fermé) : retour en réception en changeant d'application et en
   verrouillant l'écran pendant l'émission ; STOP maintenu ; RIT ; couleur du SQL.
+- Validé par l'utilisateur le 2026-12-01 : simulateur Android Auto relancé, émission gardée en arrière-plan et écran
+  verrouillé ; PTT, STOP et favoris depuis l'écran de la voiture ; coupleur coupé en émission = réception, message,
+  émission reverrouillée. Reste à faire : appel entrant pendant une émission (pas possible pour le moment).
