@@ -108,3 +108,5 @@
   sans attendre 60 s. Adieux complets de l'ancienne session renvoyés depuis ses anciens ports.
 - Sur le poste : CI-V de retour en 0,3 s (coupure 40 s) et 0,5 s (coupure 70 s), au lieu de 1 à 2 min.
 - 116 tests réussis (reprise rapide, session encore vivante gardée, état non supposé pendant la reconnexion).
+- **Validé par l'utilisateur le 2026-12-01** sur S25 Ultra, charge fictive, USB 10 W : coupure Wi-Fi de 30 s en émission
+  (retour en réception au retour du Wi-Fi) et de 90 s (bandeau, reprise seule, Po dès le premier appui).
