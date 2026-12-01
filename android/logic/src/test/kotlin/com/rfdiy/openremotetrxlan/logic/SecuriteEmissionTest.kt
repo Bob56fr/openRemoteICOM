@@ -172,6 +172,35 @@ class SecuriteEmissionTest {
     }
 
     @Test
+    fun micro_du_casque_bluetooth_lent_a_demarrer() {
+        // Constat du 2026-12-01 : le casque Bluetooth met 1 à 3 s à passer en mode appel ; le chien de garde le permet.
+        val b = pret()
+        b.pilote.securite.micCasque = true
+        b.micro = false
+        b.pilote.appuiPtt(b.r.t)
+        b.r.avancer(3000)
+        assertTrue(b.poste.emission, "encore en émission : le casque a jusqu'à 4 s")
+        b.micro = true
+        b.r.avancer(3000)
+        assertTrue(b.poste.emission, "le son du casque est arrivé")
+        b.micro = false
+        b.r.avancer(1000)
+        assertFalse(b.poste.emission, "puis le chien de garde normal (500 ms)")
+        assertEquals(Retour.SON_ARRETE, b.pilote.securite.dernierRetour)
+    }
+
+    @Test
+    fun micro_du_casque_jamais_demarre() {
+        val b = pret()
+        b.pilote.securite.micCasque = true
+        b.micro = false
+        b.pilote.appuiPtt(b.r.t)
+        b.r.avancer(6000)
+        assertFalse(b.poste.emission)
+        assertEquals(Retour.SON_ARRETE, b.pilote.securite.dernierRetour)
+    }
+
+    @Test
     fun hors_bande_refuse_et_sortie_de_bande_en_emission() {
         val b = Banc()
         b.poste.frequence = 27_555_000 // CB : pas une bande radioamateur

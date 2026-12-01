@@ -110,3 +110,11 @@
 - 116 tests réussis (reprise rapide, session encore vivante gardée, état non supposé pendant la reconnexion).
 - **Validé par l'utilisateur le 2026-12-01** sur S25 Ultra, charge fictive, USB 10 W : coupure Wi-Fi de 30 s en émission
   (retour en réception au retour du Wi-Fi) et de 90 s (bandeau, reprise seule, Po dès le premier appui).
+
+## 0.4.3 du 2026-12-01 : lot L4, casque Bluetooth (1)
+
+- Constat de l'utilisateur : casque Bluetooth correct en réception ; en émission, retour en réception « Plus de son du
+  micro ». Cause : Android met 1 à 3 s à passer le casque en mode appel, le chien de garde n'en laissait que 1.
+  Correction : 4 s pour le premier son du micro du casque, puis chien de garde normal (2 tests). 118 tests.
+- Traces dans le journal Android (étiquette ORTRXlan) : étapes du casque, micro ouvert (appareil), première tranche,
+  touches média.

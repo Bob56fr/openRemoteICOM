@@ -13,6 +13,11 @@ data class ConfigSecurite(
     val chienSonMs: Long = 500,
     /** Délai laissé au micro pour démarrer après le passage en émission. */
     val graceSonMs: Long = 500,
+    /**
+     * Même délai avec le micro d'un casque Bluetooth : Android met 1 à 3 s à passer le casque en mode appel
+     * (constat du 2026-12-01 : « Plus de son du micro » avec 500 ms). Le chien de garde reprend ensuite à 500 ms.
+     */
+    val graceSonCasqueMs: Long = 4000,
     /** Silence du poste : arrêt du son d'émission, puis PTT à 0 (règle 7, seuils après l'essai P0). */
     val silenceArretSonMs: Long = 1000,
     val silencePttZeroMs: Long = 3000,
@@ -97,6 +102,9 @@ class SecuriteEmission(
         private set
     var derniersRefus: List<Refus> = emptyList()
         private set
+
+    /** Micro du casque Bluetooth utilisé pour l'émission (fourni par la couche Android). */
+    var micCasque = false
 
     /** Appelé une fois, 10 s avant la fin du TOT de l'application. */
     var surBip: () -> Unit = {}
@@ -270,7 +278,10 @@ class SecuriteEmission(
         }
         // Poste muet : plus rien n'est relu ; seule la règle du silence (PTT à 0 à 3 s) s'applique.
         if (silence >= config.silenceArretSonMs) return
-        if (dans > config.graceSonMs && t - dernierSon > config.chienSonMs) return retour(Retour.SON_ARRETE, t)
+        val grace = if (micCasque) config.graceSonCasqueMs else config.graceSonMs
+        if (dans > grace && t - dernierSon > config.chienSonMs && (dernierSon > debutEmission || dans > grace + config.chienSonMs)) {
+            return retour(Retour.SON_ARRETE, t)
+        }
         val em = etat.emission
         if (em != null && em.t > debutEmission && !em.valeur) {
             // Coupée par le poste lui-même (son TOT, la façade) : rien à envoyer.

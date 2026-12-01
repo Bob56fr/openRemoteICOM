@@ -22,6 +22,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
+import android.util.Log
 import android.view.KeyEvent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -248,6 +249,7 @@ class RigService : Service() {
             return
         }
         l.apresTic = { c, t ->
+            session.pilote.securite.micCasque = headsetMic
             session.tick(t, c.silenceMs(t))
             val voulu = session.doitEnvoyerSon && req.useMic
             if (voulu != micVoulu) {
@@ -357,6 +359,7 @@ class RigService : Service() {
 
     /** Fil « rig » : micro voulu par la sécurité d'émission (casque Bluetooth en mode appel si ce réglage est pris). */
     private fun setMicOpen(open: Boolean) {
+        Log.i(TAG, "micro voulu : $open (casque : $headsetMic)")
         if (headsetMic) headsetStep(headsetCall.micWanted(open, now())) else if (open) openMicAfterBeep() else closeMic()
     }
 
@@ -370,6 +373,8 @@ class RigService : Service() {
         micOuverture = scope.launch {
             delay(MIC_AFTER_BEEP_MS)
             micOuverture = null
+            val am = getSystemService(AudioManager::class.java)
+            Log.i(TAG, "micro ouvert ; appareil de communication : ${am?.communicationDevice?.productName} (type ${am?.communicationDevice?.type}), mode ${am?.mode}")
             emission.ouvrir()
         }
     }
@@ -422,6 +427,7 @@ class RigService : Service() {
 
     /** Sur le fil « rig » : même chemin que le bouton PTT de l'écran (« Émission autorisée » exigée). */
     private fun onMediaKey(key: MediaKey, repeat: Int) {
+        Log.i(TAG, "touche média : $key (répétition $repeat)")
         val t = now()
         val snap = session.snapshot
         val mine = snap.ptt?.mine == true
@@ -479,6 +485,7 @@ class RigService : Service() {
 
     /** Sur le fil « rig » : applique une décision de HeadsetMic (logic, testée). */
     private fun headsetStep(step: HeadsetMicStep) {
+        if (step != HeadsetMicStep.None) Log.i(TAG, "casque : $step")
         when (step) {
             HeadsetMicStep.None -> Unit
             HeadsetMicStep.Route -> routeToHeadset()
@@ -699,5 +706,6 @@ class RigService : Service() {
         private const val NOTIFICATION_ID = 1
         /** Bip de prise 90 ms + latence de sortie et écho du haut-parleur : marge large, à peine perceptible. */
         private const val MIC_AFTER_BEEP_MS = 300L
+        private const val TAG = "ORTRXlan"
     }
 }

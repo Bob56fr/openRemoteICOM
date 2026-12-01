@@ -9,6 +9,7 @@ import android.media.AudioRecord
 import android.media.AudioTrack
 import android.media.MediaRecorder
 import android.os.Process
+import android.util.Log
 import com.rfdiy.openremotetrxlan.logic.TamponGigue
 
 /**
@@ -112,21 +113,27 @@ internal class SonEmission(private val frequence: Int = 8_000, private val surTr
                 AudioFormat.ENCODING_PCM_16BIT, maxOf(min, octetsParTranche * 4),
             )
         } catch (e: Exception) {
+            Log.w("ORTRXlan", "micro : ouverture impossible", e)
             marche = false
             return                                                 // pas de micro : rien ne part, le chien de garde coupe
         }
         try {
-            if (micro.state != AudioRecord.STATE_INITIALIZED) return
+            if (micro.state != AudioRecord.STATE_INITIALIZED) { Log.w("ORTRXlan", "micro : non initialisé"); return }
             micro.startRecording()
+            Log.i("ORTRXlan", "micro : enregistrement démarré, appareil ${micro.routedDevice?.productName} (type ${micro.routedDevice?.type})")
+            var premiere = true
             val tranche = ByteArray(octetsParTranche)
             while (marche) {
                 var lus = 0
                 while (lus < tranche.size && marche) {
                     val n = micro.read(tranche, lus, tranche.size - lus)
-                    if (n <= 0) return                             // micro perdu : plus rien ne part
+                    if (n <= 0) { Log.w("ORTRXlan", "micro : lecture en échec ($n)"); return }   // micro perdu : plus rien ne part
                     lus += n
                 }
-                if (lus == tranche.size) surTranche(tranche.copyOf())
+                if (lus == tranche.size) {
+                    if (premiere) { Log.i("ORTRXlan", "micro : première tranche"); premiere = false }
+                    surTranche(tranche.copyOf())
+                }
             }
         } finally {
             marche = false
