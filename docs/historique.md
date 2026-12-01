@@ -233,3 +233,5 @@
 - Android Auto reste lié au lecteur même sans voiture : « voiture » se lit maintenant sur l'état de connexion d'Android
   Auto (fournisseur `androidx.car.app.connection`, 2 = projection), relu toutes les 2 s ; illisible = pas de voiture.
   Constat : pendant l'essai, le simulateur (DHU) tournait encore sur tour radio (état 2), d'où l'émission gardée.
+- Validé par l'utilisateur le 2026-12-01 (simulateur fermé) : retour en réception en changeant d'application et en
+  verrouillant l'écran pendant l'émission ; STOP maintenu ; RIT ; couleur du SQL.
