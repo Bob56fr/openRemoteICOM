@@ -55,6 +55,13 @@ object RigHub {
         _spectrum.value = frame
     }
 
+    /** Balayage du spectre du poste (lot L5), déjà décodé ; fil du client. */
+    internal fun publishSpectrum(frame: SpectrumFrame) {
+        if (!SpectrumFrame.newer(frame.seq, lastSeq)) return
+        lastSeq = frame.seq
+        _spectrum.value = frame
+    }
+
     /** Nouvelle connexion : la station peut avoir redémarré et renuméroter ses balayages depuis 0 (page : idem). */
     internal fun resetSpectrum() {
         lastSeq = null

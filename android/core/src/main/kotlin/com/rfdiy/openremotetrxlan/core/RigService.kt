@@ -136,6 +136,7 @@ class RigService : Service() {
             bandes = if (compte != null) BandStore(this).load(compte.id) else emptyMap(),
         )
         s.onChange = { state -> onState(state) }
+        s.onSpectre = { frame -> RigHub.publishSpectrum(frame) }
         s.onAlerte = { kind -> sounds.play(kind) }
         s.onBip = { sounds.play(LinkAlert.SWR_HIGH) }
         if (compte != null) {
@@ -158,6 +159,7 @@ class RigService : Service() {
                 executor.execute {
                     request = req
                     session = nouvelleSession(req.account)
+                    RigHub.resetSpectrum()
                     RigHub.publish { it.copy(station = req.account, micAllowed = req.useMic) }
                     applyMute()
                     session.begin(now())

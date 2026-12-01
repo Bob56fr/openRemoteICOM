@@ -12,6 +12,7 @@ import com.rfdiy.openremotetrxlan.icomlan.TransportFlux
 import com.rfdiy.openremotetrxlan.icomlan.civ.Civ
 import com.rfdiy.openremotetrxlan.icomlan.ecrireBe16
 import com.rfdiy.openremotetrxlan.icomlan.ecrireBe32
+import com.rfdiy.openremotetrxlan.icomlan.ecrireLe16
 import com.rfdiy.openremotetrxlan.icomlan.ecrireTexte
 import com.rfdiy.openremotetrxlan.icomlan.le16
 import com.rfdiy.openremotetrxlan.icomlan.u8
@@ -78,6 +79,17 @@ class FauxPoste(
     var squelch = 0
     /** S-mètre (15 02) : 120 = S9. */
     var smetre = 60
+
+    // Spectre (27 xx) : marche, sortie, mode (0 centré), demi-largeur, vitesse, référence (dixièmes de dB, signe)
+    var scopeMarche = false
+    var scopeSortie = false
+    var scopeMode = 0
+    var scopeSpan = 25_000L
+    var scopeVitesse = 1
+    var scopeRef = byteArrayOf(0x00, 0x00, 0x00)
+    var balayagesEnvoyes = 0
+        private set
+    private var dernierBalayage = 0L
     /** Heure du dernier son d'émission reçu du client (-1 : jamais). */
     var dernierSonRecu = -1L
         private set
@@ -119,6 +131,10 @@ class FauxPoste(
         if (fluxAccordes) {
             val dernier = maxOf(controle.dernierRecu, civ.dernierRecu, son.dernierRecu)
             if (t - dernier >= comportement.abandonSessionMs) abandonner(t)
+        }
+        if (fluxAccordes && scopeMarche && scopeSortie && civ.etat == EtatFlux.OUVERT && t - dernierBalayage >= 100) {
+            envoyerBalayage(t)
+            dernierBalayage = t
         }
         if (fluxAccordes && son.etat == EtatFlux.OUVERT && t - dernierSon >= 20) {
             envoyerSon(t)
@@ -304,6 +320,18 @@ class FauxPoste(
                 fonctions16[c[1]] = c[2]
                 byteArrayOf(Civ.OK.toByte())
             }
+            c == listOf(0x27, 0x10) -> byteArrayOf(0x27, 0x10, if (scopeMarche) 1 else 0)
+            c == listOf(0x27, 0x11) -> byteArrayOf(0x27, 0x11, if (scopeSortie) 1 else 0)
+            c.size == 3 && c[0] == 0x27 && c[1] == 0x10 -> { scopeMarche = c[2] == 1; byteArrayOf(Civ.OK.toByte()) }
+            c.size == 3 && c[0] == 0x27 && c[1] == 0x11 -> { scopeSortie = c[2] == 1; byteArrayOf(Civ.OK.toByte()) }
+            c == listOf(0x27, 0x14, 0x00) -> byteArrayOf(0x27, 0x14, 0x00, scopeMode.toByte())
+            c.size == 4 && c[0] == 0x27 && c[1] == 0x14 -> { scopeMode = c[3]; byteArrayOf(Civ.OK.toByte()) }
+            c == listOf(0x27, 0x15, 0x00) -> byteArrayOf(0x27, 0x15, 0x00) + Civ.frequenceBcd(scopeSpan)
+            c.size == 8 && c[0] == 0x27 && c[1] == 0x15 -> { scopeSpan = Civ.lireFrequence(tr.corps, 3); byteArrayOf(Civ.OK.toByte()) }
+            c == listOf(0x27, 0x1A, 0x00) -> byteArrayOf(0x27, 0x1A, 0x00, scopeVitesse.toByte())
+            c.size == 4 && c[0] == 0x27 && c[1] == 0x1A -> { scopeVitesse = c[3]; byteArrayOf(Civ.OK.toByte()) }
+            c == listOf(0x27, 0x19, 0x00) -> byteArrayOf(0x27, 0x19, 0x00) + scopeRef
+            c.size == 6 && c[0] == 0x27 && c[1] == 0x19 -> { scopeRef = tr.corps.copyOfRange(3, 6); byteArrayOf(Civ.OK.toByte()) }
             c == listOf(0x11) -> byteArrayOf(0x11, attenuateur.toByte())
             c.size == 2 && c[0] == 0x11 -> {
                 attenuateur = c[1]
@@ -329,9 +357,18 @@ class FauxPoste(
         if (civ.etat != EtatFlux.OUVERT) return
         val d = civ.paquet(Taille.EN_TETE_CIV + trame.size)
         d[0x10] = 0xC1.toByte()
-        d[0x11] = trame.size.toByte()
+        d.ecrireLe16(0x11, trame.size)                               // jusqu'à ~500 octets (spectre)
         trame.copyInto(d, Taille.EN_TETE_CIV)
         civ.envoyerSuivi(d, t)
+    }
+
+    /** Un balayage en une trame 27 00, comme le vrai poste par le réseau : centré, un « signal » à +5 kHz. */
+    private fun envoyerBalayage(t: Long) {
+        val points = ByteArray(475) { i -> (if (i in 280..285) 120 else 20 + (i * 7 + balayagesEnvoyes) % 9).toByte() }
+        val corps = byteArrayOf(0x27, 0x00, 0x00, 0x01, 0x01, scopeMode.toByte()) +
+            Civ.frequenceBcd(frequence) + Civ.frequenceBcd(scopeSpan) + byteArrayOf(0x00) + points
+        envoyerCiv(Civ.trame(Civ.CONTROLEUR, corps, source = comportement.adresseCiv), t)
+        balayagesEnvoyes++
     }
 
     /** 20 ms de son à 16 kHz, 16 bits petit-boutiste : un sinus à 1 kHz, pour vérifier la chaîne du son. */

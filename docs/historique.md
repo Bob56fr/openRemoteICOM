@@ -120,3 +120,11 @@
   touches média.
 - **Casque Bluetooth validé par l'utilisateur le 2026-12-01** (Shokz OpenRun Pro 2, charge fictive) : micro du casque
   (mode appel en 1,3 s, premier son à 1,8 s), PTT par le bouton du casque 5 fois sur 5. Installation par Wi-Fi (adb sans fil).
+
+## 0.5.0 du 2026-12-01 : lot L5, waterfall HF
+
+- Spectre du poste par le CI-V (manuel p. 24-25) : par le réseau, un balayage = une trame `27 00` (mode, bords ou
+  centre et demi-largeur en BCD, hors plage, 475 points de 0 à 160). `SpectreIcom` le lit et en fait le balayage des
+  écrans repris (`HfScopeView`, waterfall) ; réglages mode, span, vitesse, référence relus et écrits par la liste fermée.
+- Le poste n'envoie ses balayages que pendant que la vue est ouverte (`27 11`), pour économiser la 4G ; coupés à
+  la déconnexion. Faux poste avec spectre. 125 tests réussis.

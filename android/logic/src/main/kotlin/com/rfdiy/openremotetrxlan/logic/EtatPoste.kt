@@ -38,6 +38,14 @@ class EtatPoste(private val modele: ModelePoste) {
     var nr: Lu<Int>? = null; private set
     var squelch: Lu<Int>? = null; private set
 
+    // Spectre du poste (lot L5) : marche, sortie des données, mode, demi-largeur, vitesse, niveau de référence.
+    var scopeMarche: Lu<Boolean>? = null; private set
+    var scopeSortie: Lu<Boolean>? = null; private set
+    var scopeMode: Lu<Int>? = null; private set
+    var scopeSpan: Lu<Long>? = null; private set
+    var scopeVitesse: Lu<Int>? = null; private set
+    var scopeRef: Lu<Double>? = null; private set
+
     fun menu(numero: Int): Lu<Int>? = menus[numero]
     val sourcePhonie get() = menus[modele.menuDataOffMod]
     val tot get() = menus[modele.menuTot]
@@ -75,6 +83,12 @@ class EtatPoste(private val modele: ModelePoste) {
             tr.commencePar(0x16, 0x22) && c.size == 3 -> nb = Lu(u(2), t)
             tr.commencePar(0x16, 0x40) && c.size == 3 -> nr = Lu(u(2), t)
             tr.commencePar(0x11) && c.size == 2 -> attenuateur = Lu(u(1), t)
+            tr.commencePar(0x27, 0x10) && c.size == 3 -> scopeMarche = Lu(u(2) != 0, t)
+            tr.commencePar(0x27, 0x11) && c.size == 3 -> scopeSortie = Lu(u(2) != 0, t)
+            tr.commencePar(0x27, 0x14, 0x00) && c.size == 4 -> scopeMode = Lu(u(3), t)
+            tr.commencePar(0x27, 0x15, 0x00) && c.size == 8 -> scopeSpan = SpectreIcom.lireSpan(c)?.let { Lu(it, t) }
+            tr.commencePar(0x27, 0x1A, 0x00) && c.size == 4 -> scopeVitesse = Lu(u(3), t)
+            tr.commencePar(0x27, 0x19, 0x00) && c.size == 6 -> scopeRef = SpectreIcom.lireRef(c)?.let { Lu(it, t) }
             tr.commencePar(0x1A, 0x05, 0x00) && c.size == 5 -> menus[u(3)] = Lu(u(4), t)
             tr.commencePar(0x1A, 0x05, 0x00) && c.size == 6 -> menus[u(3)] = Lu(Civ.lireNiveau(c, 4), t)
             else -> return false
@@ -102,6 +116,7 @@ class EtatPoste(private val modele: ModelePoste) {
     fun oublier() {
         frequence = null; mode = null; filtre = null; modeData = null; split = null; autreVfo = null
         emission = null; puissance = null; vox = null
+        scopeMarche = null; scopeSortie = null; scopeMode = null; scopeSpan = null; scopeVitesse = null; scopeRef = null
         smetre = null; po = null; tos = null; alc = null; preampli = null; attenuateur = null; nb = null; nr = null; squelch = null
         menus.clear()
     }

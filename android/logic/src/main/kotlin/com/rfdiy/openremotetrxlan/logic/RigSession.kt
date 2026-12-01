@@ -12,12 +12,16 @@ import com.rfdiy.openremotetrxlan.protocol.PttStatus
 import com.rfdiy.openremotetrxlan.protocol.RigSpecFilters
 import com.rfdiy.openremotetrxlan.protocol.RigSpecInfo
 import com.rfdiy.openremotetrxlan.protocol.RigStatus
+import com.rfdiy.openremotetrxlan.protocol.SpectrumCapability
+import com.rfdiy.openremotetrxlan.protocol.SpectrumFrame
 import com.rfdiy.openremotetrxlan.protocol.State
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import java.util.UUID
@@ -46,6 +50,14 @@ class RigSession(
     /** Mémoires ou dernières fréquences par bande changées : à garder sur le téléphone. */
     var onMemoires: ((List<Memory>) -> Unit)? = null
     var onBandes: ((Map<String, BandSpot>) -> Unit)? = null
+    /** Balayage du spectre du poste (lot L5), sur le fil du client. */
+    var onSpectre: ((SpectrumFrame) -> Unit)? = null
+
+    private var spectreVoulu = false
+    private var seqSpectre = 0L
+    private var dernierSpectre = Long.MIN_VALUE / 2
+    private var maintenant = 0L
+
     /** Son à jouer (liaison perdue, rétablie). */
     var onAlerte: ((LinkAlert) -> Unit)? = null
 
@@ -93,6 +105,8 @@ class RigSession(
                 reglagesFermes = false
                 hello = construireHello()
                 pilote.surFluxOuverts(now)
+                pilote.scrutateur.spectre = spectreVoulu
+                if (spectreVoulu) appliquerSpectre()
                 log(Tr.t("lan.ready"), LogLevel.INFO)
             }
             EtatClient.CONNEXION -> if (dejaPret) {
@@ -120,11 +134,25 @@ class RigSession(
     }
 
     fun surCiv(now: Long, trame: ByteArray) {
+        maintenant = now
+        // Balayage du spectre (27 00) : grande trame, envoyée à l'écran sans passer par l'état du poste.
+        if (trame.size > 8 && trame[4] == 0x27.toByte() && trame[5] == 0x00.toByte()) {
+            val tr = Civ.lire(trame) ?: return
+            if (tr.estEcho() || tr.source != modele.adresseCiv) return
+            SpectreIcom.lire(tr.corps, ++seqSpectre)?.let { f ->
+                val premier = now - dernierSpectre > ATTENTE_SPECTRE_MS
+                dernierSpectre = now
+                onSpectre?.invoke(f)
+                if (premier) publish(now)
+            }
+            return
+        }
         pilote.surCiv(trame, now)
         noterBande()
     }
 
     fun tick(now: Long, silenceMs: Long) {
+        maintenant = now
         pilote.tic(now, silenceMs)
         val r = pilote.securite.dernierRetour
         if (r != null && r != dernierRetour) {
@@ -153,6 +181,7 @@ class RigSession(
     fun disconnect(now: Long, remettreReglages: Boolean) {
         if (status == LinkStatus.CONNECTED) {
             pilote.stop(now)
+            if (spectreVoulu) pilote.commandeur.ecrire(0x27, 0x11, 0x00)   // plus de spectre envoyé (comme RS-BA1)
             if (remettreReglages) pilote.reglages.remettre()
         }
         status = LinkStatus.DISCONNECTED
@@ -229,7 +258,25 @@ class RigSession(
     fun setLang(now: Long, lang: String): Boolean = false
 
     // Fonctions des écrans repris que le poste n'offre pas (ou pas encore : spectre au lot L5) : sans effet.
-    fun watchSpectrum(now: Long, on: Boolean) = Unit
+    /** Vue du spectre ouverte ou fermée : le poste n'envoie ses balayages que pendant qu'on les regarde (4G). */
+    fun watchSpectrum(now: Long, on: Boolean) {
+        spectreVoulu = on
+        pilote.scrutateur.spectre = on
+        if (status == LinkStatus.CONNECTED) appliquerSpectre()
+        publish(now)
+    }
+
+    private fun appliquerSpectre() {
+        val c = pilote.commandeur
+        if (spectreVoulu) {
+            c.ecrire(0x27, 0x10, 0x01)
+            c.ecrire(0x27, 0x11, 0x01)
+            listOf(intArrayOf(0x27, 0x14, 0x00), intArrayOf(0x27, 0x15, 0x00), intArrayOf(0x27, 0x1A, 0x00), intArrayOf(0x27, 0x19, 0x00))
+                .forEach { c.lire(*it) }
+        } else {
+            c.ecrire(0x27, 0x11, 0x00)
+        }
+    }
     fun qsySpot(now: Long, id: Long) = Unit
     fun hostInfo(now: Long) = Unit
     fun readFilterWidths(now: Long) = Unit
@@ -319,11 +366,21 @@ class RigSession(
             }
             is Command.SetSquelch -> cmd.ecrire(byteArrayOf(0x14, 0x03) + Civ.niveauBcd((c.value * 255).toInt().coerceIn(0, 255)))
                 .also { cmd.lire(0x14, 0x03) }
-            is Command.SpectrumSet -> if (c.setting == "filter") {
-                val n = (c.value as? JsonPrimitive)?.intOrNull ?: return false
-                val m = e.mode?.valeur ?: return false
-                cmd.ecrire(0x06, m, n.coerceIn(1, 3)).also { cmd.lire(0x04) }
-            } else false
+            is Command.SpectrumSet -> {
+                val v = c.value as? JsonPrimitive ?: return false
+                when (c.setting) {
+                    "filter" -> {
+                        val n = v.intOrNull ?: return false
+                        val m = e.mode?.valeur ?: return false
+                        cmd.ecrire(0x06, m, n.coerceIn(1, 3)).also { cmd.lire(0x04) }
+                    }
+                    "mode" -> SpectreIcom.commandeMode(v.content)?.let { cmd.ecrire(it).also { cmd.lire(0x27, 0x14, 0x00) } } ?: false
+                    "span" -> v.longOrNull?.let { SpectreIcom.commandeSpan(it) }?.let { cmd.ecrire(it).also { cmd.lire(0x27, 0x15, 0x00) } } ?: false
+                    "speed" -> SpectreIcom.commandeVitesse(v.content)?.let { cmd.ecrire(it).also { cmd.lire(0x27, 0x1A, 0x00) } } ?: false
+                    "ref" -> v.doubleOrNull?.let { SpectreIcom.commandeRef(it) }?.let { cmd.ecrire(it).also { cmd.lire(0x27, 0x19, 0x00) } } ?: false
+                    else -> false
+                }
+            }
             else -> false
         }
     }
@@ -350,6 +407,8 @@ class RigSession(
         txModes = MODES_PHONIE,
         maxPowerW = modele.puissanceMaxW,
         rigSpec = RigSpecInfo(name = modele.nom, filters = RigSpecFilters(kind = "presets", presets = 3)),
+        // Spectre du poste par le CI-V (lot L5) ; « civ_port » : FIL agit sur FIL1/2/3 du poste (écrans repris).
+        spectrum = SpectrumCapability(source = "civ_port", levelMax = SpectreIcom.NIVEAU_MAX),
         features = listOf("memories"),
     )
 
@@ -408,7 +467,16 @@ class RigSession(
                 split = split?.let { it == 0x01 },
                 txFrequencyHz = if (split == 0x01) e.autreVfo?.valeur else null,
             ),
-            spectrum = buildJsonObject { if (filtre != null) putJsonObject("settings") { put("filter", filtre) } },
+            spectrum = buildJsonObject {
+                put("state", if (spectreVoulu && maintenant - dernierSpectre <= ATTENTE_SPECTRE_MS) "ok" else "waiting")
+                putJsonObject("settings") {
+                    if (filtre != null) put("filter", filtre)
+                    e.scopeMode?.let { m -> SpectreIcom.MODES.getOrNull(m.valeur)?.let { put("mode", it) } }
+                    e.scopeSpan?.let { put("span", it.valeur) }
+                    e.scopeVitesse?.let { v -> SpectreIcom.VITESSES.getOrNull(v.valeur)?.let { put("speed", it) } }
+                    e.scopeRef?.let { put("ref", it.valeur) }
+                }
+            },
         )
     }
 
@@ -457,6 +525,8 @@ class RigSession(
 
     companion object {
         const val CLIENT = "moi"
+        /** Sans balayage depuis ce délai, le spectre est dit « en attente ». */
+        const val ATTENTE_SPECTRE_MS = 2000L
         const val MAX_LOG = 60
         const val MEMORY_NAME_MAX = 40
 

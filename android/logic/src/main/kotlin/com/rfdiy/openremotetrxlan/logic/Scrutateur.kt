@@ -34,13 +34,25 @@ class Scrutateur(private val modele: ModelePoste, private val commandeur: Comman
         Lecture(intArrayOf(0x14, 0x03), 2000, 10_000),
     )
 
+    /** Spectre affiché : ses réglages sont relus (lot L5). */
+    var spectre = false
+
+    private val lecturesSpectre = listOf(
+        Lecture(intArrayOf(0x27, 0x14, 0x00), 3000, 10_000),
+        Lecture(intArrayOf(0x27, 0x15, 0x00), 3000, 10_000),
+        Lecture(intArrayOf(0x27, 0x1A, 0x00), 3000, 10_000),
+        Lecture(intArrayOf(0x27, 0x19, 0x00), 3000, 10_000),
+        Lecture(intArrayOf(0x27, 0x11), 5000, 10_000),
+    )
+
     /** Tout relire au prochain tic (connexion, retour au premier plan). */
-    fun toutRelire() = lectures.forEach { it.derniere = Long.MIN_VALUE / 2 }
+    fun toutRelire() = (lectures + lecturesSpectre).forEach { it.derniere = Long.MIN_VALUE / 2 }
 
     fun tic(t: Long, enEmission: Boolean) {
         var n = 0
         // La lecture de l'état d'émission passe toujours en premier quand elle est due (sécurité).
-        for (l in lectures.sortedWith(compareBy({ it.corps[0] != 0x1C }, { it.derniere }))) {
+        val toutes = if (spectre) lectures + lecturesSpectre else lectures
+        for (l in toutes.sortedWith(compareBy({ it.corps[0] != 0x1C }, { it.derniere }))) {
             if (n >= parTic) break
             val periode = if (enEmission) l.periodeTx else l.periodeRx
             if (t - l.derniere >= periode) {

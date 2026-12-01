@@ -20,6 +20,9 @@ class ListeFermee(private val m: ModelePoste) {
         intArrayOf(0x16, 0x02), intArrayOf(0x16, 0x22), intArrayOf(0x16, 0x40), intArrayOf(0x16, 0x41), intArrayOf(0x16, 0x46),
         intArrayOf(0x1A, 0x05, 0x00, m.menuDataOffMod), intArrayOf(0x1A, 0x05, 0x00, m.menuDataMod),
         intArrayOf(0x1A, 0x05, 0x00, m.menuNiveauLan), intArrayOf(0x1A, 0x05, 0x00, m.menuTot),
+        // Spectre (lot L5)
+        intArrayOf(0x27, 0x10), intArrayOf(0x27, 0x11), intArrayOf(0x27, 0x14, 0x00), intArrayOf(0x27, 0x15, 0x00),
+        intArrayOf(0x27, 0x19, 0x00), intArrayOf(0x27, 0x1A, 0x00),
     )
 
     /** Rend vrai si [corps] (commande + données, sans FE FE … FD) peut partir. */
@@ -50,6 +53,13 @@ class ListeFermee(private val m: ModelePoste) {
             commence(0x1A, 0x05, 0x00, m.menuDataOffMod) && c.size == 5 && c[4] in 0..m.sourceMax -> true
             commence(0x1A, 0x05, 0x00, m.menuDataMod) && c.size == 5 && c[4] in 0..m.sourceMax -> true
             commence(0x1A, 0x05, 0x00, m.menuTot) && c.size == 5 && c[4] in m.totValeurs.keys -> true
+            // Spectre (lot L5) : marche, sortie des données, mode, demi-largeur de la liste, vitesse, référence ±20 dB
+            (commence(0x27, 0x10) || commence(0x27, 0x11)) && c.size == 3 && c[2] in 0..1 -> true
+            commence(0x27, 0x14, 0x00) && c.size == 4 && c[3] in 0..3 -> true
+            commence(0x27, 0x15, 0x00) && c.size == 8 && bcdValide(corps, 3, 5) && Civ.lireFrequence(corps, 3) in SpectreIcom.SPANS_HZ -> true
+            commence(0x27, 0x1A, 0x00) && c.size == 4 && c[3] in 0..2 -> true
+            commence(0x27, 0x19, 0x00) && c.size == 6 && bcdValide(corps, 3, 2) && c[5] in 0..1 &&
+                (SpectreIcom.lireRef(corps)?.let { it in -20.0..20.0 } == true) -> true
             else -> false
         }
     }

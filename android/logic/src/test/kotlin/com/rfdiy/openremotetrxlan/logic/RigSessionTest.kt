@@ -60,7 +60,7 @@ class RigSessionTest {
         assertEquals(LinkStatus.CONNECTED, e.status)
         val caps = assertNotNull(e.hello?.capabilities)
         assertEquals(listOf("LSB", "USB", "AM", "FM"), caps.modes)
-        assertNull(e.hello?.spectrum, "pas de spectre avant le lot L5 : vue cachée")
+        assertEquals(160, e.hello?.spectrum?.levelMax, "spectre du poste par le CI-V (lot L5)")
         val rig = assertNotNull(e.state?.rig)
         assertEquals(28_429_580L, rig.frequencyHz)
         assertEquals("FM", rig.mode)
@@ -207,5 +207,46 @@ class RigSessionTest {
         assertTrue(b.r.avancerJusqua(15_000) { b.etat.status == LinkStatus.CONNECTED && b.etat.state?.ptt?.state == "RX" })
         assertFalse(b.r.poste.emission)
         assertEquals("", b.etat.rigNotice)
+    }
+
+    @Test
+    fun spectre_seulement_quand_on_le_regarde() {
+        val b = Banc()
+        val recus = mutableListOf<com.rfdiy.openremotetrxlan.protocol.SpectrumFrame>()
+        b.session.onSpectre = { recus += it }
+        b.connecter()
+        b.r.avancer(1000)
+        assertTrue(recus.isEmpty(), "rien tant que la vue n'est pas ouverte")
+        b.session.watchSpectrum(b.r.t, true)
+        b.r.avancer(1500)
+        assertTrue(b.r.poste.scopeMarche && b.r.poste.scopeSortie)
+        assertTrue(recus.size >= 8, "balayages reçus : ${recus.size}")
+        val f = recus.last()
+        assertEquals(475, f.size)
+        assertEquals(28_429_580L - 25_000, f.lowHz, "centré : centre - demi-largeur")
+        assertEquals(28_429_580L + 25_000, f.highHz)
+        assertEquals(120, f.level(282), "le signal du faux poste")
+        assertEquals("ok", (b.etat.state?.spectrum?.get("state") as? kotlinx.serialization.json.JsonPrimitive)?.content)
+        // Réglages depuis l'écran
+        b.session.spectrumSet(b.r.t, "span", kotlinx.serialization.json.JsonPrimitive(100_000))
+        b.session.spectrumSet(b.r.t, "speed", kotlinx.serialization.json.JsonPrimitive("fast"))
+        b.session.spectrumSet(b.r.t, "ref", kotlinx.serialization.json.JsonPrimitive(-7.5))
+        b.session.spectrumSet(b.r.t, "mode", kotlinx.serialization.json.JsonPrimitive("fixed"))
+        b.r.avancer(1500)
+        assertEquals(100_000L, b.r.poste.scopeSpan)
+        assertEquals(0, b.r.poste.scopeVitesse)
+        assertEquals(1, b.r.poste.scopeMode)
+        val reglages = HfScope.settings(b.etat.state)
+        assertEquals("fixed", reglages.mode)
+        assertEquals(100_000L, reglages.spanHz)
+        assertEquals("fast", reglages.speed)
+        assertEquals(-7.5, reglages.refDb)
+        // Vue fermée : le poste n'envoie plus rien
+        b.session.watchSpectrum(b.r.t, false)
+        b.r.avancer(500)
+        val n = recus.size
+        b.r.avancer(1000)
+        assertEquals(n, recus.size)
+        assertFalse(b.r.poste.scopeSortie)
     }
 }
