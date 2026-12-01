@@ -72,4 +72,18 @@ class LocaleFormatTest {
         assertEquals(Locale.UK, inLang("en") { Tr.locale })
         assertEquals(Locale.FRANCE, inLang(Tr.PSEUDO) { Tr.locale })
     }
+
+    @Test
+    fun `portugais du Bresil - virgule, dates, pluriel, langue du telephone`() {
+        assertEquals("3,46", inLang("pt") { Format.decimal(3.456, 2) })
+        assertEquals("20/11/2026 14:03:05", inLang("pt") { Format.dateTime(nov20, ZoneOffset.UTC) })
+        assertEquals(Locale.forLanguageTag("pt-BR"), inLang("pt") { Tr.locale })
+        // 0 et 1 au singulier, comme en français ; 0 au pluriel en anglais
+        assertEquals(inLang("pt") { Tr.t("clusterstatus.rate_10min_one", "n" to 0) }, inLang("pt") { Tr.plural("clusterstatus.rate_10min", 0) })
+        assertEquals(inLang("pt") { Tr.t("clusterstatus.rate_10min_other", "n" to 2) }, inLang("pt") { Tr.plural("clusterstatus.rate_10min", 2) })
+        assertEquals(inLang("en") { Tr.t("clusterstatus.rate_10min_other", "n" to 0) }, inLang("en") { Tr.plural("clusterstatus.rate_10min", 0) })
+        // Téléphone en portugais (Brésil ou Portugal) : portugais du Brésil
+        assertEquals("pt", Tr.chooseLang(null, listOf("pt-BR")))
+        assertEquals("pt", Tr.chooseLang(null, listOf("pt-PT", "en-GB")))
+    }
 }

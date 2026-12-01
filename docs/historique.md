@@ -289,3 +289,14 @@ Ordre des lots changé (décision de l'utilisateur) : L8 avant L7, Google Play e
 - Restent des fichiers Kotlin hérités sans usage (FreeDV, fonctions mobiles…) et le test de `:protocol` qui vise un
   dossier absent : à retirer à part.
 - 166 tests réussis sur tour radio (`:icomlan`, `:logic`, `:core`) ; APK construit.
+
+## 0.8.3 du 2026-12-01 : portugais du Brésil
+
+- Cinquième langue : portugais du Brésil (`pt`, 🇧🇷 Português), 1 049 textes, dans Réglages > Langue et dans la liste
+  d'Android 13+ (`locales_config.xml`, `pt-BR`). Téléphone en portugais du Portugal : portugais du Brésil aussi.
+- Formats : virgule décimale, dates jj/mm/aaaa ; pluriel : 0 et 1 au singulier, comme le français.
+- Glossaire : o rádio, estação, transmissão / recepção, « PTT desligado », acoplador, ROE, faixa, indicativo,
+  Configurações, celular, carga fantasma ; SSB (et non BLU) ; « DIFFUSION » → « TRANSMISSÃO WEB ».
+- Tests : catalogues présents pour chaque langue proposée, `locales_config.xml` identique à `Tr.OFFERED`, formats et
+  pluriel du portugais. 168 tests réussis sur tour radio ; APK construit.
+- Traduction non relue par un lusophone.

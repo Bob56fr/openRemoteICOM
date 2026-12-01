@@ -42,6 +42,15 @@ class CataloguesTest {
     }
 
     @Test
+    fun `langues proposees - catalogues presents et liste d'Android identique`() {
+        for (lang in Tr.OFFERED) for (domain in domains) assertTrue(File(i18n, "$domain.$lang.json").isFile, "$domain.$lang.json manque")
+        // Réglages > Applications > Langue d'Android 13+ (app/src/main/res/xml/locales_config.xml)
+        val xml = File("../app/src/main/res/xml/locales_config.xml").readText()
+        val android = Regex("""android:name="([a-zA-Z-]+)"""").findAll(xml).map { it.groupValues[1].substringBefore('-') }.toList()
+        assertEquals(Tr.OFFERED, android, "locales_config.xml différent de Tr.OFFERED")
+    }
+
+    @Test
     fun `aucune cle inutilisee`() {
         // Sources de tous les modules (logic, core, app…), hors compilations
         val src = File("..").listFiles().orEmpty()
