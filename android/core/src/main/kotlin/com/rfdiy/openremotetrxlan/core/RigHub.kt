@@ -119,6 +119,9 @@ object RigHub {
     const val PREF_DRIVING = "driving_manual"
     /** Onglet Audio (lot L5 ter) : roger bip (TypeRoger.cle) et gain du son reçu (dB). */
     const val PREF_ROGER = "roger_bip"
+    /** Plan de bandes choisi (PlanBandes.cle ; absent = déduit du pays) et contrôle des fréquences désactivé. */
+    const val PREF_PLAN_BANDES = "plan_bandes"
+    const val PREF_HORS_BANDES = "hors_bandes"
     const val PREF_GAIN_RX = "gain_rx_db"
     const val PREF_DRIVING_AUTO = "driving_auto"
 
@@ -198,6 +201,27 @@ object RigHub {
     fun dismissRigNotice() { service?.onRig { session, now -> session.dismissRigNotice(now) } }
     /** Fenêtre du TOT du poste fermée (docs/tot-poste-cahier-des-charges.md). */
     fun dismissRigTot() { service?.onRig { session, now -> session.dismissRigTot(now) } }
+
+    /** Pays du téléphone (réseau mobile, sinon carte SIM, sinon langue) en code ISO, pour le plan de bandes par défaut. */
+    fun paysDuTelephone(context: Context): String? {
+        val tm = context.getSystemService(android.telephony.TelephonyManager::class.java)
+        return listOfNotNull(tm?.networkCountryIso, tm?.simCountryIso, java.util.Locale.getDefault().country)
+            .firstOrNull { it.length == 2 }
+    }
+
+    /** Plan de bandes en vigueur : choisi dans les Réglages, sinon déduit du pays du téléphone. */
+    fun planBandes(context: Context): com.rfdiy.openremotetrxlan.logic.PlanBandes =
+        com.rfdiy.openremotetrxlan.logic.PlanBandes.deCle(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(PREF_PLAN_BANDES, null))
+            ?: com.rfdiy.openremotetrxlan.logic.PlanBandes.duPays(paysDuTelephone(context))
+
+    /** Réglages > Bandes d'émission : plan (null = celui du pays) et contrôle des fréquences. */
+    fun setBandes(context: Context, plan: com.rfdiy.openremotetrxlan.logic.PlanBandes?, horsBandes: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .apply { if (plan == null) remove(PREF_PLAN_BANDES) else putString(PREF_PLAN_BANDES, plan.cle) }
+            .putBoolean(PREF_HORS_BANDES, horsBandes).apply()
+        val p = planBandes(context)
+        service?.onRig { session, now -> session.setBandes(now, p, horsBandes) }
+    }
 
     /** Onglet Audio : roger bip choisi (gardé dans le téléphone). */
     fun setRoger(context: Context, type: com.rfdiy.openremotetrxlan.logic.TypeRoger) {

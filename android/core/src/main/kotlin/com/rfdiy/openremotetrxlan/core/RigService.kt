@@ -144,6 +144,7 @@ class RigService : Service() {
         s.onAlerte = { kind -> sounds.play(kind) }
         s.onBip = { sounds.play(LinkAlert.SWR_HIGH) }
         val prefs = getSharedPreferences(RigHub.PREFS, MODE_PRIVATE)
+        s.setBandes(now(), RigHub.planBandes(this), prefs.getBoolean(RigHub.PREF_HORS_BANDES, false))
         s.setRogerBip(com.rfdiy.openremotetrxlan.logic.TypeRoger.deCle(prefs.getString(RigHub.PREF_ROGER, null)).dureeMs)
         if (compte != null) {
             val audio = AudioPosteStore(this)

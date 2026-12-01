@@ -143,3 +143,11 @@
 - Niveau du son reçu : gain du téléphone (-12 à +12 dB, écrêté) ; le poste n'a pas de niveau de sortie LAN.
 - Niveau de modulation LAN (`1A 05 00 83`) et AF SQL du son LAN (`1A 05 00 80`) : préférences gardées par poste,
   appliquées à la connexion, valeurs d'origine remises en partant. Onglet « Audio » (♪). 131 tests réussis.
+
+## 0.5.3 du 2026-12-01 : bandes d'émission par région, PTT
+
+- Gros PTT qui semblait un poussoir : réglage « micro du casque » sans casque connecté → retour en réception immédiat.
+  Désormais : micro du téléphone, noté au journal.
+- `PlanBandes` : Régions IARU 1, 2, 3 (HF + 50 MHz), plan par défaut selon le pays du téléphone, choix dans
+  Réglages > Bandes d'émission. Contrôle des fréquences désactivable (confirmé une fois) ; plafond FM, TOT, chien
+  de garde, état relu restent actifs. 3 tests. 134 tests réussis.

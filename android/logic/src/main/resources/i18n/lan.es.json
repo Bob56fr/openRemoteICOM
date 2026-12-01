@@ -81,5 +81,17 @@
   "lan.audio.afsql": "Squelch en el audio recibido",
   "lan.audio.afsql_texte": "Cuando el squelch del transceptor está cerrado, no llega ningún soplido al teléfono (ajuste «AF SQL» de la salida LAN).",
   "lan.audio.deconnecte": "Conéctate al transceptor para ajustar la modulación y el squelch del audio.",
-  "lan.micro_repli_telephone": "Ningún auricular Bluetooth conectado: emisión con el micrófono del teléfono."
+  "lan.micro_repli_telephone": "Ningún auricular Bluetooth conectado: emisión con el micrófono del teléfono.",
+  "lan.bandes.titre": "Bandas de emisión",
+  "lan.bandes.texte": "Solo se permite emitir en las bandas de radioaficionado de tu región IARU, comprobadas con la frecuencia leída en el transceptor. Las normas de tu país dentro de la región siguen bajo tu responsabilidad.",
+  "lan.bandes.pays": "Según el país del teléfono ({pays})",
+  "lan.bandes.r1": "Región 1: Europa, África, Oriente Medio",
+  "lan.bandes.r2": "Región 2: Américas",
+  "lan.bandes.r3": "Región 3: Asia, Pacífico",
+  "lan.bandes.hors": "Permitir el PTT fuera de las bandas de aficionado",
+  "lan.bandes.hors_actif": "Control de frecuencias desactivado: la aplicación emite en cualquier frecuencia que acepte el transceptor.",
+  "lan.bandes.confirmer_titre": "¿Desactivar el control de frecuencias?",
+  "lan.bandes.confirmer_texte": "La aplicación ya no impedirá emitir fuera de las bandas de radioaficionado (por ejemplo para la CB). Eres el único responsable de la legalidad de tus emisiones. Todas las demás protecciones siguen activas (TOT, vigilancia del audio, límite FM, estado leído). Esta elección se guarda hasta que la desactives.",
+  "lan.bandes.confirmer": "Asumo la responsabilidad",
+  "lan.bandes.annuler": "Cancelar"
 }

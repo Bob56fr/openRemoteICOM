@@ -81,5 +81,17 @@
   "lan.audio.afsql": "Squelch on received audio",
   "lan.audio.afsql_texte": "When the transceiver squelch is closed, no more hiss reaches the phone (“AF SQL” setting of the LAN output).",
   "lan.audio.deconnecte": "Connect to the transceiver to set modulation and audio squelch.",
-  "lan.micro_repli_telephone": "No Bluetooth headset connected: transmitting with the phone microphone."
+  "lan.micro_repli_telephone": "No Bluetooth headset connected: transmitting with the phone microphone.",
+  "lan.bandes.titre": "Transmit bands",
+  "lan.bandes.texte": "Transmitting is allowed only in the amateur bands of your IARU region, checked on the frequency read back from the transceiver. Your country’s rules within the region remain your responsibility.",
+  "lan.bandes.pays": "From the phone’s country ({pays})",
+  "lan.bandes.r1": "Region 1: Europe, Africa, Middle East",
+  "lan.bandes.r2": "Region 2: Americas",
+  "lan.bandes.r3": "Region 3: Asia, Pacific",
+  "lan.bandes.hors": "Allow PTT outside the amateur bands",
+  "lan.bandes.hors_actif": "Frequency check disabled: the app transmits on any frequency the transceiver accepts.",
+  "lan.bandes.confirmer_titre": "Disable the frequency check?",
+  "lan.bandes.confirmer_texte": "The app will no longer prevent transmitting outside the amateur bands (for example for CB). You alone are responsible for the legality of your transmissions. All other protections stay active (TOT, sound watchdog, FM limit, read-back state). This choice is kept until you turn it off.",
+  "lan.bandes.confirmer": "I take responsibility",
+  "lan.bandes.annuler": "Cancel"
 }

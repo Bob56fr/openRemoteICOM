@@ -233,6 +233,13 @@ class RigSession(
         publish(now)
     }
 
+    /** Plan de bandes d'émission et contrôle des fréquences (Réglages), applicables en cours de session. */
+    fun setBandes(now: Long, plan: PlanBandes, horsBandes: Boolean) {
+        val s = pilote.securite
+        s.config = s.config.copy(bandes = plan.bandes, horsBandes = horsBandes)
+        publish(now)
+    }
+
     /** Roger bip (lot L5 ter) : durée en ms, 0 = aucun. */
     fun setRogerBip(ms: Long) {
         pilote.securite.rogerBipMs = ms.coerceIn(0, 500)

@@ -258,6 +258,22 @@ class SecuriteEmissionTest {
     }
 
     @Test
+    fun controle_des_frequences_desactive_par_l_operateur() {
+        val b = Banc()
+        b.poste.frequence = 27_405_000                  // CB, canal 40
+        pret(b)
+        assertTrue(Refus.HORS_BANDE in b.emettre())
+        b.pilote.securite.config = b.pilote.securite.config.copy(horsBandes = true)
+        b.r.avancer(500)
+        assertEquals(emptyList(), b.emettre())
+        assertTrue(b.poste.emission, "émission hors bandes permise")
+        assertTrue(b.poste.puissance <= 63, "le plafond FM reste appliqué")
+        b.micro = false
+        b.r.avancer(1500)
+        assertFalse(b.poste.emission, "le chien de garde du son reste actif")
+    }
+
+    @Test
     fun split_c_est_la_frequence_d_emission_qui_compte() {
         val b = Banc()
         b.poste.frequence = 28_500_000

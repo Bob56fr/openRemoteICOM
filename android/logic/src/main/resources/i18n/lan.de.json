@@ -81,5 +81,17 @@
   "lan.audio.afsql": "Squelch auf dem Empfangston",
   "lan.audio.afsql_texte": "Wenn der Squelch des Transceivers geschlossen ist, kommt kein Rauschen mehr im Telefon an (Einstellung „AF SQL“ des LAN-Ausgangs).",
   "lan.audio.deconnecte": "Verbinden Sie sich mit dem Transceiver, um Modulation und Ton-Squelch einzustellen.",
-  "lan.micro_repli_telephone": "Kein Bluetooth-Headset verbunden: Senden mit dem Telefonmikrofon."
+  "lan.micro_repli_telephone": "Kein Bluetooth-Headset verbunden: Senden mit dem Telefonmikrofon.",
+  "lan.bandes.titre": "Sendebänder",
+  "lan.bandes.texte": "Senden ist nur in den Amateurfunkbändern Ihrer IARU-Region erlaubt, geprüft an der vom Transceiver gelesenen Frequenz. Die Regeln Ihres Landes innerhalb der Region liegen in Ihrer Verantwortung.",
+  "lan.bandes.pays": "Nach dem Land des Telefons ({pays})",
+  "lan.bandes.r1": "Region 1: Europa, Afrika, Naher Osten",
+  "lan.bandes.r2": "Region 2: Amerika",
+  "lan.bandes.r3": "Region 3: Asien, Pazifik",
+  "lan.bandes.hors": "PTT außerhalb der Amateurbänder erlauben",
+  "lan.bandes.hors_actif": "Frequenzprüfung deaktiviert: die App sendet auf jeder Frequenz, die der Transceiver annimmt.",
+  "lan.bandes.confirmer_titre": "Frequenzprüfung deaktivieren?",
+  "lan.bandes.confirmer_texte": "Die App verhindert dann kein Senden außerhalb der Amateurfunkbänder mehr (zum Beispiel für CB). Sie allein sind für die Rechtmäßigkeit Ihrer Sendungen verantwortlich. Alle anderen Schutzmaßnahmen bleiben aktiv (TOT, Ton-Überwachung, FM-Grenze, gelesener Zustand). Diese Wahl bleibt bestehen, bis Sie sie deaktivieren.",
+  "lan.bandes.confirmer": "Ich übernehme die Verantwortung",
+  "lan.bandes.annuler": "Abbrechen"
 }

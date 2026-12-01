@@ -6,6 +6,11 @@ package com.rfdiy.openremotetrxlan.logic
 data class ConfigSecurite(
     /** Bandes où l'émission est permise ; vide = réception seule. */
     val bandes: List<Bande>,
+    /**
+     * Contrôle des fréquences désactivé par l'opérateur (confirmé une fois, sous sa responsabilité : cibistes,
+     * services hors bandes amateurs). Toutes les autres protections restent actives.
+     */
+    val horsBandes: Boolean = false,
     /** TOT de l'application : 90 s par défaut, plafonné à 120 s. */
     val totAppliMs: Long = 90_000,
     val bipAvantMs: Long = 10_000,
@@ -98,9 +103,12 @@ class SecuriteEmission(
     private val modele: ModelePoste,
     private val etat: EtatPoste,
     private val commandeur: Commandeur,
-    private val config: ConfigSecurite,
+    config: ConfigSecurite,
     private val emissionPermiseParLePoste: () -> Boolean = { true },
 ) {
+    /** Réglages en vigueur ; le plan de bandes peut changer en cours de session (Réglages). */
+    var config = config
+
     var phase = Phase.RECEPTION
         private set
     var dernierRetour: Retour? = null
@@ -160,6 +168,8 @@ class SecuriteEmission(
         }
         val split = frais(etat.split)?.valeur
         when {
+            config.horsBandes -> if (split == 0x11 || split == 0x12) r += Refus.DUPLEX
+                else if (etat.frequenceEmission(t, config.fraicheurMs) == null) r += Refus.FREQUENCE_ILLISIBLE
             config.bandes.isEmpty() -> r += Refus.BANDES_VIDES
             split == 0x11 || split == 0x12 -> r += Refus.DUPLEX
             else -> {
@@ -306,7 +316,7 @@ class SecuriteEmission(
             return changer(Phase.RECEPTION, t)
         }
         val f = etat.frequenceEmission(t, config.fraicheurMs) ?: return retour(Retour.FREQUENCE_ILLISIBLE, t)
-        if (config.bandes.none { f in it }) return retour(Retour.HORS_BANDE, t)
+        if (!config.horsBandes && config.bandes.none { f in it }) return retour(Retour.HORS_BANDE, t)
         val mode = etat.mode?.valeur
         if (mode == null || mode !in ModeCiv.PHONIE || etat.modeData?.valeur == true) return retour(Retour.MODE_CHANGE, t)
         val plafond = plafondValeur()
