@@ -451,3 +451,11 @@ Ordre des lots changé (décision de l'utilisateur) : L8 avant L7, Google Play e
   dans l'application `splash.webp` (WebP qualité 90, sans agrandissement).
 - Ne pas la reprendre telle quelle pour la fiche Google Play : écran d'openRemoteTRX et postes non essayés
   (IC-7610, 7760, 7850, 7851).
+
+## 0.9.2 du 2026-12-08 : nouvelle icône
+
+- Icône fournie par l'utilisateur (pylône, globe, badge « ICOM ») : source `docs/images/icone-openremoteicom.png`.
+- Icône adaptative : dessin pris dans le cadre arrondi, fondu dans le fond selon l'écart de couleur (la carte
+  sombre disparaît), posé dans la zone sûre ; fond #001230 (couleur de la carte de la nouvelle icône).
+- Google Play : `docs/images/icone-play-512.png` (pleine page, Google arrondit lui-même) ; image de présentation
+  refaite avec la nouvelle icône et le nom openRemoteICOM (même police, Segoe UI Bold, slogan et capture gardés).
