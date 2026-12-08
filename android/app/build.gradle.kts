@@ -15,7 +15,7 @@ android {
         applicationId = "com.rfdiy.openremoteicom"   // ne jamais le changer (nouvelle fiche Google Play, décidé le 2026-12-08)
         minSdk = 29                                     // Android 10 (décision de l'utilisateur)
         targetSdk = 36
-        versionName = "0.9.0"
+        versionName = "0.9.1"
         // Numéro pour Google Play, toujours croissant : 0.8.8 -> 808, 1.2.3 -> 10203
         versionCode = versionName!!.split('.').map { it.toInt() }.let { (a, b, c) -> a * 10_000 + b * 100 + c }
     }

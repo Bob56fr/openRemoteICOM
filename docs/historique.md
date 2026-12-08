@@ -444,3 +444,10 @@ Ordre des lots changé (décision de l'utilisateur) : L8 avant L7, Google Play e
   encore l'ancien nom, comme l'image de présentation et les captures de la fiche : à refaire.
 - Inchangés : les chemins des machines (`C:\dev\openRemoteTRXlan`, `C:\dev\cles\openRemoteTRXlan`) et les
   entrées précédentes de cet historique.
+
+## 0.9.1 du 2026-12-08 : nouvelle image d'ouverture
+
+- Image fournie par l'utilisateur (600 × 600, nom openRemoteICOM) : source `docs/images/logo-openremoteicom.png`,
+  dans l'application `splash.webp` (WebP qualité 90, sans agrandissement).
+- Ne pas la reprendre telle quelle pour la fiche Google Play : écran d'openRemoteTRX et postes non essayés
+  (IC-7610, 7760, 7850, 7851).
