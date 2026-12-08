@@ -26,6 +26,6 @@ WHERE TO USE IT
 • On your home network, or from anywhere through your own VPN (for example WireGuard on your router)
 • An amateur radio licence is required to transmit; first tests into a dummy load
 
-Free, no ads, no account, no data collection. Open source (GNU AGPL v3): https://github.com/Bob56fr/openRemoteTRXLan
+Free, no ads, no account, no data collection. Open source (GNU AGPL v3): https://github.com/Bob56fr/openRemoteICOM
 
 Icom and RS-BA1 are trademarks of Icom Inc. This project is independent and is neither affiliated with nor endorsed by Icom.

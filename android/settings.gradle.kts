@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 RF-DIY.COM
-// Application Android openRemoteTRXlan : CAHIER-DES-CHARGES.md
+// Application Android openRemoteICOM : CAHIER-DES-CHARGES.md
 pluginManagement {
     repositories {
         google()
@@ -15,7 +15,7 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "openRemoteTRXlan"
+rootProject.name = "openRemoteICOM"
 // Kotlin pur, testé sur PC : protocole réseau Icom (RS-BA1), CI-V, faux poste (:icomlan) ; état du poste et
 // sécurité d'émission (:logic).
 include(":icomlan", ":protocol", ":logic")

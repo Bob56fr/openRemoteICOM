@@ -1,8 +1,8 @@
-# Guide de l'opérateur — openRemoteTRXLan
+# Guide de l'opérateur — openRemoteICOM
 
 *English version: [operator-guide.md](operator-guide.md).*
 
-openRemoteTRXLan pilote un poste Icom à port réseau directement depuis le téléphone, sans ordinateur à la
+openRemoteICOM pilote un poste Icom à port réseau directement depuis le téléphone, sans ordinateur à la
 station. Ce guide dit comment le préparer, comment émettre en sécurité, et **ce qui se passe quand ça tourne mal**.
 
 ## 1. Ce qu'il faut
@@ -102,4 +102,4 @@ chiffre ni le compte ni le son.
 ## 11. Assistance
 
 Réglages > Assistance : <https://rf-diy.com> et les discussions GitHub
-(<https://github.com/Bob56fr/openRemoteTRXLan/discussions>).
+(<https://github.com/Bob56fr/openRemoteICOM/discussions>).

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 /* Copyright (C) 2026 RF-DIY.COM */
-/* Style commun des tutos openRemoteTRXlan (toutes les langues). */
+/* Style commun des tutos openRemoteICOM (toutes les langues). */
 /* VOICE everyday, technique et rassurant
    IDEA l'écran tactile du poste lui-même : fond noir, ligne choisie en cyan, boutons gris à droite
    PICTURE les écrans du poste redessinés, l'élément à toucher marqué d'un point orange
@@ -9,8 +9,6 @@
    LAYOUT en-tête : titre et résumé à gauche, grand écran à droite ; étapes : texte à gauche, écran à droite ; téléphone : empilé */
 html,body{margin:0;background:#fff}
 .ortt .nom{white-space:nowrap}
-.ortt .lanm{font-style:italic;font-weight:800;font-size:.68em;letter-spacing:0;margin-left:.04em;background:linear-gradient(180deg,#9aa4ad,#3f4a54);-webkit-background-clip:text;background-clip:text;color:transparent}
-.ortt .tete .lanm{background:none;color:#ffff00}
 .ortt{color-scheme:light;--bg:#fff;--ink:#10202e;--mute:#4a5a68;--line:#d9e1e8;--nuit:#0f3b66;--pale:#eef4f9;--cyan:#a8ecfb;--tap:#ff6a13;--rouge:#d00000;--rouge-nuit:#ff5c5c;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
 .ortt *{box-sizing:border-box;min-width:0}
 .ortt h1,.ortt h2,.ortt h3{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}

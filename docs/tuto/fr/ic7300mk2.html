@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- Copyright (C) 2026 RF-DIY.COM -->
-<!-- Tuto de réglage de l'IC-7300MK2 pour openRemoteTRXlan, en français. Même page en en/, de/, es/.
+<!-- Tuto de réglage de l'IC-7300MK2 pour openRemoteICOM, en français. Même page en en/, de/, es/.
      Publiée par GitHub Pages et affichée dans WordPress par un iframe. Style et écrans du poste communs aux
      langues : ../commun/tuto.css et ../commun/ecrans.js (ECRANS : un écran se corrige sans capture). -->
 <html lang="fr">
@@ -19,10 +19,10 @@
 <nav class="langues" aria-label="Langue"><b>FR</b><a href="../en/ic7300mk2.html" hreflang="en">EN</a><a href="../de/ic7300mk2.html" hreflang="de">DE</a><a href="../es/ic7300mk2.html" hreflang="es">ES</a></nav>
 <div class="in">
   <div>
-    <h1>Régler ton IC-7300MK2 pour <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span></h1>
+    <h1>Régler ton IC-7300MK2 pour <span class="nom">openRemoteICOM</span></h1>
     <p class="chapeau">Quatre réglages au poste et un redémarrage : environ 10 minutes, une seule fois.</p>
-    <p><span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> est une <b>application Android</b> qui se connecte directement au poste par le réseau, sans ordinateur à la station. Pour cela, le poste doit être branché sur ta box, avoir un compte utilisateur et accepter la commande à distance.</p>
-    <ul class="besoin"><li>Un câble Ethernet</li><li>Ta box (le Wi-Fi du téléphone sur la même box)</li><li>Le poste allumé</li><li>Un téléphone ou une tablette Android avec <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span></li></ul>
+    <p><span class="nom">openRemoteICOM</span> est une <b>application Android</b> qui se connecte directement au poste par le réseau, sans ordinateur à la station. Pour cela, le poste doit être branché sur ta box, avoir un compte utilisateur et accepter la commande à distance.</p>
+    <ul class="besoin"><li>Un câble Ethernet</li><li>Ta box (le Wi-Fi du téléphone sur la même box)</li><li>Le poste allumé</li><li>Un téléphone ou une tablette Android avec <span class="nom">openRemoteICOM</span></li></ul>
     <p style="font-size:15px;margin-top:14px">Réservé aux opérateurs qualifiés : lis la partie « Responsabilité et limites » en bas de page avant d'émettre.</p>
   </div>
   <figure><div class="scr" data-ecran="remote1"></div><figcaption style="color:#c8d8e6">Le réglage clé : « Network Control » sur ON. Le cadre rouge montre où toucher.</figcaption></figure>
@@ -172,7 +172,7 @@
     <div>
       <h2><span class="num">8</span>Se connecter avec l'application</h2>
       <ol class="faire">
-        <li>Dans <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span>, saisis l'<b>adresse</b> du poste, l'<b>identifiant</b> et le <b>mot de passe</b> de l'étape 3.</li>
+        <li>Dans <span class="nom">openRemoteICOM</span>, saisis l'<b>adresse</b> du poste, l'<b>identifiant</b> et le <b>mot de passe</b> de l'étape 3.</li>
         <li>Touche <b>Connecter</b>.</li>
       </ol>
       <p>Pendant la session, une petite icône réseau s'affiche en haut de l'écran du poste.</p>
@@ -235,7 +235,7 @@
         <li><b>Sans ordinateur à la station, c'est le poste qui coupe en dernier recours.</b> Si le téléphone ou le réseau tombe pendant une émission, le poste peut rester en émission jusqu'à son TOT : d'où les 3 min de l'étape 5. L'application a son propre minuteur, plus court.</li>
         <li><b>Si l'application est interrompue</b> (batterie vide, plantage, réseau perdu), elle n'a pas pu remettre les réglages du poste : le micro de la façade peut rester muet. Remets <span class="chemin">SET › Connectors › MOD Input › DATA OFF MOD</span> sur <b>MIC,USB</b> (valeur d'usine) ou reconnecte l'application puis déconnecte-la.</li>
         <li><b>Le protocole réseau d'Icom n'est pas chiffré.</b> Utilise-le sur ton réseau local ou à travers le VPN de ta box. N'ouvre pas les ports de ta box vers le poste : n'importe qui pourrait écouter, et avec ton mot de passe, émettre.</li>
-        <li><span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> est un logiciel libre fourni <b>en l'état, sans aucune garantie</b> (licence AGPL-3.0). Ni RF-DIY.COM ni ses contributeurs ne peuvent être tenus pour responsables d'un dommage au matériel, d'une émission non voulue ou d'une infraction à la réglementation.</li>
+        <li><span class="nom">openRemoteICOM</span> est un logiciel libre fourni <b>en l'état, sans aucune garantie</b> (licence AGPL-3.0). Ni RF-DIY.COM ni ses contributeurs ne peuvent être tenus pour responsables d'un dommage au matériel, d'une émission non voulue ou d'une infraction à la réglementation.</li>
       </ul>
     </div>
   </div>
@@ -243,7 +243,7 @@
 
 <footer class="band pied"><div class="in">
   <p>Les écrans du poste sont redessinés de façon simplifiée d'après le manuel de l'IC-7300MK2. Les libellés peuvent varier légèrement selon la version du logiciel du poste.</p>
-  <p>IC-7300MK2 et RS-BA1 sont des marques d'Icom Inc. <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> est un logiciel libre de RF-DIY.COM, sans lien avec Icom.</p>
+  <p>IC-7300MK2 et RS-BA1 sont des marques d'Icom Inc. <span class="nom">openRemoteICOM</span> est un logiciel libre de RF-DIY.COM, sans lien avec Icom.</p>
 </div></footer>
 
 </div>

@@ -1,6 +1,6 @@
-# openRemoteTRXlan : cahier des charges v2
+# openRemoteICOM : cahier des charges v2
 
-Version 2.1 du 2026-11-30. La v1 a été écrite dans la conversation openRemoteTRX qui a mené l'étude (comparaison avec openRemoteTRX et wfview). La v2 intègre la relecture faite au démarrage du dépôt openRemoteTRXlan ; la v2.1, les décisions de l'utilisateur (§ 14).
+Version 2.1 du 2026-11-30. La v1 a été écrite dans la conversation openRemoteTRX qui a mené l'étude (comparaison avec openRemoteTRX et wfview). La v2 intègre la relecture faite au démarrage du dépôt openRemoteICOM ; la v2.1, les décisions de l'utilisateur (§ 14).
 
 Langue de travail : français. Réponses concises, avis honnêtes : signaler tout problème technique ou de sécurité plutôt que d'approuver par défaut.
 
@@ -32,7 +32,7 @@ Positionnement décidé avec l'utilisateur :
 - **Montée naturelle vers openRemoteTRX** pour qui veut la voiture en toute sécurité, les visiteurs, la sécurité indépendante ou un poste d'une autre marque. Même look and feel, même vocabulaire au départ (§ 11).
 - **Application totalement indépendante** : son propre dépôt (public), son propre paquet Android, sa propre fiche Google Play, gratuite comme openRemoteTRX. Aucun code ni module partagé avec openRemoteTRX : les deux projets mènent leur vie.
 
-Nom public : **openRemoteTRXlan** ; paquet Android : `com.rfdiy.openremotetrxlan` (décidé).
+Nom public : **openRemoteICOM** ; paquet Android : `com.rfdiy.openremoteicom` (décidé ; renommé le 2026-12-08, ancien nom openRemoteTRXlan, paquet `com.rfdiy.openremotetrxlan`).
 
 ## 2. Postes visés
 
@@ -50,7 +50,7 @@ C'est le code du même auteur : la copie est libre, sans question de licence.
 ### 3.1 Méthode : import unique, puis dégraissage
 
 1. **Import en une fois** de `android/app`, `android/logic` et `android/core` d'openRemoteTRX, à un commit noté dans `docs/historique.md` (point de départ prévu : `ee8d316c`, application 0.99.1 du 2026-11-30). Le commit noté sert seulement de mémoire, pas de dépendance.
-2. **Renommage** du paquet `com.rfdiy.openremotetrx` en `com.rfdiy.openremotetrxlan` dans tout le code importé.
+2. **Renommage** du paquet `com.rfdiy.openremotetrx` en `com.rfdiy.openremoteicom` dans tout le code importé.
 3. **Dégraissage** : suppression de tout ce qui ne sert pas ici (§ 3.3), puis compilation sur tour radio ; c'est le compilateur qui montre ce qui reste à recâbler. Plus sûr que de choisir les fichiers un par un.
 4. **Recâblage** sur `RigState` / `RigCommands` (§ 3.4).
 5. Les tests de `:logic` qui portent sur du code gardé sont gardés et doivent passer.
@@ -211,7 +211,7 @@ Décidé :
 - **L0** : essai P0 (§ 10), captures de référence (§ 4) et `docs/protocole-icom-lan.md` (paquets, champs, séquences, réglages de menu, d'après les sources et les captures, rédigé avec nos propres mots).
 - **L1** : `:icomlan` + faux poste + tests (session, relances, CI-V, son) sur PC. **Validation contre le vrai poste** avec l'outil en ligne de commande, en réception seule : connexion, lecture de fréquence et de mode, son reçu dans un fichier.
 - **L2** : `:logic`, sécurité d'émission (§ 6), réglages à la connexion (§ 7), et tous les tests de panne.
-- **L3** : import unique de l'interface d'openRemoteTRX, renommage, dégraissage, interfaces `RigState` / `RigCommands`, écrans branchés dessus (§ 3). Image de lancement `docs/images/logo-openremotetrx-lan.png` affichée 3 s à l'ouverture (un toucher la passe) ; icône de l'application d'après `docs/images/icone-openremotetrx-lan.png` (icône adaptative).
+- **L3** : import unique de l'interface d'openRemoteTRX, renommage, dégraissage, interfaces `RigState` / `RigCommands`, écrans branchés dessus (§ 3). Image de lancement `docs/images/logo-openremoteicom.png` affichée 3 s à l'ouverture (un toucher la passe) ; icône de l'application d'après `docs/images/icone-openremoteicom.png` (icône adaptative).
 - **L4** : son (réception, émission, Bluetooth), chien de garde du son ; essais de panne sur le téléphone (application tuée, réseau changé, casque décroché, appel entrant), sur charge fictive.
 - **L5** : spectre et waterfall.
 - **L5 bis** (demandé le 2026-12-01) : **étalonnage du squelch dans l'application**, même principe qu'openRemoteTRX (menu 2.10 de sa console) : un assistant demande de mettre le squelch du poste sur 1, 2… 9 puis 9+10 (lu sur l'afficheur du poste) ; à chaque fois, l'application relit le réglage SQL (`14 03`, lecture seule : rien n'est écrit, aucune émission). Les 10 points sont gardés dans le téléphone, par poste ; ils placent le repère du squelch sur le S-mètre et affichent « S5,4 » (écrans repris : `hello.squelchCal`). Effacer l'étalonnage possible ; table par défaut de l'IC-7300MK2 dans le fichier du modèle si elle est connue.
@@ -243,7 +243,7 @@ Toutes prises le 2026-11-30 :
 - Android Auto : **dans le projet**, ajouté après validation des tests de sécurité (lot L6).
 - Look and feel : **celui d'openRemoteTRX** au départ (§ 3).
 - Limites qui dépendent du poste : **annoncées, pas bloquantes** (§ 6.1).
-1. Nom public **openRemoteTRXlan**, paquet `com.rfdiy.openremotetrxlan`.
+1. Nom public **openRemoteICOM**, paquet `com.rfdiy.openremoteicom` (depuis le 2026-12-08 ; avant : openRemoteTRXlan).
 2. Version minimale : **Android 10**.
 3. Émission **refusée** quand le TOT du poste est sur OFF ou illisible, avec correction d'un appui.
 4. Montée vers openRemoteTRX : **entrée dédiée et rappels en contexte** (§ 11), message « Passe sur openRemoteTRX pour plus de fonctionnalités, et ça reste totalement gratuit ».

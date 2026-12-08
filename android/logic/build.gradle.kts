@@ -33,5 +33,5 @@ tasks.test {
 // Essai d'émission sur le vrai poste, SUR CHARGE FICTIVE : gradlew :logic:installDist, puis
 // logic/build/install/logic/bin/logic.bat 192.168.1.84 (compte et mot de passe sur l'entrée standard)
 application {
-    mainClass.set("com.rfdiy.openremotetrxlan.logic.outil.EssaiEmissionKt")
+    mainClass.set("com.rfdiy.openremoteicom.logic.outil.EssaiEmissionKt")
 }

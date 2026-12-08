@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.rfdiy.openremotetrxlan.core"
+    namespace = "com.rfdiy.openremoteicom.core"
     compileSdk = 37
     defaultConfig { minSdk = 29 }
     compileOptions {

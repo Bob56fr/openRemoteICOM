@@ -28,5 +28,5 @@ tasks.test {
 // Essai contre le vrai poste, en réception seule : compte et mot de passe lus sur l'entrée standard.
 // gradlew :icomlan:installDist, puis icomlan/build/install/icomlan/bin/icomlan.bat 192.168.1.84
 application {
-    mainClass.set("com.rfdiy.openremotetrxlan.icomlan.outil.SondeKt")
+    mainClass.set("com.rfdiy.openremoteicom.icomlan.outil.SondeKt")
 }

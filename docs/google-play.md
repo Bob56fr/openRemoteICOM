@@ -1,6 +1,6 @@
 # Google Play : construire, envoyer, remplir la Play Console
 
-Lot L7. Paquet `com.rfdiy.openremotetrxlan` (ne jamais le changer). Application gratuite, sans publicité.
+Lot L7. Paquet `com.rfdiy.openremoteicom` (ne jamais le changer). Application gratuite, sans publicité.
 
 ## Clé d'envoi (hors dépôt)
 
@@ -27,11 +27,11 @@ avoir un numéro plus grand : changer `versionName` à chaque étape, comme d'ha
 - Textes : `fastlane/metadata/android/<langue>/` (title, short_description, full_description) en fr-FR, en-US,
   de-DE, es-ES, pt-BR, ja-JP. Copier-coller dans la Play Console, ou envoyer avec fastlane `supply`.
 - Langue par défaut de la fiche : **en-US** (le plus grand nombre d'opérateurs) ; les cinq autres en traductions.
-- Icône 512 × 512 : d'après `docs/images/icone-openremotetrx-lan.png`. Image de présentation 1024 × 500 : `fastlane/metadata/android/en-US/images/featureGraphic.png`.
+- Icône 512 × 512 : d'après `docs/images/icone-openremoteicom.png`. Image de présentation 1024 × 500 : `fastlane/metadata/android/en-US/images/featureGraphic.png`.
 - Captures du téléphone (2 à 8) : `fastlane/metadata/android/<langue>/images/phoneScreenshots/` (en-US, fr-FR), prises sur le S25 (`adb exec-out screencap -p`), poste connecté, **sans
   identifiant visible** : Station, Spectre, Mémoires, Audio, Réglages, écran Android Auto (DHU).
 - Catégorie : **Communication**. Coordonnées : site <https://rf-diy.com>, adresse e-mail du développeur.
-- Politique de confidentialité : <https://github.com/Bob56fr/openRemoteTRXLan/blob/main/PRIVACY.md>.
+- Politique de confidentialité : <https://github.com/Bob56fr/openRemoteICOM/blob/main/PRIVACY.md>.
 
 ## Contenu de l'application (formulaires de la Play Console)
 

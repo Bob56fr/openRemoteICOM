@@ -1,12 +1,12 @@
 # Third-party notices
 
-openRemoteTRXLan is licensed under the GNU AGPL v3 or later (see [LICENSE](LICENSE)). It includes or uses the
+openRemoteICOM is licensed under the GNU AGPL v3 or later (see [LICENSE](LICENSE)). It includes or uses the
 following third-party material.
 
 ## kappanhang (MIT License)
 
 The obfuscation table for the account name and password of the Icom network protocol (protocol data, in
-`android/icomlan/src/main/kotlin/com/rfdiy/openremotetrxlan/icomlan/Masquage.kt`) comes from kappanhang
+`android/icomlan/src/main/kotlin/com/rfdiy/openremoteicom/icomlan/Masquage.kt`) comes from kappanhang
 (<https://github.com/nonoo/kappanhang>). No other code from kappanhang, wfview or any other project is copied or
 translated: the protocol is implemented from our own description, `docs/protocole-icom-lan.md`.
 

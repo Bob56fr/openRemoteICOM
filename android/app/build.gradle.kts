@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 RF-DIY.COM
-// Application openRemoteTRXlan (écrans repris d'openRemoteTRX au commit 7438e74c) : écrans du smartphone (Compose). La connexion appartient à RigService (:core).
+// Application openRemoteICOM (écrans repris d'openRemoteTRX au commit 7438e74c) : écrans du smartphone (Compose). La connexion appartient à RigService (:core).
 import java.util.Properties
 
 plugins {
@@ -9,13 +9,13 @@ plugins {
 }
 
 android {
-    namespace = "com.rfdiy.openremotetrxlan.app"
+    namespace = "com.rfdiy.openremoteicom.app"
     compileSdk = 37
     defaultConfig {
-        applicationId = "com.rfdiy.openremotetrxlan"   // ne jamais le changer (décidé le 2026-11-30)
+        applicationId = "com.rfdiy.openremoteicom"   // ne jamais le changer (nouvelle fiche Google Play, décidé le 2026-12-08)
         minSdk = 29                                     // Android 10 (décision de l'utilisateur)
         targetSdk = 36
-        versionName = "0.8.9"
+        versionName = "0.9.0"
         // Numéro pour Google Play, toujours croissant : 0.8.8 -> 808, 1.2.3 -> 10203
         versionCode = versionName!!.split('.').map { it.toInt() }.let { (a, b, c) -> a * 10_000 + b * 100 + c }
     }

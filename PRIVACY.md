@@ -1,8 +1,8 @@
-# Privacy policy — openRemoteTRXLan
+# Privacy policy — openRemoteICOM
 
 *Last updated: 2026-12-01. Version française plus bas.*
 
-openRemoteTRXLan is a free, open-source Android app (GNU AGPL v3) published by RF-DIY.COM. It controls an Icom
+openRemoteICOM is a free, open-source Android app (GNU AGPL v3) published by RF-DIY.COM. It controls an Icom
 transceiver over your own network. **We collect no data.** There is no account with us, no advertising, no analytics,
 no crash reporting and no server of ours.
 
@@ -38,15 +38,15 @@ Uninstalling the app deletes all of it.
 
 ## Contact
 
-Questions: <https://github.com/Bob56fr/openRemoteTRXLan/discussions> or <https://rf-diy.com>.
+Questions: <https://github.com/Bob56fr/openRemoteICOM/discussions> or <https://rf-diy.com>.
 
 ---
 
-# Politique de confidentialité — openRemoteTRXLan
+# Politique de confidentialité — openRemoteICOM
 
 *Mise à jour : 2026-12-01.*
 
-openRemoteTRXLan est une application Android libre et gratuite (GNU AGPL v3), publiée par RF-DIY.COM. Elle pilote
+openRemoteICOM est une application Android libre et gratuite (GNU AGPL v3), publiée par RF-DIY.COM. Elle pilote
 un poste Icom par votre propre réseau. **Nous ne recueillons aucune donnée** : aucun compte chez nous, aucune
 publicité, aucune mesure d'audience, aucun rapport de plantage, aucun serveur à nous.
 
@@ -82,4 +82,4 @@ Désinstaller l'application efface tout.
 
 ## Contact
 
-Questions : <https://github.com/Bob56fr/openRemoteTRXLan/discussions> ou <https://rf-diy.com>.
+Questions : <https://github.com/Bob56fr/openRemoteICOM/discussions> ou <https://rf-diy.com>.

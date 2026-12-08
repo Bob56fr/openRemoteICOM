@@ -26,6 +26,6 @@ EINSATZ
 • Im Heimnetz oder von überall über Ihr eigenes VPN (zum Beispiel WireGuard auf dem Router)
 • Zum Senden ist eine Amateurfunklizenz erforderlich; erste Versuche an einer Dummy-Load
 
-Kostenlos, ohne Werbung, ohne Konto, ohne Datenerfassung. Freie Software (GNU AGPL v3): https://github.com/Bob56fr/openRemoteTRXLan
+Kostenlos, ohne Werbung, ohne Konto, ohne Datenerfassung. Freie Software (GNU AGPL v3): https://github.com/Bob56fr/openRemoteICOM
 
 Icom und RS-BA1 sind Marken von Icom Inc. Dieses Projekt ist unabhängig und weder mit Icom verbunden noch von Icom unterstützt.

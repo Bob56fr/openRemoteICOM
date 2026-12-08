@@ -26,6 +26,6 @@ Sans matériel à la station, si le téléphone disparaît en pleine émission, 
 • Sur le réseau de la maison, ou de partout par votre propre VPN (WireGuard sur la box, par exemple)
 • Licence de radioamateur obligatoire pour émettre ; premiers essais sur charge fictive
 
-Gratuite, sans publicité, sans compte, sans collecte de données. Logiciel libre (GNU AGPL v3) : https://github.com/Bob56fr/openRemoteTRXLan
+Gratuite, sans publicité, sans compte, sans collecte de données. Logiciel libre (GNU AGPL v3) : https://github.com/Bob56fr/openRemoteICOM
 
 Icom et RS-BA1 sont des marques d'Icom Inc. Ce projet est indépendant et n'est ni affilié ni approuvé par Icom.

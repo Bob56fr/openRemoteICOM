@@ -1,8 +1,8 @@
-# Operator guide — openRemoteTRXLan
+# Operator guide — openRemoteICOM
 
 *Version française : [guide-operateur.md](guide-operateur.md).*
 
-openRemoteTRXLan controls a network-capable Icom transceiver straight from the phone, with no computer at the
+openRemoteICOM controls a network-capable Icom transceiver straight from the phone, with no computer at the
 station. This guide explains how to prepare it, how to transmit safely, and **what happens when things go wrong**.
 
 ## 1. What you need
@@ -99,4 +99,4 @@ the account nor the audio.
 ## 11. Support
 
 Settings > Support: <https://rf-diy.com> and the GitHub discussions
-(<https://github.com/Bob56fr/openRemoteTRXLan/discussions>).
+(<https://github.com/Bob56fr/openRemoteICOM/discussions>).

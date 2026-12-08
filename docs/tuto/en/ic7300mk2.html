@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- Copyright (C) 2026 RF-DIY.COM -->
-<!-- Tuto de réglage de l'IC-7300MK2 pour openRemoteTRXlan, en anglais. Même page en fr/, de/, es/.
+<!-- Tuto de réglage de l'IC-7300MK2 pour openRemoteICOM, en anglais. Même page en fr/, de/, es/.
      Les libellés du poste restent en anglais dans toutes les langues. Style et écrans communs :
      ../commun/tuto.css et ../commun/ecrans.js. -->
 <html lang="en">
@@ -19,10 +19,10 @@
 <nav class="langues" aria-label="Language"><a href="../fr/ic7300mk2.html" hreflang="fr">FR</a><b>EN</b><a href="../de/ic7300mk2.html" hreflang="de">DE</a><a href="../es/ic7300mk2.html" hreflang="es">ES</a></nav>
 <div class="in">
   <div>
-    <h1>Set up your IC-7300MK2 for <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span></h1>
+    <h1>Set up your IC-7300MK2 for <span class="nom">openRemoteICOM</span></h1>
     <p class="chapeau">Four settings on the transceiver and a restart: about 10 minutes, once.</p>
-    <p><span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> is an <b>Android app</b> that connects directly to the transceiver over the network, with no computer at the station. For this, the transceiver must be plugged into your router, have a user account and accept remote control.</p>
-    <ul class="besoin"><li>An Ethernet cable</li><li>Your router (the phone on the same router's Wi-Fi)</li><li>The transceiver switched on</li><li>An Android phone or tablet with <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span></li></ul>
+    <p><span class="nom">openRemoteICOM</span> is an <b>Android app</b> that connects directly to the transceiver over the network, with no computer at the station. For this, the transceiver must be plugged into your router, have a user account and accept remote control.</p>
+    <ul class="besoin"><li>An Ethernet cable</li><li>Your router (the phone on the same router's Wi-Fi)</li><li>The transceiver switched on</li><li>An Android phone or tablet with <span class="nom">openRemoteICOM</span></li></ul>
     <p style="font-size:15px;margin-top:14px">For qualified operators only: read “Responsibility and limits” at the bottom of the page before transmitting.</p>
   </div>
   <figure><div class="scr" data-ecran="remote1"></div><figcaption style="color:#c8d8e6">The key setting: “Network Control” to ON. The red frame shows where to touch.</figcaption></figure>
@@ -172,7 +172,7 @@
     <div>
       <h2><span class="num">8</span>Connect with the app</h2>
       <ol class="faire">
-        <li>In <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span>, enter the transceiver's <b>address</b>, the <b>ID</b> and the <b>password</b> from step 3.</li>
+        <li>In <span class="nom">openRemoteICOM</span>, enter the transceiver's <b>address</b>, the <b>ID</b> and the <b>password</b> from step 3.</li>
         <li>Touch <b>Connect</b>.</li>
       </ol>
       <p>During the session, a small network icon is shown at the top of the transceiver's screen.</p>
@@ -235,7 +235,7 @@
         <li><b>With no computer at the station, the transceiver is the last line of defence.</b> If the phone or the network fails during a transmission, the transceiver may stay in transmit until its TOT: hence the 3 min of step 5. The app has its own, shorter timer.</li>
         <li><b>If the app is interrupted</b> (flat battery, crash, network lost), it could not put the transceiver's settings back: the front panel microphone may stay muted. Set <span class="chemin">SET › Connectors › MOD Input › DATA OFF MOD</span> back to <b>MIC,USB</b> (factory value), or connect the app again and then disconnect it.</li>
         <li><b>Icom's network protocol is not encrypted.</b> Use it on your local network or through your router's VPN. Do not open your router's ports to the transceiver: anyone could listen and, with your password, transmit.</li>
-        <li><span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> is free software provided <b>as is, without any warranty</b> (AGPL-3.0 licence). Neither RF-DIY.COM nor its contributors can be held liable for damage to equipment, an unwanted transmission or a breach of regulations.</li>
+        <li><span class="nom">openRemoteICOM</span> is free software provided <b>as is, without any warranty</b> (AGPL-3.0 licence). Neither RF-DIY.COM nor its contributors can be held liable for damage to equipment, an unwanted transmission or a breach of regulations.</li>
       </ul>
     </div>
   </div>
@@ -243,7 +243,7 @@
 
 <footer class="band pied"><div class="in">
   <p>The transceiver screens are redrawn in a simplified way from the IC-7300MK2 manual. Labels may differ slightly depending on the transceiver's firmware version.</p>
-  <p>IC-7300MK2 and RS-BA1 are trademarks of Icom Inc. <span class="nom">openRemoteTRX<span class="lanm">LAN</span></span> is free software by RF-DIY.COM, not affiliated with Icom.</p>
+  <p>IC-7300MK2 and RS-BA1 are trademarks of Icom Inc. <span class="nom">openRemoteICOM</span> is free software by RF-DIY.COM, not affiliated with Icom.</p>
 </div></footer>
 
 </div>

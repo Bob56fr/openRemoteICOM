@@ -1,9 +1,9 @@
-# openRemoteTRXLan
+# openRemoteICOM
 
 **Take control of your Icom transceiver from your Android phone or Android Auto — directly over the network, with no
 computer at the station.**
 
-openRemoteTRXLan speaks Icom's network protocol (the one used by RS-BA1) to an Icom transceiver that has an Ethernet
+openRemoteICOM speaks Icom's network protocol (the one used by RS-BA1) to an Icom transceiver that has an Ethernet
 or Wi-Fi port: CI-V control, receive and transmit audio, spectrum scope, DX Cluster spots. Use it on your home network,
 or from anywhere through your own VPN (for example WireGuard on your internet box).
 
@@ -15,7 +15,7 @@ or from anywhere through your own VPN (for example WireGuard on your internet bo
   and are planned, not yet tested.
 - Not yet on Google Play: build it from source (see below).
 - Languages: English, French, German, Spanish, Brazilian Portuguese, Japanese (not yet reviewed by native speakers:
-  advice welcome in [this discussion](https://github.com/Bob56fr/openRemoteTRXLan/discussions/1)).
+  advice welcome in [this discussion](https://github.com/Bob56fr/openRemoteICOM/discussions/1)).
 
 ## Transmit safety
 
@@ -47,7 +47,7 @@ Minimum Android 10.
 - Operator guide: [English](docs/operator-guide.md), [français](docs/guide-operateur.md)
 - Privacy policy: [PRIVACY.md](PRIVACY.md)
 - Website: <https://rf-diy.com>
-- Questions, ideas, translation advice: [GitHub Discussions](https://github.com/Bob56fr/openRemoteTRXLan/discussions)
+- Questions, ideas, translation advice: [GitHub Discussions](https://github.com/Bob56fr/openRemoteICOM/discussions)
 - Texts are in `android/logic/src/main/resources/i18n/` (`<domain>.<language>.json`, French is the reference).
   Corrections from native speakers are very welcome.
 
@@ -71,7 +71,7 @@ Co., Ltd. This project is independent and is neither affiliated with nor endorse
 **Pilotez votre poste Icom depuis votre téléphone Android ou Android Auto, directement par le réseau, sans ordinateur
 à la station.**
 
-openRemoteTRXLan utilise le protocole réseau d'Icom (celui de RS-BA1) avec un poste Icom à port Ethernet ou Wi-Fi :
+openRemoteICOM utilise le protocole réseau d'Icom (celui de RS-BA1) avec un poste Icom à port Ethernet ou Wi-Fi :
 commandes CI-V, son en réception et en émission, spectre, spots du Cluster DX. Sur le réseau de la maison, ou de
 partout par votre propre VPN (par exemple WireGuard sur la box).
 
@@ -82,6 +82,6 @@ partout par votre propre VPN (par exemple WireGuard sur la box).
   fréquence relue, jamais de mode DATA. **Licence de radioamateur obligatoire pour émettre ; premiers essais sur
   charge fictive.**
 - Guide de l'opérateur : [docs/guide-operateur.md](docs/guide-operateur.md) ; confidentialité : [PRIVACY.md](PRIVACY.md).
-- Assistance : <https://rf-diy.com> et les [discussions GitHub](https://github.com/Bob56fr/openRemoteTRXLan/discussions).
+- Assistance : <https://rf-diy.com> et les [discussions GitHub](https://github.com/Bob56fr/openRemoteICOM/discussions).
 - Licence : GNU AGPL v3 ou ultérieure, sans garantie ([LICENSE](LICENSE)) ; composants tiers :
   [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

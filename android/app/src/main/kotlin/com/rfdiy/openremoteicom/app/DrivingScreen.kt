@@ -1,0 +1,145 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 RF-DIY.COM
+package com.rfdiy.openremoteicom.app
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.rfdiy.openremoteicom.core.RigHub
+import com.rfdiy.openremoteicom.core.RigUi
+import com.rfdiy.openremoteicom.logic.Driving
+import com.rfdiy.openremoteicom.logic.DrivingReason
+import com.rfdiy.openremoteicom.logic.Format
+import com.rfdiy.openremoteicom.logic.LinkStatus
+import com.rfdiy.openremoteicom.logic.Radio
+import com.rfdiy.openremoteicom.logic.Tr
+
+private val TX_RED = Page.TX
+
+/**
+ * Écran réduit du mode conduite : lisible d'un coup d'œil, AUCUN PTT tactile ; STOP et sourdine en très grand.
+ * Sortie : le réglage (mode à la main) ou « Je suis passager » (appui long, voiture connectée).
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun DrivingScreen(ui: RigUi, reason: DrivingReason, modifier: Modifier, onLeaveManual: () -> Unit) {
+    val rig = ui.rig
+    val ptt = rig.ptt
+    val radio = rig.state?.rig
+    val connected = rig.status == LinkStatus.CONNECTED
+    val mineTx = ptt?.mine == true && ptt.transmitting
+    LimitesVoiture()
+    TunerAlerte(rig)
+    TosAlerte(rig)
+    Column(
+        modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(Driving.label(reason), color = Page.TEXTE_2, style = MaterialTheme.typography.labelLarge)
+        Surface(
+            shape = RoundedCornerShape(18.dp), color = if (ptt?.transmitting == true) Page.TX_FOND else Page.INSTRUMENT,
+            border = BorderStroke(2.dp, if (ptt?.transmitting == true) TX_RED else Page.LIGNE), contentColor = Page.TEXTE,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    when {
+                        !connected -> when (rig.status) {
+                            LinkStatus.RECONNECTING -> Tr.t("drivingscreen.reconnecting")
+                            LinkStatus.CONNECTING -> Tr.t("drivingscreen.connecting")
+                            else -> Tr.t("drivingscreen.disconnected")
+                        }
+                        mineTx -> ptt?.totSeconds?.let { Tr.t("drivingscreen.tx_tot", "time" to Format.duration(it)) } ?: Tr.t("drivingscreen.tx")
+                        ptt?.transmitting == true -> Tr.t("drivingscreen.tx_other")
+                        else -> Tr.t("drivingscreen.rx")
+                    },
+                    fontSize = 30.sp, fontWeight = FontWeight.Bold,
+                    color = if (ptt?.transmitting == true) TX_RED else Page.SUCCES,
+                )
+                Text(Radio.formatIcom(radio?.frequencyHz), fontSize = 40.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                Text("${Radio.modeLabel(radio?.mode)}   ${Format.sMeter(radio?.strengthDb)}", fontSize = 22.sp)
+                ui.station?.name?.let { Text(it, color = Page.TEXTE_2, style = MaterialTheme.typography.bodyMedium) }
+            }
+        }
+        Button(
+            onClick = { RigHub.stop() }, enabled = connected,
+            colors = ButtonDefaults.buttonColors(containerColor = TX_RED, contentColor = Color.White),
+            shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().height(110.dp),
+        ) { Text("STOP", fontSize = 40.sp, fontWeight = FontWeight.Bold) }
+        OutlinedButton(onClick = { RigHub.setMuted(!ui.muted) }, modifier = Modifier.fillMaxWidth().height(64.dp)) {
+            Text(if (ui.muted) Tr.t("drivingscreen.unmute") else Tr.t("drivingscreen.mute"), fontSize = 20.sp)
+        }
+        Text(Driving.PTT_HINT, color = Page.TEXTE_2, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+        Box(Modifier.weight(1f))
+        if (reason == DrivingReason.CAR) {
+            Surface(
+                shape = RoundedCornerShape(12.dp), color = Color.Transparent, border = BorderStroke(1.dp, Page.CADRE),
+                modifier = Modifier.fillMaxWidth().height(48.dp).combinedClickable(onClick = {}, onLongClick = { RigHub.setPassenger(true) }),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(Tr.t("drivingscreen.passenger"), color = Page.TEXTE_2)
+                }
+            }
+        } else {
+            OutlinedButton(onClick = onLeaveManual, modifier = Modifier.fillMaxWidth()) { Text(Tr.t("drivingscreen.leave")) }
+        }
+    }
+}
+
+/**
+ * Limites rappelées à la première utilisation en voiture (§ 6.2, règle 12 ; lot L6), une seule fois, avec le lien
+ * vers openRemoteTRX.
+ */
+@Composable
+private fun LimitesVoiture() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = androidx.compose.runtime.remember { context.getSharedPreferences(RigHub.PREFS, android.content.Context.MODE_PRIVATE) }
+    var montrer by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(!prefs.getBoolean(PREF_LIMITES_VUES, false)) }
+    if (!montrer) return
+    val fermer = { montrer = false; prefs.edit().putBoolean(PREF_LIMITES_VUES, true).apply() }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = {},
+        title = { Text(Tr.t("lan.voiture.titre")) },
+        text = { Text(Tr.t("lan.voiture.texte")) },
+        confirmButton = { Button(onClick = fermer) { Text(Tr.t("lan.voiture.compris")) } },
+        dismissButton = {
+            OutlinedButton(onClick = {
+                fermer()
+                runCatching {
+                    context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse("https://play.google.com/store/apps/details?id=com.rfdiy.openremotetrx"))
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+            }) { Text(Tr.t("lan.voiture.lien")) }
+        },
+    )
+}
+
+private const val PREF_LIMITES_VUES = "limites_voiture_vues"

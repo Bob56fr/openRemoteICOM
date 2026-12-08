@@ -2,7 +2,7 @@
 
 Version 0.2 du 2026-11-30, lot L0. Rédigé avec nos propres mots, à partir de la **lecture** de wfview
 (v3.0-beta5, GPLv3) et de kappanhang (MIT), puis vérifié sur l'IC-7300MK2 de l'utilisateur. Le code
-d'openRemoteTRXlan est écrit **à partir de ce document**, jamais en traduisant ces logiciels.
+d'openRemoteICOM est écrit **à partir de ce document**, jamais en traduisant ces logiciels.
 
 Légende de l'état de chaque point :
 - **[vu]** : vérifié sur le vrai poste (IC-7300MK2, 192.168.1.84) ;

@@ -430,3 +430,17 @@ Ordre des lots changé (décision de l'utilisateur) : L8 avant L7, Google Play e
   essayés.
 - À corriger plus tard : bouton « PAYS : Pays » coupé sur deux lignes (Spectre) ; le journal garde la langue
   d'origine de ses messages après un changement de langue.
+
+## 0.9.0 du 2026-12-08 : renommage en openRemoteICOM
+
+- Nom public **openRemoteICOM** (sans « LAN »), à la place d'openRemoteTRXlan. L'application avec station garde
+  son nom, openRemoteTRX : les liens « Aller plus loin », la voiture et la console renvoient toujours vers elle.
+- Paquet Android et `applicationId` : `com.rfdiy.openremoteicom` (nouvelle fiche Google Play). Les sources Kotlin
+  sont déplacées en conséquence ; `rootProject.name` = `openRemoteICOM`.
+- Écran Station : nom en une seule couleur, le « LAN » jaune disparaît ; tuto (4 langues) : style `.lanm` retiré.
+- Adresse GitHub dans les textes : `github.com/Bob56fr/openRemoteICOM` (dépôt existant à renommer, GitHub
+  redirige l'ancienne adresse).
+- Images renommées `docs/images/icone-openremoteicom.png` et `logo-openremoteicom.png`, mais leur contenu porte
+  encore l'ancien nom, comme l'image de présentation et les captures de la fiche : à refaire.
+- Inchangés : les chemins des machines (`C:\dev\openRemoteTRXlan`, `C:\dev\cles\openRemoteTRXlan`) et les
+  entrées précédentes de cet historique.

@@ -26,6 +26,6 @@ DÓNDE USARLA
 • En la red de casa, o desde cualquier lugar con tu propia VPN (por ejemplo WireGuard en el router)
 • Para emitir se necesita licencia de radioaficionado; primeras pruebas con carga artificial
 
-Gratuita, sin publicidad, sin cuenta, sin recogida de datos. Software libre (GNU AGPL v3): https://github.com/Bob56fr/openRemoteTRXLan
+Gratuita, sin publicidad, sin cuenta, sin recogida de datos. Software libre (GNU AGPL v3): https://github.com/Bob56fr/openRemoteICOM
 
 Icom y RS-BA1 son marcas de Icom Inc. Este proyecto es independiente y no está afiliado ni respaldado por Icom.

@@ -26,6 +26,6 @@ ONDE USAR
 • Na rede de casa, ou de qualquer lugar pela sua própria VPN (por exemplo WireGuard no roteador)
 • É preciso licença de radioamador para transmitir; primeiros testes em carga fantasma
 
-Gratuito, sem anúncios, sem conta, sem coleta de dados. Software livre (GNU AGPL v3): https://github.com/Bob56fr/openRemoteTRXLan
+Gratuito, sem anúncios, sem conta, sem coleta de dados. Software livre (GNU AGPL v3): https://github.com/Bob56fr/openRemoteICOM
 
 Icom e RS-BA1 são marcas da Icom Inc. Este projeto é independente e não é afiliado nem endossado pela Icom.
